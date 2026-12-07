@@ -1,3 +1,4 @@
+import { withRevalidate } from '@/lib/revalidate'
 import { addValueRecord, getValueHistory } from '@/lib/books'
 import { supabase, supabaseAdmin } from '@/lib/supabase'
 import { lookupBookPrice } from '@/lib/pricing'
@@ -9,7 +10,7 @@ export async function GET(request, { params }) {
   return Response.json(data)
 }
 
-export async function POST(request, { params }) {
+async function _POST(request, { params }) {
   const { id } = await params
   const body = await request.json()
 
@@ -69,3 +70,5 @@ export async function POST(request, { params }) {
   if (error) return Response.json({ error: error.message }, { status: 500 })
   return Response.json({ ok: true })
 }
+
+export const POST = withRevalidate(_POST)

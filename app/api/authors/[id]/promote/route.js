@@ -1,6 +1,7 @@
+import { withRevalidate } from '@/lib/revalidate'
 import { supabase, supabaseAdmin } from '@/lib/supabase'
 
-export async function POST(request, { params }) {
+async function _POST(request, { params }) {
   const { id } = await params
   const { target } = await request.json()
 
@@ -80,3 +81,5 @@ export async function POST(request, { params }) {
 
   return Response.json({ id: chefId, existed, linkedBooks })
 }
+
+export const POST = withRevalidate(_POST)

@@ -1,9 +1,9 @@
 import Nav from './Nav'
 import Footer from './Footer'
-import { getSession } from '@/lib/supabase-server'
 
-export default async function PageShell({ active, children }) {
-  const user = await getSession()
+// No session read here: reading cookies would make every page uncacheable.
+// Nav decides owner-only links in the browser (see lib/use-owner.js).
+export default function PageShell({ active, children }) {
   return (
     <>
       <style>{`
@@ -167,7 +167,7 @@ export default async function PageShell({ active, children }) {
       `}</style>
 
       <div className="page">
-        <Nav active={active} user={user} />
+        <Nav active={active} />
         {children}
         <Footer />
       </div>

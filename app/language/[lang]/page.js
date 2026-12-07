@@ -3,7 +3,10 @@ import PageShell from '@/app/components/PageShell'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 
-export const dynamic = 'force-dynamic'
+export const revalidate = 3600
+
+// Empty list = build nothing ahead of time, but cache each page on its first visit.
+export async function generateStaticParams() { return [] }
 
 export default async function LanguageDetailPage({ params }) {
   const { lang } = await params

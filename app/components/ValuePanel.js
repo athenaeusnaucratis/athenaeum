@@ -1,4 +1,5 @@
 'use client'
+import { useIsOwner } from '@/lib/use-owner'
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
@@ -55,7 +56,9 @@ function sourceLabel(name) {
   return SOURCE_LABELS[name] || name.replace(/_/g, ' ')
 }
 
-export default function ValuePanel({ bookId, currentValue, lastChecked, bookTitle, isbn, language, canEdit = true, initialSources }) {
+export default function ValuePanel({ bookId, currentValue, lastChecked, bookTitle, isbn, language, canEdit: canEditProp, initialSources }) {
+  const isOwner = useIsOwner()
+  const canEdit = canEditProp ?? isOwner
   const router = useRouter()
   const [history, setHistory] = useState(null)
   const [showHistory, setShowHistory] = useState(false)

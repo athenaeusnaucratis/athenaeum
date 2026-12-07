@@ -1,3 +1,4 @@
+import { withRevalidate } from '@/lib/revalidate'
 import { supabase, supabaseAdmin } from '@/lib/supabase'
 
 function norm(s) {
@@ -161,7 +162,7 @@ Return ONLY the JSON, no explanation.`
   return dataKeys.length > 0 ? result : null
 }
 
-export async function POST(request, { params }) {
+async function _POST(request, { params }) {
   const { id } = await params
 
   const { data: author } = await supabase
@@ -193,3 +194,5 @@ export async function POST(request, { params }) {
 
   return Response.json({ filled, count: filled.length, source: found.source })
 }
+
+export const POST = withRevalidate(_POST)

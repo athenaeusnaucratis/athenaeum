@@ -1,6 +1,7 @@
 'use client'
 
 import { useRef, useState, useCallback, useEffect } from 'react'
+import { useIsOwner } from '@/lib/use-owner'
 import ScanTool from './ScanTool'
 import LiveScanTool from './LiveScanTool'
 
@@ -220,7 +221,9 @@ function CropTool({ src, rotation, brightness, contrast, onCropChange }) {
   )
 }
 
-export default function CoverEditor({ bookId, initialUrl, bookTitle, canEdit = true }) {
+export default function CoverEditor({ bookId, initialUrl, bookTitle, canEdit: canEditProp }) {
+  const isOwner = useIsOwner()
+  const canEdit = canEditProp ?? isOwner
   const [images, setImages] = useState([])
   const [loading, setLoading] = useState(true)
   const [uploading, setUploading] = useState(false)

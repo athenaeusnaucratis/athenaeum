@@ -1,3 +1,4 @@
+import { withRevalidate } from '@/lib/revalidate'
 import { supabaseAdmin } from '@/lib/supabase'
 import { uploadToCloudinary, deleteFromCloudinary } from '@/lib/cloudinary'
 
@@ -15,7 +16,7 @@ export async function GET(request, { params }) {
   return Response.json(data)
 }
 
-export async function POST(request, { params }) {
+async function _POST(request, { params }) {
   const { id } = await params
   const formData = await request.formData()
   const file = formData.get('file')
@@ -91,7 +92,7 @@ export async function POST(request, { params }) {
   return Response.json(img, { status: 201 })
 }
 
-export async function DELETE(request, { params }) {
+async function _DELETE(request, { params }) {
   const { id } = await params
   const { image_id } = await request.json()
 
@@ -150,3 +151,6 @@ export async function DELETE(request, { params }) {
 
   return Response.json({ ok: true })
 }
+
+export const POST = withRevalidate(_POST)
+export const DELETE = withRevalidate(_DELETE)

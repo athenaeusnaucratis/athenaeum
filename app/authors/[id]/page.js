@@ -7,13 +7,15 @@ import EditableBio from '@/app/components/EditableBio'
 import AuthorPromoteButtons from '@/app/components/AuthorPromoteButtons'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { getSession } from '@/lib/supabase-server'
+import OwnerOnly from '@/app/components/OwnerOnly'
 
-export const dynamic = 'force-dynamic'
+export const revalidate = 3600
+
+// Empty list = build nothing ahead of time, but cache each page on its first visit.
+export async function generateStaticParams() { return [] }
 
 export default async function AuthorDetailPage({ params }) {
   const { id } = await params
-  const user = await getSession()
   const { data: author } = await getAuthorById(id)
 
   if (!author) return notFound()
@@ -339,7 +341,7 @@ export default async function AuthorDetailPage({ params }) {
       </div>
 
       {/* BIO */}
-      <EditableBio authorId={id} initialText={author.bio} canEdit={!!user} />
+      <EditableBio authorId={id} initialText={author.bio} />
 
       {/* BOOKS */}
       {books?.length > 0 ? (
@@ -366,7 +368,7 @@ export default async function AuthorDetailPage({ params }) {
       )}
 
       {/* ACTIONS */}
-      {user && (
+      <OwnerOnly>
         <div className="author-actions">
           <div className="author-actions-row">
             <MetadataRefresh authorId={id} />
@@ -380,7 +382,7 @@ export default async function AuthorDetailPage({ params }) {
             </div>
           </div>
         </div>
-      )}
+      </OwnerOnly>
     </PageShell>
   )
 }

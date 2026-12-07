@@ -10,6 +10,12 @@ const isCronRequest = (req) =>
   req.headers.get('user-agent')?.includes('vercel-cron')
 
 export async function middleware(request) {
+  // API reads need no session check. Skip the Supabase round-trip for them.
+  const isApi = request.nextUrl.pathname.startsWith('/api/')
+  if (isApi && (request.method === 'GET' || request.method === 'HEAD')) {
+    return NextResponse.next({ request })
+  }
+
   let response = NextResponse.next({ request })
 
   const supabase = createServerClient(
@@ -48,6 +54,18 @@ export async function middleware(request) {
   return response
 }
 
+// Public pages are cached and identical for everyone, so middleware runs only
+// where a session matters: API writes, owner-only pages, and sign-in/out.
+// Running it on every page added a Supabase round-trip to every view.
+// The browser Supabase client refreshes its own session token on public pages.
 export const config = {
-  matcher: ['/((?!_next/static|_next/image|favicon.ico|sw.js|manifest.json|icons/).*)'],
+  matcher: [
+    '/api/:path*',
+    '/admin/:path*',
+    '/add/:path*',
+    '/location/:path*',
+    '/chefs/new',
+    '/login',
+    '/auth/:path*',
+  ],
 }

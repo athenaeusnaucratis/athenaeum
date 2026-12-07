@@ -1,6 +1,7 @@
+import { withRevalidate } from '@/lib/revalidate'
 import { supabaseAdmin } from '@/lib/supabase'
 
-export async function POST(request) {
+async function _POST(request) {
   const fields = await request.json()
   const name = (fields.full_name || '').trim()
   if (!name) return Response.json({ error: 'full_name required' }, { status: 400 })
@@ -24,3 +25,5 @@ export async function POST(request) {
   if (error) return Response.json({ error: error.message }, { status: 500 })
   return Response.json(data, { status: 201 })
 }
+
+export const POST = withRevalidate(_POST)

@@ -2,8 +2,11 @@
 
 import { useState, useRef, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
+import { useIsOwner } from '@/lib/use-owner'
 
-export default function EditableBio({ authorId, initialText, canEdit = true, apiBase = 'authors', bodyKey = 'bio' }) {
+export default function EditableBio({ authorId, initialText, canEdit: canEditProp, apiBase = 'authors', bodyKey = 'bio' }) {
+  const isOwner = useIsOwner()
+  const canEdit = canEditProp ?? isOwner
   const router = useRouter()
   const [text, setText] = useState(initialText || '')
   const [editing, setEditing] = useState(false)

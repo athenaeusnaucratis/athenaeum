@@ -1,8 +1,9 @@
+import { withRevalidate } from '@/lib/revalidate'
 import { supabase } from '@/lib/supabase'
 import { addValueRecord } from '@/lib/books'
 import { lookupBookPrice } from '@/lib/pricing'
 
-export async function POST(request) {
+async function _POST(request) {
   const { book_ids } = await request.json()
 
   if (!book_ids?.length) {
@@ -53,3 +54,5 @@ export async function POST(request) {
 
   return Response.json({ results })
 }
+
+export const POST = withRevalidate(_POST)

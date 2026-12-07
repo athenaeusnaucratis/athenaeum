@@ -1,8 +1,11 @@
 'use client'
 
 import { useState, useRef, useEffect } from 'react'
+import { useIsOwner } from '@/lib/use-owner'
 
-export default function EditableDescription({ bookId, initialText, canEdit = true }) {
+export default function EditableDescription({ bookId, initialText, canEdit: canEditProp }) {
+  const isOwner = useIsOwner()
+  const canEdit = canEditProp ?? isOwner
   const [text, setText] = useState(initialText || '')
   const [editing, setEditing] = useState(false)
   const [saving, setSaving] = useState(false)
