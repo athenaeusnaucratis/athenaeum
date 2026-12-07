@@ -1,8 +1,12 @@
 import Anthropic from '@anthropic-ai/sdk'
 
-const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY })
-
 export async function POST(request) {
+  // Created per request, not at import: the key is Production-only, and an
+  // import-time client without it breaks Preview builds.
+  if (!process.env.ANTHROPIC_API_KEY) {
+    return Response.json({ error: 'ANTHROPIC_API_KEY not configured' }, { status: 500 })
+  }
+  const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY })
   const { image, width, height } = await request.json()
 
   if (!image) return Response.json({ error: 'No image provided' }, { status: 400 })

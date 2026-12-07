@@ -1,6 +1,7 @@
+import { withRevalidate } from '@/lib/revalidate'
 import { updateReadStatus } from '@/lib/books'
 
-export async function PATCH(request, { params }) {
+async function _PATCH(request, { params }) {
   const { id } = await params
   const { status } = await request.json()
   const valid = ['unread', 'reading', 'read', 'reference']
@@ -9,3 +10,5 @@ export async function PATCH(request, { params }) {
   if (error) return Response.json({ error: error.message }, { status: 500 })
   return Response.json({ ok: true })
 }
+
+export const PATCH = withRevalidate(_PATCH)

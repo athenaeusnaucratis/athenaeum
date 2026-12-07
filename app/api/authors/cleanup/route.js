@@ -1,6 +1,7 @@
+import { withRevalidate } from '@/lib/revalidate'
 import { supabaseAdmin } from '@/lib/supabase'
 
-export async function POST() {
+async function _POST() {
   const ANTHROPIC_KEY = process.env.ANTHROPIC_API_KEY
   if (!ANTHROPIC_KEY) return Response.json({ error: 'No API key' }, { status: 500 })
 
@@ -82,7 +83,7 @@ Return ONLY the JSON array, no explanation.`
 }
 
 // Apply fixes
-export async function PATCH(request) {
+async function _PATCH(request) {
   const { fixes } = await request.json()
   if (!fixes?.length) return Response.json({ error: 'No fixes provided' }, { status: 400 })
 
@@ -109,3 +110,6 @@ export async function PATCH(request) {
 
   return Response.json(results)
 }
+
+export const POST = withRevalidate(_POST)
+export const PATCH = withRevalidate(_PATCH)

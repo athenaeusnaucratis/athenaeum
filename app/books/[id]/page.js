@@ -14,11 +14,15 @@ import MetadataRefresh from '@/app/components/MetadataRefresh'
 import CopyrightPageScanner from '@/app/components/CopyrightPageScanner'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { getSession } from '@/lib/supabase-server'
+import OwnerOnly from '@/app/components/OwnerOnly'
+
+export const revalidate = 3600
+
+// Empty list = build nothing ahead of time, but cache each page on its first visit.
+export async function generateStaticParams() { return [] }
 
 export default async function BookPage({ params }) {
   const { id } = await params
-  const user = await getSession()
   const [{ data: book, error }, { data: bookClasses }, { data: bookCuisines }, { data: bookCollections }, { data: sourcePrices }] = await Promise.all([
     getBookById(id),
     getBookClasses(id),
@@ -716,7 +720,7 @@ export default async function BookPage({ params }) {
         {/* LEFT: COVER */}
         <div className="cover-col">
           <div className="cover-wrap">
-            <CoverEditor bookId={id} initialUrl={book.cover_image_url} bookTitle={book.title} canEdit={!!user} />
+            <CoverEditor bookId={id} initialUrl={book.cover_image_url} bookTitle={book.title} />
 
             <div className="value-badge">
               <span className="value-label">Est. value</span>
@@ -773,7 +777,7 @@ export default async function BookPage({ params }) {
             )}
           </div>
 
-          <EditableDescription bookId={id} initialText={combinedDescription} canEdit={!!user} />
+          <EditableDescription bookId={id} initialText={combinedDescription} />
 
           <div className="meta-grid">
             <div className="meta-cell">
@@ -836,13 +840,15 @@ export default async function BookPage({ params }) {
                 <div className="meta-val">{book.editor}</div>
               </div>
             )}
-            {user && book.location && (
-              <div className="meta-cell">
-                <div className="meta-key">Location</div>
-                <div className="meta-val">
-                  <Link href={`/location/${encodeURIComponent(book.location)}`} className="author-name-link">{book.location}</Link>
+            {book.location && (
+              <OwnerOnly>
+                <div className="meta-cell">
+                  <div className="meta-key">Location</div>
+                  <div className="meta-val">
+                    <Link href={`/location/${encodeURIComponent(book.location)}`} className="author-name-link">{book.location}</Link>
+                  </div>
                 </div>
-              </div>
+              </OwnerOnly>
             )}
             {book.text_by && (
               <div className="meta-cell">
@@ -905,8 +911,8 @@ export default async function BookPage({ params }) {
           </div>
 
           <div className="sections-wrap">
-            <ValuePanel bookId={id} currentValue={book.estimated_value_usd} lastChecked={book.value_last_checked} bookTitle={book.title} isbn={book.isbn_13 || book.isbn_10} language={book.language} canEdit={!!user} initialSources={sourcePrices} />
-            {user && (
+            <ValuePanel bookId={id} currentValue={book.estimated_value_usd} lastChecked={book.value_last_checked} bookTitle={book.title} isbn={book.isbn_13 || book.isbn_10} language={book.language} initialSources={sourcePrices} />
+            <OwnerOnly>
               <>
                 <ReadStatusPicker bookId={id} initialStatus={book.read_status} />
                 <MetadataRefresh bookId={id} />
@@ -917,7 +923,7 @@ export default async function BookPage({ params }) {
                 <BookEditor book={book} authors={authorList} chefs={chefList} publisher={publisher} />
                 <DeleteBook bookId={id} />
               </>
-            )}
+            </OwnerOnly>
           </div>
         </div>
       </div>

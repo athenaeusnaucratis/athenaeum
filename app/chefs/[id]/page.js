@@ -2,16 +2,18 @@ import { supabase } from '@/lib/supabase'
 import PageShell from '@/app/components/PageShell'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { getSession } from '@/lib/supabase-server'
+import OwnerOnly from '@/app/components/OwnerOnly'
 import EditableBio from '@/app/components/EditableBio'
 import ChefEditor from '@/app/components/ChefEditor'
 import DeleteChefButton from '@/app/components/DeleteChefButton'
 
-export const dynamic = 'force-dynamic'
+export const revalidate = 3600
+
+// Empty list = build nothing ahead of time, but cache each page on its first visit.
+export async function generateStaticParams() { return [] }
 
 export default async function ChefDetailPage({ params }) {
   const { id } = await params
-  const user = await getSession()
 
   const { data: chef } = await supabase
     .from('chefs')
@@ -167,7 +169,7 @@ export default async function ChefDetailPage({ params }) {
         </div>
       </div>
 
-      <EditableBio authorId={id} initialText={chef.bio} canEdit={!!user} apiBase="chefs" />
+      <EditableBio authorId={id} initialText={chef.bio} apiBase="chefs" />
 
       <div className="books-header">Books</div>
       {books.length > 0 ? (
@@ -184,14 +186,14 @@ export default async function ChefDetailPage({ params }) {
         <p className="empty-state">No books linked to this chef yet. Tag books from their edit panel.</p>
       )}
 
-      {user && (
+      <OwnerOnly>
         <div className="chef-actions">
           <div style={{ display: 'flex', gap: '1.2rem', flexWrap: 'wrap' }}>
             <ChefEditor chef={chef} />
             <DeleteChefButton chefId={id} chefName={chef.full_name} />
           </div>
         </div>
-      )}
+      </OwnerOnly>
     </PageShell>
   )
 }

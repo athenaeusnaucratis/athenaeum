@@ -1,6 +1,10 @@
-import Link from 'next/link'
+'use client'
 
-export default function Nav({ active, user }) {
+import Link from 'next/link'
+import { useIsOwner } from '@/lib/use-owner'
+
+export default function Nav({ active }) {
+  const user = useIsOwner()
   const publicLinks = [
     { href: '/', label: 'Home' },
     { href: '/collection', label: 'Books' },

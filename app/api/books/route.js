@@ -1,7 +1,8 @@
+import { withRevalidate } from '@/lib/revalidate'
 import { insertBook } from '@/lib/books'
 import { supabase } from '@/lib/supabase'
 
-export async function POST(request) {
+async function _POST(request) {
   const fields = await request.json()
 
   // Check for duplicate ISBN
@@ -25,3 +26,5 @@ export async function POST(request) {
   if (error) return Response.json({ error: error.message }, { status: 500 })
   return Response.json({ id: data.id }, { status: 201 })
 }
+
+export const POST = withRevalidate(_POST)

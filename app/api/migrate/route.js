@@ -1,6 +1,7 @@
+import { withRevalidate } from '@/lib/revalidate'
 import { supabaseAdmin } from '@/lib/supabase'
 
-export async function POST() {
+async function _POST() {
   // Create book_images table using raw SQL via supabaseAdmin
   const { error } = await supabaseAdmin.rpc('_create_book_images', {})
 
@@ -32,3 +33,5 @@ CREATE INDEX idx_book_images_book_id ON book_images(book_id);`
 
   return Response.json({ ok: true })
 }
+
+export const POST = withRevalidate(_POST)

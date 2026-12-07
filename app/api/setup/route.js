@@ -1,6 +1,7 @@
+import { withRevalidate } from '@/lib/revalidate'
 import { supabaseAdmin } from '@/lib/supabase'
 
-export async function POST() {
+async function _POST() {
   const results = []
 
   // Create covers bucket if it doesn't exist
@@ -52,3 +53,5 @@ export async function POST() {
 
   return Response.json({ ok: true, results })
 }
+
+export const POST = withRevalidate(_POST)

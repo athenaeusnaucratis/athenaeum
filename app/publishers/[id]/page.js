@@ -2,14 +2,16 @@ import { supabase } from '@/lib/supabase'
 import PageShell from '@/app/components/PageShell'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { getSession } from '@/lib/supabase-server'
+import OwnerOnly from '@/app/components/OwnerOnly'
 import PublisherEditor from '@/app/components/PublisherEditor'
 
-export const dynamic = 'force-dynamic'
+export const revalidate = 3600
+
+// Empty list = build nothing ahead of time, but cache each page on its first visit.
+export async function generateStaticParams() { return [] }
 
 export default async function PublisherDetailPage({ params }) {
   const { id } = await params
-  const user = await getSession()
 
   const { data: publisher } = await supabase
     .from('publishers')
@@ -148,7 +150,7 @@ export default async function PublisherDetailPage({ params }) {
               </a>
             </span>
           )}
-          {user && totalValue > 0 && <span>${totalValue.toFixed(2)} total</span>}
+          {totalValue > 0 && <OwnerOnly><span>${totalValue.toFixed(2)} total</span></OwnerOnly>}
         </div>
       </div>
 
@@ -174,11 +176,11 @@ export default async function PublisherDetailPage({ params }) {
         <p className="empty-state">No books recorded from this publisher yet.</p>
       )}
 
-      {user && (
+      <OwnerOnly>
         <div className="pub-actions">
           <PublisherEditor publisher={publisher} />
         </div>
-      )}
+      </OwnerOnly>
     </PageShell>
   )
 }

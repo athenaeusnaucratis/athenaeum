@@ -1,7 +1,8 @@
+import { withRevalidate } from '@/lib/revalidate'
 import { supabaseAdmin } from '@/lib/supabase'
 import { deleteBook } from '@/lib/books'
 
-export async function DELETE(request, { params }) {
+async function _DELETE(request, { params }) {
   const { id } = await params
   const { error } = await deleteBook(id)
   if (error) return Response.json({ error: error.message }, { status: 500 })
@@ -42,7 +43,7 @@ async function resolveChefId(name) {
   return created?.id ?? null
 }
 
-export async function PATCH(request, { params }) {
+async function _PATCH(request, { params }) {
   const { id } = await params
   const fields = await request.json()
 
@@ -162,3 +163,6 @@ export async function PATCH(request, { params }) {
   if (error) return Response.json({ error: error.message }, { status: 500 })
   return Response.json({ ok: true })
 }
+
+export const DELETE = withRevalidate(_DELETE)
+export const PATCH = withRevalidate(_PATCH)

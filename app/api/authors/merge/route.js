@@ -1,6 +1,7 @@
+import { withRevalidate } from '@/lib/revalidate'
 import { supabaseAdmin } from '@/lib/supabase'
 
-export async function POST(request) {
+async function _POST(request) {
   const { keep_id, remove_id } = await request.json()
   if (!keep_id || !remove_id) return Response.json({ error: 'keep_id and remove_id required' }, { status: 400 })
 
@@ -40,3 +41,5 @@ export async function POST(request) {
 
   return Response.json({ ok: true })
 }
+
+export const POST = withRevalidate(_POST)

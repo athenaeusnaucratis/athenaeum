@@ -1,3 +1,4 @@
+import { withRevalidate } from '@/lib/revalidate'
 import { supabase, supabaseAdmin } from '@/lib/supabase'
 import { normalizeLanguage, parseYear } from '@/lib/books'
 
@@ -279,7 +280,7 @@ Return ONLY the JSON, no explanation.`
   return dataKeys.length > 0 ? result : null
 }
 
-export async function POST(request, { params }) {
+async function _POST(request, { params }) {
   const { id } = await params
 
   const { data: book } = await supabase
@@ -394,3 +395,5 @@ export async function POST(request, { params }) {
     }
   })
 }
+
+export const POST = withRevalidate(_POST)

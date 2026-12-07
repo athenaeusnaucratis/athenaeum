@@ -1,7 +1,8 @@
+import { withRevalidate } from '@/lib/revalidate'
 import { supabaseAdmin } from '@/lib/supabase'
 import { uploadToCloudinary } from '@/lib/cloudinary'
 
-export async function POST(request, { params }) {
+async function _POST(request, { params }) {
   const { id } = await params
   const formData = await request.formData()
   const file = formData.get('file')
@@ -41,3 +42,5 @@ export async function POST(request, { params }) {
 
   return Response.json({ cover_image_url: publicUrl })
 }
+
+export const POST = withRevalidate(_POST)

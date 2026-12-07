@@ -1,12 +1,11 @@
 import { supabase } from '@/lib/supabase'
 import PageShell from '@/app/components/PageShell'
 import Link from 'next/link'
-import { getSession } from '@/lib/supabase-server'
+import OwnerOnly from '@/app/components/OwnerOnly'
 
-export const revalidate = 60
+export const revalidate = 3600
 
 export default async function ChefsPage() {
-  const user = await getSession()
 
   const { data: chefs } = await supabase
     .from('chefs')
@@ -95,7 +94,7 @@ export default async function ChefsPage() {
             {enriched.length} chef{enriched.length !== 1 ? 's' : ''}
           </div>
         </div>
-        {user && <Link href="/chefs/new" className="add-chef-btn">+ Add Chef</Link>}
+        <OwnerOnly><Link href="/chefs/new" className="add-chef-btn">+ Add Chef</Link></OwnerOnly>
       </div>
 
       {enriched.length > 0 ? (
@@ -135,7 +134,7 @@ export default async function ChefsPage() {
         </div>
       ) : (
         <p className="empty-state">
-          No chefs added yet. {user && <Link href="/chefs/new" style={{ color: 'var(--coral)' }}>Add the first one</Link>}.
+          No chefs added yet. <OwnerOnly><Link href="/chefs/new" style={{ color: 'var(--coral)' }}>Add the first one</Link></OwnerOnly>.
         </p>
       )}
     </PageShell>

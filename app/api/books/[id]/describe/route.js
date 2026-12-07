@@ -1,3 +1,4 @@
+import { withRevalidate } from '@/lib/revalidate'
 import { supabase } from '@/lib/supabase'
 
 async function fetchOpenLibraryDescription(isbn, title) {
@@ -49,7 +50,7 @@ async function fetchGoogleBooksDescription(isbn, title) {
   } catch { return null }
 }
 
-export async function POST(request, { params }) {
+async function _POST(request, { params }) {
   const { id } = await params
   const ANTHROPIC_KEY = process.env.ANTHROPIC_API_KEY
   if (!ANTHROPIC_KEY) {
@@ -143,3 +144,5 @@ Rules:
     return Response.json({ error: e.message || 'AI request failed' }, { status: 500 })
   }
 }
+
+export const POST = withRevalidate(_POST)
