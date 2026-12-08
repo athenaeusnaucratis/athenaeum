@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useMemo, useEffect, Suspense } from 'react'
+import { useState, useMemo, useEffect, useRef, Suspense } from 'react'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { readListState, writeListState, pageWindow, LIST_DEFAULTS } from '@/lib/book-list-state.mjs'
@@ -126,6 +126,15 @@ function BookListView({ books, initial }) {
   }, [page, query, sortKey, sortDir, filterLang, filterCondition, filterFormat, viewMode])
 
   const pageButtons = pageWindow(page, totalPages)
+
+  // Changing page brings the top of the list back into view when it has scrolled away
+  // (it sits under the 64px fixed nav, hence the scroll margin on .toolbar).
+  const toolbarRef = useRef(null)
+  function goToPage(p) {
+    setPage(p)
+    const el = toolbarRef.current
+    if (el && el.getBoundingClientRect().top < 64) el.scrollIntoView({ block: 'start' })
+  }
 
   return (
     <>
@@ -571,7 +580,7 @@ function BookListView({ books, initial }) {
       `}</style>
 
       {/* TOOLBAR */}
-      <div className="toolbar">
+      <div className="toolbar" ref={toolbarRef} style={{ scrollMarginTop: 64 }}>
         <div className="search-wrap">
           <span className="search-icon">⌕</span>
           <input
@@ -665,7 +674,7 @@ function BookListView({ books, initial }) {
             <button
               className="page-btn nav-arrow"
               disabled={page === 1}
-              onClick={() => setPage(page - 1)}
+              onClick={() => goToPage(page - 1)}
             >←</button>
             {pageButtons.map((p, i) => p === '…' ? (
               <span key={`gap${i}`} style={{ color: 'var(--muted)', padding: '0 0.3rem' }}>…</span>
@@ -673,13 +682,13 @@ function BookListView({ books, initial }) {
               <button
                 key={p}
                 className={`page-btn${page === p ? ' active' : ''}`}
-                onClick={() => setPage(p)}
+                onClick={() => goToPage(p)}
               >{p}</button>
             ))}
             <button
               className="page-btn nav-arrow"
               disabled={page === totalPages}
-              onClick={() => setPage(page + 1)}
+              onClick={() => goToPage(page + 1)}
             >→</button>
           </div>
         </div>
@@ -778,7 +787,7 @@ function BookListView({ books, initial }) {
             <button
               className="page-btn nav-arrow"
               disabled={page === 1}
-              onClick={() => setPage(page - 1)}
+              onClick={() => goToPage(page - 1)}
             >←</button>
             {pageButtons.map((p, i) => p === '…' ? (
               <span key={`gap${i}`} style={{ color: 'var(--muted)', padding: '0 0.3rem' }}>…</span>
@@ -786,13 +795,13 @@ function BookListView({ books, initial }) {
               <button
                 key={p}
                 className={`page-btn${page === p ? ' active' : ''}`}
-                onClick={() => setPage(p)}
+                onClick={() => goToPage(p)}
               >{p}</button>
             ))}
             <button
               className="page-btn nav-arrow"
               disabled={page === totalPages}
-              onClick={() => setPage(page + 1)}
+              onClick={() => goToPage(page + 1)}
             >→</button>
           </div>
         </div>
