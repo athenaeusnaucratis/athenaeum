@@ -1,20 +1,38 @@
 'use client'
 
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect, useRef, Suspense } from 'react'
 import Link from 'next/link'
+import { useSearchParams } from 'next/navigation'
+import { readListState, writeListState, pageWindow, LIST_DEFAULTS } from '@/lib/book-list-state.mjs'
 
 const PAGE_SIZE = 50
 
+// The list's state lives in the URL (?page=8&sort=value…), so Back from a book returns to the
+// same page. useSearchParams needs a Suspense boundary on a static page; the fallback is the
+// list at its defaults, which is what the prerendered HTML shows.
 export default function BookList({ books }) {
-  const [query, setQuery] = useState('')
-  const [sortKey, setSortKey] = useState('recent')
-  const [sortDir, setSortDir] = useState('desc')
-  const [filterLang, setFilterLang] = useState('')
-  const [filterCondition, setFilterCondition] = useState('')
-  const [filterFormat, setFilterFormat] = useState('')
-  const [page, setPage] = useState(1)
-  const [showFilters, setShowFilters] = useState(false)
-  const [viewMode, setViewMode] = useState('grid')
+  return (
+    <Suspense fallback={<BookListView books={books} initial={LIST_DEFAULTS} />}>
+      <BookListFromURL books={books} />
+    </Suspense>
+  )
+}
+
+function BookListFromURL({ books }) {
+  const params = useSearchParams()
+  return <BookListView books={books} initial={readListState(params)} />
+}
+
+function BookListView({ books, initial }) {
+  const [query, setQuery] = useState(initial.q)
+  const [sortKey, setSortKey] = useState(initial.sort)
+  const [sortDir, setSortDir] = useState(initial.dir)
+  const [filterLang, setFilterLang] = useState(initial.lang)
+  const [filterCondition, setFilterCondition] = useState(initial.cond)
+  const [filterFormat, setFilterFormat] = useState(initial.fmt)
+  const [pageWanted, setPage] = useState(initial.page)
+  const [showFilters, setShowFilters] = useState(Boolean(initial.lang || initial.cond || initial.fmt))
+  const [viewMode, setViewMode] = useState(initial.view)
 
   const languages = useMemo(() =>
     [...new Set(books.map(b => b.language).filter(Boolean))].sort(), [books])
@@ -75,6 +93,7 @@ export default function BookList({ books }) {
   }, [filtered, sortKey, sortDir])
 
   const totalPages = Math.ceil(sorted.length / PAGE_SIZE)
+  const page = Math.min(pageWanted, Math.max(totalPages, 1))
   const paginated = sorted.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
 
   function handleFilterChange(setter) {
@@ -98,9 +117,24 @@ export default function BookList({ books }) {
 
   const activeFilterCount = [filterLang, filterCondition, filterFormat].filter(Boolean).length
 
-  // Generate page buttons
-  const pageButtons = []
-  for (let i = 1; i <= Math.min(totalPages, 7); i++) pageButtons.push(i)
+  // Write the state into the URL without a navigation, so Back from a book restores it.
+  useEffect(() => {
+    const qs = writeListState({ page, q: query, sort: sortKey, dir: sortDir,
+      lang: filterLang, cond: filterCondition, fmt: filterFormat, view: viewMode })
+    const url = `${window.location.pathname}${qs ? `?${qs}` : ''}`
+    if (url !== `${window.location.pathname}${window.location.search}`) window.history.replaceState(null, '', url)
+  }, [page, query, sortKey, sortDir, filterLang, filterCondition, filterFormat, viewMode])
+
+  const pageButtons = pageWindow(page, totalPages)
+
+  // Changing page brings the top of the list back into view when it has scrolled away
+  // (it sits under the 64px fixed nav, hence the scroll margin on .toolbar).
+  const toolbarRef = useRef(null)
+  function goToPage(p) {
+    setPage(p)
+    const el = toolbarRef.current
+    if (el && el.getBoundingClientRect().top < 64) el.scrollIntoView({ block: 'start' })
+  }
 
   return (
     <>
@@ -546,7 +580,7 @@ export default function BookList({ books }) {
       `}</style>
 
       {/* TOOLBAR */}
-      <div className="toolbar">
+      <div className="toolbar" ref={toolbarRef} style={{ scrollMarginTop: 64 }}>
         <div className="search-wrap">
           <span className="search-icon">⌕</span>
           <input
@@ -640,20 +674,21 @@ export default function BookList({ books }) {
             <button
               className="page-btn nav-arrow"
               disabled={page === 1}
-              onClick={() => setPage(p => p - 1)}
+              onClick={() => goToPage(page - 1)}
             >←</button>
-            {pageButtons.map(p => (
+            {pageButtons.map((p, i) => p === '…' ? (
+              <span key={`gap${i}`} style={{ color: 'var(--muted)', padding: '0 0.3rem' }}>…</span>
+            ) : (
               <button
                 key={p}
                 className={`page-btn${page === p ? ' active' : ''}`}
-                onClick={() => setPage(p)}
+                onClick={() => goToPage(p)}
               >{p}</button>
             ))}
-            {totalPages > 7 && <span style={{ color: 'var(--muted)', padding: '0 0.3rem' }}>…</span>}
             <button
               className="page-btn nav-arrow"
               disabled={page === totalPages}
-              onClick={() => setPage(p => p + 1)}
+              onClick={() => goToPage(page + 1)}
             >→</button>
           </div>
         </div>
@@ -752,20 +787,21 @@ export default function BookList({ books }) {
             <button
               className="page-btn nav-arrow"
               disabled={page === 1}
-              onClick={() => setPage(p => p - 1)}
+              onClick={() => goToPage(page - 1)}
             >←</button>
-            {pageButtons.map(p => (
+            {pageButtons.map((p, i) => p === '…' ? (
+              <span key={`gap${i}`} style={{ color: 'var(--muted)', padding: '0 0.3rem' }}>…</span>
+            ) : (
               <button
                 key={p}
                 className={`page-btn${page === p ? ' active' : ''}`}
-                onClick={() => setPage(p)}
+                onClick={() => goToPage(p)}
               >{p}</button>
             ))}
-            {totalPages > 7 && <span style={{ color: 'var(--muted)', padding: '0 0.3rem' }}>…</span>}
             <button
               className="page-btn nav-arrow"
               disabled={page === totalPages}
-              onClick={() => setPage(p => p + 1)}
+              onClick={() => goToPage(page + 1)}
             >→</button>
           </div>
         </div>
