@@ -77,7 +77,7 @@ export default async function Home() {
         .hero-desc {
           font-family: var(--sans);
           font-size: 0.8rem;
-          font-weight: 300;
+          font-weight: 400;
           line-height: 1.9;
           color: #b9ad98;
           max-width: 34ch;
@@ -109,7 +109,7 @@ export default async function Home() {
         .btn-ghost {
           font-family: var(--sans);
           font-size: 0.72rem;
-          font-weight: 300;
+          font-weight: 400;
           letter-spacing: 0.14em;
           text-transform: uppercase;
           text-decoration: none;
@@ -194,7 +194,8 @@ export default async function Home() {
 
         /* ── RESPONSIVE ── */
         @media (max-width: 1024px) {
-          .hero { grid-template-columns: 1fr; min-height: calc(100svh - 64px); }
+          /* Spare height goes to the title block, not the stat cells. */
+          .hero { grid-template-columns: 1fr; grid-template-rows: 1fr auto; min-height: calc(100svh - 64px); }
           .hero-left { padding: 4rem 2rem; border-right: none; border-bottom: 1px solid rgba(245, 240, 232, 0.1); }
           .wall-caption { display: none; }
           .hero-right { grid-template-columns: 1fr 1fr; }
@@ -202,8 +203,8 @@ export default async function Home() {
 
         @media (max-width: 640px) {
           .hero-left { padding: 3rem 1.25rem; }
-          .stat-cell { padding: 2rem; }
-          .stat-cell::before { top: 1.2rem; left: 2rem; }
+          .stat-cell { padding: 1.4rem 1.25rem; }
+          .stat-cell::before { display: none; } /* 01–04 markers: decorative, barely visible on phones */
         }
       `}</style>
 
