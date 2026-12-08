@@ -1,6 +1,7 @@
 import { supabase } from '@/lib/supabase'
 import BookList from '@/app/components/BookList'
 import PageShell from '@/app/components/PageShell'
+import PageBand from '@/app/components/PageBand'
 
 export const revalidate = 3600
 
@@ -28,24 +29,28 @@ export default async function CollectionPage() {
 
   if (error) return <p style={{ padding: '2rem', color: 'red' }}>Error: {error.message}</p>
 
+  // Header figures, from the rows already loaded.
+  const languages = new Set(books.map(b => b.language).filter(Boolean)).size
+  const authors = new Set(books.flatMap(b => (b.authors || []).map(a => a.authors?.full_name)).filter(Boolean)).size
+  const years = books.map(b => b.publication_year).filter(y => Number.isInteger(y) && y > 0)
+  const oldest = years.length ? Math.min(...years) : '—'
+  const covers = books.map(b => b.cover_image_url).filter(Boolean).slice(0, 60)
+
   return (
     <PageShell active="/collection">
-      {/* PAGE HEADER */}
-      <div className="page-header">
-        <div>
-          <div className="page-eyebrow">Collection</div>
-          <h1 className="page-title" style={{ fontStyle: 'italic' }}>Books</h1>
-          <div style={{
-            fontFamily: 'var(--mono)',
-            fontSize: '0.65rem',
-            color: 'var(--muted)',
-            letterSpacing: '0.1em',
-            marginTop: '0.8rem'
-          }}>
-            {books.length} volumes · most recent first
-          </div>
-        </div>
-      </div>
+      <PageBand
+        eyebrow="The Collection"
+        title={<>The <em>Books</em></>}
+        subtitle="Every volume on the shelves, newest arrivals first."
+        meta={`${books.length} volumes${oldest !== '—' ? ` · ${oldest} to today` : ''}`}
+        stats={[
+          { value: books.length, label: 'Volumes' },
+          { value: languages, label: 'Languages' },
+          { value: authors, label: 'Authors' },
+          { value: oldest, label: 'Oldest volume' },
+        ]}
+        images={covers}
+      />
 
       <BookList books={books} />
     </PageShell>
