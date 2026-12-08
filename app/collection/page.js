@@ -1,6 +1,7 @@
 import { supabase } from '@/lib/supabase'
 import BookList from '@/app/components/BookList'
 import PageShell from '@/app/components/PageShell'
+import PageBand from '@/app/components/PageBand'
 
 export const revalidate = 3600
 
@@ -28,24 +29,24 @@ export default async function CollectionPage() {
 
   if (error) return <p style={{ padding: '2rem', color: 'red' }}>Error: {error.message}</p>
 
+  const years = books.map(b => b.publication_year).filter(y => Number.isInteger(y) && y > 0)
+  const oldest = years.length ? Math.min(...years) : '—'
+  // Header mosaic: the most valuable volumes first.
+  const covers = books
+    .filter(b => b.cover_image_url)
+    .sort((a, b) => (b.estimated_value_usd ?? 0) - (a.estimated_value_usd ?? 0))
+    .slice(0, 36) // the band shows 9 columns × 4 tiles
+    .map(b => b.cover_image_url)
+
   return (
     <PageShell active="/collection">
-      {/* PAGE HEADER */}
-      <div className="page-header">
-        <div>
-          <div className="page-eyebrow">Collection</div>
-          <h1 className="page-title" style={{ fontStyle: 'italic' }}>Books</h1>
-          <div style={{
-            fontFamily: 'var(--mono)',
-            fontSize: '0.65rem',
-            color: 'var(--muted)',
-            letterSpacing: '0.1em',
-            marginTop: '0.8rem'
-          }}>
-            {books.length} volumes · most recent first
-          </div>
-        </div>
-      </div>
+      <PageBand
+        eyebrow="The Collection"
+        title={<>The <em>Books</em></>}
+        subtitle="Every volume on the shelves, newest arrivals first."
+        meta={`${books.length} volumes${oldest !== '—' ? ` · ${oldest} to today` : ''}`}
+        images={covers}
+      />
 
       <BookList books={books} />
     </PageShell>
