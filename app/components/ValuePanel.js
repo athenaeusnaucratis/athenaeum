@@ -45,6 +45,7 @@ const SOURCE_LABELS = {
   ebay_sold: 'eBay (sold)',
   ebay_active: 'eBay',
   abebooks: 'AbeBooks',
+  abebooks_same_year: 'AbeBooks (same year)',
   biblio: 'Biblio',
   google_books: 'Google Books',
   isbndb_msrp: 'ISBNdb (MSRP)',
