@@ -9,7 +9,6 @@ export const revalidate = 3600
 export default async function Home() {
   const stats = await getCollectionStats()
   const { data: shelf } = await getAntiquarianBooks()
-  const shelfYears = shelf.length ? `${shelf[0].year}–${shelf[shelf.length - 1].year}` : ''
 
   return (
     <PageShell active="/">
@@ -178,26 +177,11 @@ export default async function Home() {
           color: #b9ad98;
         }
 
-        .wall-caption {
-          position: absolute;
-          z-index: 3;
-          left: 5rem;
-          bottom: 1.6rem;
-          font-family: var(--serif);
-          font-style: italic;
-          font-size: 0.85rem;
-          color: #b9ad98;
-          text-decoration: none;
-          transition: color 0.2s;
-        }
-        .wall-caption:hover { color: var(--ink); }
-
         /* ── RESPONSIVE ── */
         @media (max-width: 1024px) {
           /* Spare height goes to the title block, not the stat cells. */
           .hero { grid-template-columns: 1fr; grid-template-rows: 1fr auto; min-height: calc(100svh - 64px); }
           .hero-left { padding: 4rem 2rem; border-right: none; border-bottom: 1px solid rgba(245, 240, 232, 0.1); }
-          .wall-caption { display: none; }
           .hero-right { grid-template-columns: 1fr 1fr; }
         }
 
@@ -253,9 +237,6 @@ export default async function Home() {
             <div className="stat-label">Oldest volume</div>
           </div>
         </div>
-        {shelfYears && (
-          <Link href="/antiquarian" className="wall-caption">Title pages from the antiquarian shelf, {shelfYears}</Link>
-        )}
       </section>
     </PageShell>
   )
