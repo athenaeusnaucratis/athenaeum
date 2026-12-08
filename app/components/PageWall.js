@@ -52,6 +52,8 @@ export default function PageWall({ books }) {
         @media (max-width: 1024px) {
           .wall { width: 1400px; gap: 16px; }
           .wall-col { flex-basis: 140px; gap: 16px; }
+          /* Text spans the full width on narrow screens, so darken evenly instead of left-to-right. */
+          .wall-tone { background: linear-gradient(180deg, rgba(17,16,9,.86) 0%, rgba(17,16,9,.82) 65%, rgba(17,16,9,.7) 100%); }
         }
       `}</style>
       <div className="wall" aria-hidden="true">

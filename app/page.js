@@ -30,6 +30,7 @@ export default async function Home() {
           justify-content: center;
           padding: 6rem 4rem 6rem 5rem;
           border-right: 1px solid rgba(245, 240, 232, 0.08);
+          text-shadow: 0 1px 14px rgba(0, 0, 0, 0.9);
           position: relative;
           z-index: 2;
           animation: fadeUp 0.9s 0.2s ease both;
@@ -41,7 +42,7 @@ export default async function Home() {
           font-weight: 400;
           letter-spacing: 0.22em;
           text-transform: uppercase;
-          color: var(--coral);
+          color: #ec8a63; /* lighter coral: stays readable over the title-page wall */
           margin-bottom: 2rem;
         }
 
@@ -61,7 +62,7 @@ export default async function Home() {
           font-size: clamp(1.2rem, 2.5vw, 1.8rem);
           font-weight: 300;
           font-style: italic;
-          color: var(--muted);
+          color: #b9ad98;
           margin-bottom: 3.5rem;
           letter-spacing: 0.02em;
         }
@@ -78,7 +79,7 @@ export default async function Home() {
           font-size: 0.8rem;
           font-weight: 300;
           line-height: 1.9;
-          color: var(--muted);
+          color: #b9ad98;
           max-width: 34ch;
           letter-spacing: 0.03em;
         }
@@ -103,6 +104,7 @@ export default async function Home() {
           transition: background 0.2s;
         }
         .btn-primary:hover { background: var(--coral); }
+        .hero-left .btn-primary { text-shadow: none; }
 
         .btn-ghost {
           font-family: var(--sans);
@@ -111,7 +113,7 @@ export default async function Home() {
           letter-spacing: 0.14em;
           text-transform: uppercase;
           text-decoration: none;
-          color: var(--muted);
+          color: #b9ad98;
           display: flex;
           align-items: center;
           gap: 0.5rem;
@@ -184,7 +186,7 @@ export default async function Home() {
           font-family: var(--serif);
           font-style: italic;
           font-size: 0.85rem;
-          color: var(--muted);
+          color: #b9ad98;
           text-decoration: none;
           transition: color 0.2s;
         }
