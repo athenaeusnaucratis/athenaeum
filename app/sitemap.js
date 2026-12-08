@@ -8,6 +8,7 @@ export default async function sitemap() {
   const staticRoutes = [
     { url: BASE, changeFrequency: 'daily', priority: 1.0, lastModified: now },
     { url: `${BASE}/collection`, changeFrequency: 'daily', priority: 0.9, lastModified: now },
+    { url: `${BASE}/antiquarian`, changeFrequency: 'weekly', priority: 0.8, lastModified: now },
     { url: `${BASE}/authors`, changeFrequency: 'weekly', priority: 0.8, lastModified: now },
     { url: `${BASE}/chefs`, changeFrequency: 'weekly', priority: 0.8, lastModified: now },
     { url: `${BASE}/publishers`, changeFrequency: 'weekly', priority: 0.7, lastModified: now },
