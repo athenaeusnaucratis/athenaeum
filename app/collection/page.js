@@ -29,12 +29,14 @@ export default async function CollectionPage() {
 
   if (error) return <p style={{ padding: '2rem', color: 'red' }}>Error: {error.message}</p>
 
-  // Header figures, from the rows already loaded.
-  const languages = new Set(books.map(b => b.language).filter(Boolean)).size
-  const authors = new Set(books.flatMap(b => (b.authors || []).map(a => a.authors?.full_name)).filter(Boolean)).size
   const years = books.map(b => b.publication_year).filter(y => Number.isInteger(y) && y > 0)
   const oldest = years.length ? Math.min(...years) : '—'
-  const covers = books.map(b => b.cover_image_url).filter(Boolean).slice(0, 60)
+  // Header mosaic: the most valuable volumes first.
+  const covers = books
+    .filter(b => b.cover_image_url)
+    .sort((a, b) => (b.estimated_value_usd ?? 0) - (a.estimated_value_usd ?? 0))
+    .slice(0, 36) // the band shows 9 columns × 4 tiles
+    .map(b => b.cover_image_url)
 
   return (
     <PageShell active="/collection">
@@ -43,12 +45,6 @@ export default async function CollectionPage() {
         title={<>The <em>Books</em></>}
         subtitle="Every volume on the shelves, newest arrivals first."
         meta={`${books.length} volumes${oldest !== '—' ? ` · ${oldest} to today` : ''}`}
-        stats={[
-          { value: books.length, label: 'Volumes' },
-          { value: languages, label: 'Languages' },
-          { value: authors, label: 'Authors' },
-          { value: oldest, label: 'Oldest volume' },
-        ]}
         images={covers}
       />
 

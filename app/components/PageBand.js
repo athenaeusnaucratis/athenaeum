@@ -4,14 +4,27 @@ import { cldThumb } from '@/lib/cloudinary-url.mjs'
 // tone, coral eyebrow, large light serif title, italic subtitle, coral rule, and stat cells.
 // Server component, no client JavaScript, no motion.
 //   eyebrow: string · title: node · subtitle: string · meta: string
-//   stats: [{ value, label }] (up to 4) · images: [url]
+//   stats: [{ value, label }] (up to 4) · images: [url], most important first
 const COLS = 9
 const PER = 4
+// Tile slots [column, row] in the order images are placed. The tilted mosaic is cropped, so only
+// about a dozen tiles show. Ranked by the share of each tile measured on screen at 1440×900 and
+// 430×932 (2026-12-08): the first slots are fully visible on both; the rest follow.
+const SLOTS = [[5, 2], [4, 2], [6, 2], [4, 1], [3, 2], [7, 2], [5, 3], [6, 1], [7, 3], [5, 1], [3, 1], [2, 1], [2, 2], [8, 2], [1, 1], [1, 2]]
+const slotOrder = (() => {
+  const all = []
+  for (let c = 0; c < COLS; c++) for (let r = 0; r < PER; r++) all.push([c, r])
+  const key = ([c, r]) => `${c},${r}`
+  const ranked = SLOTS.map(key)
+  const rest = all.map(key).filter(k => !ranked.includes(k))
+  return Object.fromEntries([...ranked, ...rest].map((k, i) => [k, i]))
+})()
 
 export default function PageBand({ eyebrow, title, subtitle, meta, stats = [], images = [] }) {
   const pool = [...new Set(images.filter(Boolean))].map(u => cldThumb(u, 300))
+  // The first images go to the most visible slots.
   const cols = pool.length
-    ? Array.from({ length: COLS }, (_, c) => Array.from({ length: PER }, (_, r) => pool[(c * 5 + r * 11) % pool.length]))
+    ? Array.from({ length: COLS }, (_, c) => Array.from({ length: PER }, (_, r) => pool[slotOrder[`${c},${r}`] % pool.length]))
     : []
 
   return (
