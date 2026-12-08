@@ -8,6 +8,7 @@ export default function Nav({ active }) {
   const publicLinks = [
     { href: '/', label: 'Home' },
     { href: '/collection', label: 'Books' },
+    { href: '/antiquarian', label: 'Antiquarian' },
     { href: '/authors', label: 'Authors' },
     { href: '/chefs', label: 'Chefs' },
     { href: '/publishers', label: 'Publishers' },
