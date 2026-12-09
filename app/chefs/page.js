@@ -12,20 +12,22 @@ export const revalidate = 3600
 export default async function ChefsPage() {
   const { data: chefs, error } = await supabase
     .from('chefs')
-    .select('id, full_name, sort_name, nationality, photo_url, restaurants, birth_year, death_year, book_chefs(books(cover_image_url, estimated_value_usd))')
+    .select('id, full_name, sort_name, nationality, photo_url, birth_year, death_year, book_chefs(books(title, cover_image_url, estimated_value_usd))')
 
   if (error) return <p style={{ padding: '2rem', color: 'red' }}>Error: {error.message}</p>
 
   const entries = (chefs ?? [])
     .map(c => {
       const books = (c.book_chefs ?? []).map(bc => bc.books).filter(Boolean)
+        .sort((a, b) => (Number(b.estimated_value_usd) || 0) - (Number(a.estimated_value_usd) || 0))
       return {
         id: c.id,
         name: c.full_name || c.sort_name,
         filed: filingName(c.full_name, c.sort_name),
         nationality: nationality(c.nationality),
         photo: c.photo_url || null,
-        restaurants: c.restaurants || '',
+        // The chef's books on the shelves, most valuable first, shown on every card.
+        titles: books.map(b => b.title).filter(Boolean),
         birth: c.birth_year || null,
         death: c.death_year || null,
         bookCount: books.length,

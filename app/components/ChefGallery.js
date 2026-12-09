@@ -5,7 +5,7 @@ import Link from 'next/link'
 
 // The chefs page below the band: country filters, then a portrait gallery filed by surname.
 // Photos come from many sites in many colours, so all share one warm tone; colour on hover.
-//   chefs: [{ id, name, filed, nationality, photo, restaurants, birth, death, bookCount }]
+//   chefs: [{ id, name, filed, nationality, photo, titles, birth, death, bookCount }]
 //   action: optional node shown at the right of the filter bar (the owner's "Add chef")
 const OTHER = 'Other'
 
@@ -106,7 +106,11 @@ export default function ChefGallery({ chefs, action = null }) {
               <Portrait chef={c} />
               <div className="cg-name">{c.name}</div>
               {meta && <div className="cg-meta">{meta}</div>}
-              {c.restaurants && <div className="cg-rest">{c.restaurants}</div>}
+              {c.titles.length > 0 && (
+                <div className="cg-rest">
+                  {c.titles.slice(0, 2).join(' · ')}{c.titles.length > 2 ? ` +${c.titles.length - 2}` : ''}
+                </div>
+              )}
             </Link>
           )
         })}
