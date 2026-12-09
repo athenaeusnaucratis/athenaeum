@@ -9,9 +9,12 @@ import { cldThumb } from '@/lib/cloudinary-url.mjs'
 //   authors: [{ id, name, filed, letter, bookCount, notableTitle, notableYear }] sorted by filed
 //   featured: the same shape plus covers: [url]
 const LETTERS = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ', '#']
+const article = w => (/^[aeiou]/i.test(w) ? 'an' : 'a')
 const fold = s => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
 
-export default function AuthorIndex({ authors, featured = [] }) {
+// Also used for publishers: hrefBase, anchor and noun change the links and wording, and
+// invert={false} stops "Surname, Given" styling for names that are filed as written.
+export default function AuthorIndex({ authors, featured = [], hrefBase = '/authors', anchor = 'authors', noun = 'author', invert = true }) {
   const [query, setQuery] = useState('')
 
   const groups = useMemo(() => {
@@ -109,7 +112,7 @@ export default function AuthorIndex({ authors, featured = [] }) {
           <div className="ai-section-label">Most on the shelves</div>
           <div className="ai-cards">
             {featured.map(a => (
-              <Link key={a.id} href={`/authors/${a.id}`} className="ai-card">
+              <Link key={a.id} href={`${hrefBase}/${a.id}`} className="ai-card">
                 <div className="ai-stack" aria-hidden="true">
                   {a.covers.map((c, i) => (
                     <div key={i} className="ai-stack-cover" style={{ backgroundImage: `url(${cldThumb(c, 200)})` }} />
@@ -124,11 +127,11 @@ export default function AuthorIndex({ authors, featured = [] }) {
       )}
 
       <div className="ai-bar">
-        <input className="ai-search" type="search" placeholder="Find an author…" value={query}
-          onChange={e => setQuery(e.target.value)} aria-label="Find an author" />
+        <input className="ai-search" type="search" placeholder={`Find ${article(noun)} ${noun}…`} value={query}
+          onChange={e => setQuery(e.target.value)} aria-label={`Find ${article(noun)} ${noun}`} />
         <nav className="ai-letters" aria-label="Jump to letter">
           {LETTERS.map(l => groups[l]
-            ? <a key={l} className="ai-letter" href={`#authors-${l === '#' ? 'other' : l}`}>{l}</a>
+            ? <a key={l} className="ai-letter" href={`#${anchor}-${l === '#' ? 'other' : l}`}>{l}</a>
             : <span key={l} className="ai-letter">{l}</span>)}
         </nav>
         <span className="ai-count">{shownCount} of {authors.length}</span>
@@ -136,15 +139,15 @@ export default function AuthorIndex({ authors, featured = [] }) {
 
       <div className="ai-index">
         {LETTERS.filter(l => groups[l]).map(l => (
-          <section key={l} id={`authors-${l === '#' ? 'other' : l}`} className="ai-group">
+          <section key={l} id={`${anchor}-${l === '#' ? 'other' : l}`} className="ai-group">
             <div className="ai-group-letter">{l}</div>
             <div className="ai-cols">
               {groups[l].map(a => {
-                const comma = a.filed.indexOf(', ')
+                const comma = invert ? a.filed.indexOf(', ') : -1
                 const head = comma > 0 ? a.filed.slice(0, comma) : a.filed
                 const given = comma > 0 ? a.filed.slice(comma) : ''
                 return (
-                  <Link key={a.id} href={`/authors/${a.id}`} className="ai-entry">
+                  <Link key={a.id} href={`${hrefBase}/${a.id}`} className="ai-entry">
                     <div className="ai-name">
                       {head}<span className="ai-given">{given}</span>
                       {a.bookCount > 1 && <span className="ai-n">{a.bookCount}</span>}
@@ -158,7 +161,7 @@ export default function AuthorIndex({ authors, featured = [] }) {
             </div>
           </section>
         ))}
-        {shownCount === 0 && <p className="ai-empty">No author matches “{query}”.</p>}
+        {shownCount === 0 && <p className="ai-empty">No {noun} matches “{query}”.</p>}
       </div>
     </>
   )
