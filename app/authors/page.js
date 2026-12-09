@@ -1,64 +1,75 @@
 import { supabase } from '@/lib/supabase'
 import PageShell from '@/app/components/PageShell'
-import AuthorList from '@/app/components/AuthorList'
+import PageBand from '@/app/components/PageBand'
+import AuthorIndex from '@/app/components/AuthorIndex'
+import { filingName, filingLetter } from '@/lib/author-sort.mjs'
 
 export const revalidate = 3600
 
+const FEATURED_MIN_BOOKS = 3
+const FEATURED_MAX = 10
+
 export default async function AuthorsPage() {
-  // Get all authors with their book counts and a notable book title
   const { data: authors, error } = await supabase
     .from('authors')
     .select('id, full_name, sort_name')
-    .order('sort_name')
 
   if (error) return <p style={{ padding: '2rem', color: 'red' }}>Error: {error.message}</p>
 
-  // Get book counts and notable titles per author
   const { data: bookAuthors } = await supabase
     .from('book_authors')
-    .select('author_id, books(title, publication_year)')
+    .select('author_id, books(id, title, publication_year, cover_image_url, estimated_value_usd)')
 
-  const authorInfo = {}
+  const booksBy = {}
   for (const ba of bookAuthors ?? []) {
-    if (!authorInfo[ba.author_id]) authorInfo[ba.author_id] = { count: 0, books: [] }
-    authorInfo[ba.author_id].count++
-    if (ba.books) authorInfo[ba.author_id].books.push(ba.books)
+    if (ba.books) (booksBy[ba.author_id] ||= []).push(ba.books)
   }
+  const byValue = (x, y) => (Number(y.estimated_value_usd) || 0) - (Number(x.estimated_value_usd) || 0)
+    || (y.publication_year || 0) - (x.publication_year || 0)
 
-  // Build enriched author list
-  const enriched = (authors || []).map(a => {
-    const info = authorInfo[a.id] || { count: 0, books: [] }
-    const notable = info.books.sort((x, y) => (y.publication_year || 0) - (x.publication_year || 0))[0]
-    return {
-      ...a,
-      bookCount: info.count,
-      notableTitle: notable?.title || '',
-      notableYear: notable?.publication_year || null,
-    }
-  })
+  // Authors with at least one book on the shelves; the most valuable book stands for them.
+  const entries = (authors ?? [])
+    .map(a => {
+      const books = (booksBy[a.id] ?? []).sort(byValue)
+      const filed = filingName(a.full_name, a.sort_name)
+      return {
+        id: a.id,
+        name: a.full_name || a.sort_name,
+        filed,
+        letter: filingLetter(filed),
+        bookCount: books.length,
+        notableTitle: books[0]?.title ?? '',
+        notableYear: books[0]?.publication_year ?? null,
+        covers: books.map(b => b.cover_image_url).filter(Boolean).slice(0, 3),
+      }
+    })
+    .filter(a => a.bookCount > 0)
+    .sort((x, y) => x.filed.localeCompare(y.filed, 'en', { sensitivity: 'base' }))
 
-  const totalBooks = enriched.reduce((s, a) => s + a.bookCount, 0)
+  const featured = entries
+    .filter(a => a.bookCount >= FEATURED_MIN_BOOKS)
+    .sort((x, y) => y.bookCount - x.bookCount || x.filed.localeCompare(y.filed))
+    .slice(0, FEATURED_MAX)
+
+  // Header mosaic: the featured authors' covers first, then the most valuable of the rest.
+  const allBooks = Object.values(booksBy).flat()
+  const covers = [
+    ...featured.flatMap(a => a.covers),
+    ...allBooks.filter(b => b.cover_image_url).sort(byValue).map(b => b.cover_image_url),
+  ].slice(0, 60)
+
+  const bookIds = new Set(allBooks.map(b => b.id))
 
   return (
     <PageShell active="/authors">
-      {/* PAGE HEADER */}
-      <div className="page-header">
-        <div>
-          <div className="page-eyebrow">Browse by</div>
-          <h1 className="page-title" style={{ fontStyle: 'italic' }}>Authors</h1>
-          <div style={{
-            fontFamily: 'var(--mono)',
-            fontSize: '0.65rem',
-            color: 'var(--muted)',
-            letterSpacing: '0.1em',
-            marginTop: '0.8rem'
-          }}>
-            {enriched.length} authors · {totalBooks} books
-          </div>
-        </div>
-      </div>
-
-      <AuthorList authors={enriched} />
+      <PageBand
+        eyebrow="Browse by"
+        title={<>The <em>Authors</em></>}
+        subtitle="Cooks, chefs and writers on the shelves, filed by surname."
+        meta={`${entries.length} authors · ${bookIds.size} books`}
+        images={covers}
+      />
+      <AuthorIndex authors={entries} featured={featured} />
     </PageShell>
   )
 }
