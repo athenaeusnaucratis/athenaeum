@@ -157,7 +157,6 @@ export default function ClassificationPicker({ bookId, initialClasses }) {
         <div className="active-classes">
           {active.map(c => (
             <span key={c.id} className={`cls-chip${c.is_primary ? ' primary' : ''}`}>
-              <span className="notation">{c.notation}</span>
               {c.name}
               <span className="star" title={c.is_primary ? 'Primary' : 'Make primary'} onClick={() => !c.is_primary && markPrimary(c)}>
                 {c.is_primary ? '★' : '☆'}
@@ -188,7 +187,6 @@ export default function ClassificationPicker({ bookId, initialClasses }) {
                   })
                 }}>
                   <span className="genre-caret">{gExpanded ? '▾' : '▸'}</span>
-                  <span className="genre-notation">{g.notation}</span>
                   <span className={`genre-name${gActive ? ' selected' : ''}`}>
                     {g.name}
                     {activeSubCount > 0 && <span style={{ color: 'var(--coral)', fontSize: '0.65rem', marginLeft: '0.5rem' }}>({activeSubCount})</span>}
@@ -201,7 +199,6 @@ export default function ClassificationPicker({ bookId, initialClasses }) {
                   <div className="sub-list">
                     {subs.map(s => (
                       <div key={s.id} className="sub-row" onClick={() => toggle(s)}>
-                        <span className="sub-notation">{s.notation}</span>
                         <span className={`sub-name${isActive(s.id) ? ' selected' : ''}`}>
                           {isActive(s.id) ? '✓ ' : ''}{s.name}
                         </span>

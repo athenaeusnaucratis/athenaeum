@@ -15,7 +15,7 @@ export default async function ClassDetailPage({ params }) {
   if (!cls) return notFound()
 
   // Walk up the tree for a breadcrumb
-  const { data: all } = await supabase.from('classes').select('id, notation, name, level, parent_id')
+  const { data: all } = await supabase.from('classes').select('id, name, level, parent_id')
   const byId = Object.fromEntries((all || []).map(c => [c.id, c]))
   const trail = []
   let cur = cls
@@ -38,7 +38,6 @@ export default async function ClassDetailPage({ params }) {
         .cd-crumb .current { color: var(--coral); }
 
         .cd-header { padding: 3rem 5rem 2.5rem; border-bottom: 1px solid var(--rule); animation: fadeUp 0.5s ease both; }
-        .cd-notation { font-family: var(--mono); font-size: 0.65rem; letter-spacing: 0.14em; color: var(--coral); margin-bottom: 0.6rem; }
         .cd-title { font-family: var(--serif); font-size: clamp(2rem, 4vw, 3.4rem); font-weight: 300; font-style: italic; line-height: 1.05; color: var(--ink); }
         .cd-level { font-family: var(--mono); font-size: 0.58rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-top: 0.6rem; }
         .cd-desc { font-family: var(--serif); font-size: 1rem; font-style: italic; color: var(--muted); line-height: 1.55; margin-top: 1rem; max-width: 68ch; }
@@ -69,7 +68,7 @@ export default async function ClassDetailPage({ params }) {
       `}</style>
 
       <div className="cd-crumb">
-        <Link href="/genre">Classification</Link>
+        <Link href="/genre">Categories</Link>
         {trail.slice(1, -1).map(t => (
           <span key={t.id} style={{ display: 'contents' }}>
             <span className="sep">/</span>
@@ -81,7 +80,6 @@ export default async function ClassDetailPage({ params }) {
       </div>
 
       <div className="cd-header">
-        <div className="cd-notation">{cls.notation}</div>
         <h1 className="cd-title">{cls.name}</h1>
         <div className="cd-level">{cls.level}</div>
         {cls.description && <p className="cd-desc">{cls.description}</p>}
