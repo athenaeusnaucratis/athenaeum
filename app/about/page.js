@@ -155,9 +155,12 @@ export default async function AboutPage() {
           <strong> culinary literature</strong> in the widest sense: not only recipe
           books, but the philosophy, history, memoirs, technical manuals, and
           periodicals that surround them. Titles arrive in many languages and from
-          many centuries; a facsimile of Apicius sits alongside a first edition of
-          Escoffier, a Ken Hom paperback, and a hand-stapled community cookbook from
-          a small town none of us have visited.
+          many centuries: a 1556 Latin edition of Athenaeus&rsquo;s
+          <em> Deipnosophistae</em> sits alongside Pasteur&rsquo;s
+          <em> Études sur le vin</em> of 1873, a 1945 printing of
+          <em> The Escoffier Cook Book</em>, a translation of the thirteenth-century
+          <em> Baghdad Cookery Book</em>, and Junior League community cookbooks
+          from the 1970s.
         </p>
         <p>
           The site exists to make the collection legible — to me first, and then to
