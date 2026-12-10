@@ -1,5 +1,6 @@
 import Nav from './Nav'
 import Footer from './Footer'
+import BackLink from './BackLink'
 
 // No session read here: reading cookies would make every page uncacheable.
 // Nav decides owner-only links in the browser (see lib/use-owner.js).
@@ -168,6 +169,7 @@ export default function PageShell({ active, children }) {
 
       <div className="page">
         <Nav active={active} />
+        <BackLink />
         {children}
         <Footer />
       </div>

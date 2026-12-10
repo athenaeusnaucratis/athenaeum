@@ -1,12 +1,31 @@
 import PageShell from '@/app/components/PageShell'
-import Link from 'next/link'
+import PageBand from '@/app/components/PageBand'
+import { supabase } from '@/lib/supabase'
+
+export const revalidate = 3600
 
 export const metadata = {
-  title: 'About · Athenaeum Deipnon',
+  title: 'About',
   description: 'About the library, how the catalog is built, and how to reach the curator.',
 }
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const { data: books } = await supabase
+    .from('books')
+    .select('language, publication_year, cover_image_url, estimated_value_usd')
+    .limit(5000)
+  const all = books ?? []
+  const languages = new Set(all.map(b => b.language).filter(Boolean)).size
+  const years = all.map(b => b.publication_year).filter(Boolean)
+  const oldest = years.length ? Math.min(...years) : null
+  // Oldest first, so the band opens on the antiquarian title pages, then the most valuable.
+  const covers = all.filter(b => b.cover_image_url)
+    .sort((x, y) => (x.publication_year ?? 9999) - (y.publication_year ?? 9999))
+    .slice(0, 8)
+    .concat(all.filter(b => b.cover_image_url)
+      .sort((x, y) => (Number(y.estimated_value_usd) || 0) - (Number(x.estimated_value_usd) || 0)).slice(0, 40))
+    .map(b => b.cover_image_url)
+
   return (
     <PageShell active="/about">
       <style>{`
@@ -105,15 +124,18 @@ export default function AboutPage() {
         }
       `}</style>
 
-      <div className="about-header">
-        <div className="about-eyebrow">About</div>
-        <h1 className="about-title">A personal catalog of cookbooks.</h1>
-        <p className="about-lead">
-          Athenaeum Deipnon is one collector&rsquo;s library of culinary literature — from
-          modern chef monographs to translations of medieval Arabic gastronomy — kept
-          online so the collection can be browsed, searched, and studied.
-        </p>
-      </div>
+      <PageBand
+        eyebrow="About"
+        title={<>A personal catalog of <em>cookbooks</em></>}
+        subtitle="One collector’s library of culinary literature — from modern chef monographs to translations of medieval Arabic gastronomy — kept online so it can be browsed, searched, and studied."
+        stats={[
+          { value: all.length, label: 'Books' },
+          { value: languages, label: 'Languages' },
+          ...(oldest ? [{ value: oldest, label: 'Oldest volume' }] : []),
+          { value: all.filter(b => b.cover_image_url).length, label: 'Covers photographed' },
+        ]}
+        images={covers}
+      />
 
       <nav className="about-toc" aria-label="On this page">
         <a href="#about">The library</a>
@@ -169,27 +191,33 @@ export default function AboutPage() {
         </p>
         <ul>
           <li>
-            <strong>Classification.</strong> Books are organised in a four-level
-            taxonomy adopted from a separate project I&rsquo;m developing on
-            <strong> Culinary Literature Methodology</strong> — <em>Gastronomy → Culinary Literature → nine genres</em>
+            <strong>Classification.</strong> Books are organised by the
+            <strong> Qualitative Classification Model for Culinary Literature</strong>,
+            a framework from a separate project I&rsquo;m developing — <em>Gastronomy → Culinary Literature → nine genres</em>
             (Cookbooks, Gastronomic Writing, Technical / Professional Manuals,
             Culinary History and Scholarship, Food Memoir, Reference Works, Trade
             and Industry Literature, Periodicals, Beverage Literature) → forty-five
-            subcategories. Every class is addressable by a stable notation
-            (e.g. <code>1.1.1.2</code> is <em>Cookbooks → Cuisine / Regional</em>).
-            A book can hold more than one assignment — a chef monograph that also
-            documents a regional cuisine, say — with one marked as the primary
-            class. Regional cuisines live on a separate axis rather than inside
-            the tree, so a book can be both <em>1.1.1.9 Chef / Restaurant</em> and
-            <em> French</em>. The full tree, with a scope note under each entry, is
-            browsable at <a href="/genre">/genre</a>.
+            subcategories. A book&rsquo;s subcategory follows its organizing
+            principle — what the book is structured around — rather than its
+            audience or purpose. Where a book genuinely sits at an intersection —
+            a chef monograph that also documents a regional cuisine, say — it
+            carries a second subcategory, with one marked as the primary. Most
+            assignments were first proposed by <em>Anthropic&rsquo;s Claude</em>
+            applying the framework&rsquo;s rules, then reviewed by me. Regional
+            cuisines live on a separate axis rather than inside the tree, so a
+            book can be both <em>Chef / Restaurant</em> and <em>French</em>. The
+            shelves, with a scope note for each genre, are browsable under
+            <a href="/genre"> Category</a>.
           </li>
           <li>
             <strong>Market values</strong> are looked up on demand from
             <em> eBay</em> (completed sales), <em>AbeBooks</em>, <em>Biblio</em>,
             <em> Google Books</em>, and <em>ISBNdb</em>. The site records what each
-            source reports and displays the median. Prices are snapshots, not
-            appraisals, and can move sharply with a single new listing or sale.
+            source reports and displays the median. Books printed before 1900 are
+            priced from AbeBooks listings of the same year. Where no source has a
+            price, Claude gives an estimate, labelled <em>AI Estimate</em>. Prices
+            are snapshots, not appraisals, and can move sharply with a single new
+            listing or sale.
           </li>
           <li>
             <strong>Book descriptions</strong>, when marked as AI-generated, are
@@ -241,8 +269,9 @@ export default function AboutPage() {
         </p>
         <p>
           <strong>Privacy.</strong> The site sets no advertising cookies and
-          collects no personal data from visitors. Sign-in is restricted to me as
-          the curator.
+          collects no personal data from visitors. Page visits are counted
+          anonymously with Vercel Web Analytics, which uses no cookies. Sign-in is
+          restricted to me as the curator.
         </p>
       </section>
 
