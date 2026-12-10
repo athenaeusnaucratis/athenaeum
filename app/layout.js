@@ -32,7 +32,7 @@ export const metadata = {
     template: "%s · Athenaeum Deipnon",
   },
   description:
-    "A curated cookbook library — browse 200+ cookbooks by author, chef, category, language, and collection. Rare, out-of-print, and international titles.",
+    "A personal library of 500+ cookbooks and works of culinary literature, from a 1556 Athenaeus to today's chef monographs — browse by author, chef, category, language, and collection. Rare, out-of-print, and international titles.",
   keywords: [
     "cookbook library",
     "cookbook catalog",
