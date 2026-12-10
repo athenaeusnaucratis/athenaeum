@@ -31,6 +31,7 @@ async function _POST(request) {
       printing: book.printing_number,
       subtitle: book.subtitle,
       author: book.authors?.[0]?.authors?.full_name,
+      authors: (book.authors ?? []).map(a => a.authors?.full_name).filter(Boolean),
       publisher: book.publishers?.name,
     })
 

@@ -416,14 +416,14 @@ export default async function AboutPage() {
             </div>
             <ul>
               <li>
-                <strong>Market values</strong> are looked up on demand from
-                <em> eBay</em> (completed sales), <em>AbeBooks</em>, <em>Biblio</em>,
-                <em> Google Books</em>, and <em>ISBNdb</em>. The site records what each
-                source reports and displays the median. Books printed before 1900 are
-                priced from AbeBooks listings of the same year. Where no source has a
-                price, Claude gives an estimate, labelled <em>AI Estimate</em>. Prices
-                are snapshots, not appraisals, and can move sharply with a single new
-                listing or sale.
+                <strong>Market values</strong> are looked up on demand from current
+                listings on <em>eBay</em> and <em>AbeBooks</em> — asking prices, not
+                completed sales. The site records what each source reports and displays
+                the median. Books without an ISBN are priced only from copies printed in
+                the same year, so a first printing is not priced as a later reprint.
+                Where no copy is found, Claude gives an estimate, labelled
+                <em> AI Estimate</em>. Prices are snapshots, not appraisals, and can move
+                sharply with a single new listing.
               </li>
               <li>
                 <strong>Book descriptions</strong>, when marked as AI-generated, are

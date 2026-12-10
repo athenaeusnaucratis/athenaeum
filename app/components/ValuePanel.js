@@ -44,6 +44,9 @@ function buildSearchLinks(title, isbn) {
 const SOURCE_LABELS = {
   ebay_sold: 'eBay (sold)',
   ebay_active: 'eBay',
+  ebay_isbn: 'eBay',
+  ebay_title: 'eBay (by title)',
+  ebay_same_year: 'eBay (same year)',
   abebooks: 'AbeBooks',
   abebooks_same_year: 'AbeBooks (same year)',
   biblio: 'Biblio',
