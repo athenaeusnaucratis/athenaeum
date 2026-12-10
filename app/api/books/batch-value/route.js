@@ -12,7 +12,7 @@ async function _POST(request) {
 
   const { data: books } = await supabase
     .from('books')
-    .select('id, isbn_13, isbn_10, title, subtitle, language, country_of_origin, publication_year, format, condition, page_count, printing_number, authors:book_authors(authors(full_name)), publishers(name)')
+    .select('id, isbn_13, isbn_10, title, subtitle, language, country_of_origin, publication_year, format, condition, page_count, printing_number, is_signed, authors:book_authors(authors(full_name)), publishers(name)')
     .in('id', book_ids)
 
   if (!books) return Response.json({ error: 'No books found' }, { status: 404 })
@@ -33,6 +33,7 @@ async function _POST(request) {
       author: book.authors?.[0]?.authors?.full_name,
       authors: (book.authors ?? []).map(a => a.authors?.full_name).filter(Boolean),
       publisher: book.publishers?.name,
+      signed: !!book.is_signed,
     })
 
     if (result) {

@@ -17,7 +17,7 @@ async function _POST(request, { params }) {
   if (body.action === 'lookup') {
     const { data: book } = await supabase
       .from('books')
-      .select('isbn_13, isbn_10, title, subtitle, language, country_of_origin, publication_year, format, condition, page_count, printing_number, authors:book_authors(authors(full_name)), publishers(name)')
+      .select('isbn_13, isbn_10, title, subtitle, language, country_of_origin, publication_year, format, condition, page_count, printing_number, is_signed, authors:book_authors(authors(full_name)), publishers(name)')
       .eq('id', id)
       .single()
 
@@ -36,6 +36,7 @@ async function _POST(request, { params }) {
       author: book.authors?.[0]?.authors?.full_name,
       authors: (book.authors ?? []).map(a => a.authors?.full_name).filter(Boolean),
       publisher: book.publishers?.name,
+      signed: !!book.is_signed,
     })
 
     if (result) {
