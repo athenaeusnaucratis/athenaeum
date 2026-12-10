@@ -18,7 +18,7 @@ const SPECIMENS = [
   { id: 'db7b25db-e8ee-41b1-87cd-a3cda3e219e2', caption: 'Pasteur, 1873' },
   { id: 'df771d00-c9e1-44ce-b481-04d52574b103', caption: 'Escoffier, 1945' },
   { id: '46d81ad0-6433-423d-bf87-6c42447d4294', caption: 'Baghdad, 13th c.' },
-  { id: 'cbadc510-f293-4e0a-ab4f-c58078ae1984', caption: 'Junior League, 1930' },
+  { id: 'cbadc510-f293-4e0a-ab4f-c58078ae1984', caption: 'First Junior League, 1930' },
 ]
 // The two early editions of the Deipnosophistae, shown beside "The name".
 const NAMESAKES = [
@@ -273,8 +273,9 @@ export default async function AboutPage() {
               <em> Deipnosophistae</em> sits alongside Pasteur&rsquo;s
               <em> Études sur le vin</em> of 1873, a 1945 printing of
               <em> The Escoffier Cook Book</em>, a translation of the thirteenth-century
-              <em> Baghdad Cookery Book</em>, and the Junior League of Los Angeles&rsquo;s
-              privately printed <em>Recipe Book</em> of 1930.
+              <em> Baghdad Cookery Book</em>, and <em>The Junior League Recipe Book</em>,
+              privately printed in Los Angeles in 1930 — the first recorded Junior
+              League cookbook.
             </p>
             {specimens.length > 0 && (
               <div className="specs">
@@ -311,9 +312,19 @@ export default async function AboutPage() {
                   <cite>Deipnosophistae, Book I · tr. C. B. Gulick, 1927</cite>
                 </blockquote>
                 <p>
-                  <em>Deipnon</em> is Greek for the dinner, the main meal of the day. The
-                  library takes its name from the book and the meal: a room where writing
-                  about the table is gathered and read.
+                  <em>Athenaeum</em> comes from the Greek <em>Athēnaion</em>, a sanctuary of
+                  Athena, goddess of wisdom. In Rome the emperor Hadrian gave the name to a
+                  school where poets, orators and scholars read their work aloud, and ever
+                  since it has meant a place of learning — a library, a reading room, a
+                  society of readers. It is also the same word as Athenaeus&rsquo;s own
+                  name, <em>Athēnaios</em>, &ldquo;of Athena&rdquo;.
+                </p>
+                <p>
+                  <em>Deipnon</em> is Greek for the dinner, the main meal of the day, and the
+                  first half of the title <em>Deipno-sophistai</em>, the sophists at dinner.
+                  Put together, <em>Athenaeum Deipnon</em> reads as the athenaeum of the
+                  dinner: a place of learning whose subject is the table, named after the
+                  book that gathered so much of what the ancient world wrote about it.
                 </p>
               </div>
               {namesakes.length > 0 && (
