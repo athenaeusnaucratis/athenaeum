@@ -1,11 +1,12 @@
 import PageShell from '@/app/components/PageShell'
 import NewChefForm from './NewChefForm'
 import { getSession } from '@/lib/supabase-server'
+import { isOwner } from '@/lib/owner.mjs'
 import { redirect } from 'next/navigation'
 
 export default async function NewChefPage() {
   const user = await getSession()
-  if (!user) redirect('/login')
+  if (!isOwner(user)) redirect('/login')
 
   return (
     <PageShell active="/chefs">
