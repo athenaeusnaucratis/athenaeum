@@ -1,13 +1,12 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse } from 'next/server'
+import { isOwner } from '@/lib/owner.mjs'
 
 // Routes that anyone can write to (none right now). Add paths here to exempt them.
 const PUBLIC_WRITE_PATHS = []
 
-// Cron secret — Vercel cron auto-sets this header when calling our endpoint
-const isCronRequest = (req) =>
-  req.headers.get('authorization') === `Bearer ${process.env.CRON_SECRET}` ||
-  req.headers.get('user-agent')?.includes('vercel-cron')
+// No cron exemption: the only scheduled job (vercel.json) calls GET /api/ping,
+// and GET requests return above before any write check.
 
 export async function middleware(request) {
   // API reads need no session check. Skip the Supabase round-trip for them.
@@ -40,15 +39,18 @@ export async function middleware(request) {
   // Refresh session cookies on every request
   const { data: { user } } = await supabase.auth.getUser()
 
-  // Lock non-GET API routes (writes) to authenticated users only
+  // Lock non-GET API routes (writes) to the owner's account only
   const isApiWrite =
     request.nextUrl.pathname.startsWith('/api/') &&
     request.method !== 'GET' &&
     request.method !== 'HEAD' &&
     !PUBLIC_WRITE_PATHS.some(p => request.nextUrl.pathname.startsWith(p))
 
-  if (isApiWrite && !user && !isCronRequest(request)) {
+  if (isApiWrite && !user) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  }
+  if (isApiWrite && !isOwner(user)) {
+    return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
   }
 
   return response

@@ -1,19 +1,34 @@
 import { withRevalidate } from '@/lib/revalidate'
 import { insertBook } from '@/lib/books'
 import { supabase } from '@/lib/supabase'
+import { cleanIsbn } from '@/lib/isbn.mjs'
 
 async function _POST(request) {
   const fields = await request.json()
 
-  // Check for duplicate ISBN
-  const isbn = fields.isbn_13 || fields.isbn_10
-  if (isbn) {
-    const { data: existing } = await supabase
+  // Clean both ISBNs before they are saved or used in a filter. Only digits
+  // (and a final X for ISBN-10) survive, so nothing typed here can change the
+  // meaning of the .or() filter below.
+  const isbn13 = cleanIsbn(fields.isbn_13, 13)
+  const isbn10 = cleanIsbn(fields.isbn_10, 10)
+  const bad = isbn13.error || isbn10.error
+  if (bad) return Response.json({ error: bad }, { status: 400 })
+  fields.isbn_13 = isbn13.value
+  fields.isbn_10 = isbn10.value
+
+  // Check for duplicate ISBN. limit(1), not maybeSingle(): maybeSingle returns
+  // an error when two rows already share the ISBN, and the check then passed.
+  const isbns = [isbn13.value, isbn10.value].filter(Boolean)
+  if (isbns.length) {
+    const filter = isbns.flatMap(v => [`isbn_13.eq.${v}`, `isbn_10.eq.${v}`]).join(',')
+    const { data: rows, error: lookupError } = await supabase
       .from('books')
       .select('id, title')
-      .or(`isbn_13.eq.${isbn},isbn_10.eq.${isbn}`)
-      .maybeSingle()
+      .or(filter)
+      .limit(1)
+    if (lookupError) return Response.json({ error: lookupError.message }, { status: 500 })
 
+    const existing = rows?.[0]
     if (existing) {
       return Response.json({
         error: `This ISBN already exists: "${existing.title}"`,
