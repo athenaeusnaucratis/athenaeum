@@ -21,7 +21,7 @@ const SPECIMENS = [
   { id: 'db7b25db-e8ee-41b1-87cd-a3cda3e219e2', caption: 'Pasteur, 1873' },
   { id: 'df771d00-c9e1-44ce-b481-04d52574b103', caption: 'Escoffier, 1945' },
   { id: '46d81ad0-6433-423d-bf87-6c42447d4294', caption: 'Baghdad, 13th c.' },
-  { id: 'cbadc510-f293-4e0a-ab4f-c58078ae1984', caption: 'First Junior League, 1930' },
+  { id: 'cbadc510-f293-4e0a-ab4f-c58078ae1984', caption: 'Junior League, 1930' },
 ]
 // The two early editions of the Deipnosophistae, shown beside "The name".
 const NAMESAKES = [
@@ -288,8 +288,8 @@ export default async function AboutPage() {
               <em> Études sur le vin</em> of 1873, a 1945 printing of
               <em> The Escoffier Cook Book</em>, a translation of the thirteenth-century
               <em> Baghdad Cookery Book</em>, and <em>The Junior League Recipe Book</em>,
-              privately printed in Los Angeles in 1930 — the first recorded Junior
-              League cookbook.
+              privately printed in Los Angeles in 1930 — one of the earliest cookbooks
+              published by the Junior League.
             </p>
             {specimens.length > 0 && (
               <div className="specs">
