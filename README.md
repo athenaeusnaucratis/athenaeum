@@ -46,7 +46,7 @@ Public visitors can browse the catalog read-only. Editing is restricted to the o
 
 **Auth**
 - Supabase Auth (email + password); sign-up is off, and the owner is the account named by `OWNER_USER_ID`
-- `middleware.js` refuses every non-GET API request, and the ISBN lookup (`/api/isbn/`), unless it comes from the owner's account (401 signed out, 403 any other account); the rule is `lib/write-gate.mjs`
+- `proxy.js` (Next.js middleware, renamed in Next 16) refuses every non-GET API request, and the ISBN lookup (`/api/isbn/`), unless it comes from the owner's account (401 signed out, 403 any other account); the rule is `lib/write-gate.mjs`
 - Edit UI and private fields are shown only to the owner
 
 **PWA**
@@ -106,7 +106,7 @@ lib/
 ├── cloudinary.js                      Signed upload/delete
 ├── owner.mjs, use-owner.js            Who the owner is, server and browser
 └── *.mjs with *.test.mjs              Small rules, each with its own cases (node lib/x.test.mjs)
-middleware.js                          Session refresh + owner-only write gate
+proxy.js                               Session refresh + owner-only write gate
 ```
 
 ---
@@ -161,7 +161,7 @@ The schema is in `db/migrations/`. `20261212120000_baseline.sql` recreates the w
 - `value_history` — every price lookup with source and timestamp
 - `book_source_prices` — the latest figure from each price source per book
 
-Row-level security is on for all 16 tables, each with one read-only policy. On `books`, the public roles are granted SELECT column by column, so the private columns (location, read_status, capture_method, metadata) stay unreadable: a new public column needs `grant select (column) on public.books to anon, authenticated`, or every page that selects it fails. Writes go through the API routes, which use the service-role key after `middleware.js` has checked that the request comes from the owner.
+Row-level security is on for all 16 tables, each with one read-only policy. On `books`, the public roles are granted SELECT column by column, so the private columns (location, read_status, capture_method, metadata) stay unreadable: a new public column needs `grant select (column) on public.books to anon, authenticated`, or every page that selects it fails. Writes go through the API routes, which use the service-role key after `proxy.js` has checked that the request comes from the owner.
 
 Replacing a book's authors or chefs and merging two authors each run as one transaction in the database (`set_book_authors`, `set_book_chefs`, `merge_authors`): if a step fails, nothing changes. Only the service role may call them.
 
