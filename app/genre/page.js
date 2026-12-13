@@ -71,6 +71,7 @@ export default async function CategoryPage() {
   const classified = new Set(links.filter(l => l.is_primary && l.books).map(l => l.books.id)).size
   const withSecond = new Set(links.filter(l => !l.is_primary && l.books).map(l => l.books.id)).size
   const subsInUse = classes.filter(c => c.level === 'subcategory' && inSub.has(c.id)).length
+  const subTotal = classes.filter(c => c.level === 'subcategory').length
 
   // Band mosaic: the most valuable covers, taken round-robin across genres so every shelf shows.
   const covers = []
@@ -108,7 +109,7 @@ export default async function CategoryPage() {
         eyebrow="Browse by"
         title={<>The <em>Categories</em></>}
         subtitle="What kind of book each one is, and what it is organized around."
-        meta={`${filled.length} genres · ${subsInUse} subcategories · ${classified} books`}
+        meta={`${filled.length} of ${genres.length} genres · ${subsInUse} of ${subTotal} subcategories in use · ${classified} books`}
         images={covers}
       />
 
