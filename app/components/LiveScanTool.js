@@ -391,7 +391,7 @@ export default function LiveScanTool({ onComplete, onCancel }) {
       ctx.drawImage(video, 0, 0, dw, dh)
 
       let quad = null
-      try { quad = detectBookQuad(detCanvas) } catch {}
+      try { quad = detectBookQuad(detCanvas) } catch { /* runs on every frame: a failed frame is skipped, not logged */ }
 
       const containerW = overlayRef.current?.clientWidth || dw
       const containerH = overlayRef.current?.clientHeight || dh

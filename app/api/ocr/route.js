@@ -31,7 +31,9 @@ async function enrichFromCatalogs(title, author) {
         }
       }
     }
-  } catch {}
+  } catch (e) {
+    console.error('Google Books title search failed', e?.message)
+  }
 
   // Open Library search
   try {
@@ -54,7 +56,9 @@ async function enrichFromCatalogs(title, author) {
         }
       }
     }
-  } catch {}
+  } catch (e) {
+    console.error('Open Library title search failed', e?.message)
+  }
 
   return {}
 }

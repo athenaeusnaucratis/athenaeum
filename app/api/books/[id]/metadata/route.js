@@ -80,7 +80,9 @@ async function lookupMetadata(isbn, title) {
             const authorRes = await fetch(`https://openlibrary.org${ol.authors[0].key}.json`)
             const authorData = await authorRes.json()
             result.author = authorData.name || null
-          } catch {}
+          } catch (e) {
+            console.error('Open Library author lookup failed', ol.authors[0].key, e?.message)
+          }
         }
 
         if (ol.works?.[0]?.key) {
