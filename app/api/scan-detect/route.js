@@ -1,4 +1,5 @@
 import Anthropic from '@anthropic-ai/sdk'
+import { checkScanImage } from '@/lib/scan-image.mjs'
 
 export async function POST(request) {
   // Created per request, not at import: the key is Production-only, and an
@@ -7,29 +8,34 @@ export async function POST(request) {
     return Response.json({ error: 'ANTHROPIC_API_KEY not configured' }, { status: 500 })
   }
   const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY })
-  const { image, width, height } = await request.json()
+  // Size and shape are checked before anything is sent to Claude (lib/scan-image.mjs).
+  const checked = checkScanImage(await request.json().catch(() => null))
+  if (checked.error) return Response.json({ error: checked.error }, { status: 400 })
+  const { base64, width, height } = checked
 
-  if (!image) return Response.json({ error: 'No image provided' }, { status: 400 })
-
-  const base64 = image.replace(/^data:image\/\w+;base64,/, '')
-
-  const msg = await client.messages.create({
-    model: 'claude-sonnet-4-6',
-    max_tokens: 300,
-    messages: [{
-      role: 'user',
-      content: [
-        {
-          type: 'image',
-          source: { type: 'base64', media_type: 'image/jpeg', data: base64 },
-        },
-        {
-          type: 'text',
-          text: `This photo contains a book. Identify the 4 corners of the book cover in pixel coordinates. The image is ${width}x${height} pixels. Return ONLY a JSON array of 4 objects in order: top-left, top-right, bottom-right, bottom-left. Each object has x and y properties. Example: [{"x":50,"y":30},{"x":580,"y":25},{"x":590,"y":800},{"x":45,"y":810}]. If no book is visible, return the 4 corners of the image with 5% margin.`,
-        },
-      ],
-    }],
-  })
+  let msg
+  try {
+    msg = await client.messages.create({
+      model: 'claude-sonnet-4-6',
+      max_tokens: 300,
+      messages: [{
+        role: 'user',
+        content: [
+          {
+            type: 'image',
+            source: { type: 'base64', media_type: 'image/jpeg', data: base64 },
+          },
+          {
+            type: 'text',
+            text: `This photo contains a book. Identify the 4 corners of the book cover in pixel coordinates. The image is ${width}x${height} pixels. Return ONLY a JSON array of 4 objects in order: top-left, top-right, bottom-right, bottom-left. Each object has x and y properties. Example: [{"x":50,"y":30},{"x":580,"y":25},{"x":590,"y":800},{"x":45,"y":810}]. If no book is visible, return the 4 corners of the image with 5% margin.`,
+          },
+        ],
+      }],
+    })
+  } catch (e) {
+    console.error('scan-detect: Claude request failed', e?.status, e?.message)
+    return Response.json({ error: 'Corner detection is unavailable just now' }, { status: 502 })
+  }
 
   const text = msg.content[0]?.text || ''
   const match = text.match(/\[[\s\S]*\]/)
@@ -50,7 +56,9 @@ export async function POST(request) {
     if (corners.length === 4 && corners.every(c => typeof c.x === 'number' && typeof c.y === 'number')) {
       return Response.json({ corners })
     }
-  } catch {}
+  } catch (e) {
+    console.error('scan-detect: corners were not valid JSON', e?.message)
+  }
 
   const m = 0.05
   return Response.json({
