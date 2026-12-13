@@ -180,6 +180,6 @@ ${COPYRIGHT_SCHEMA}`
     })
   } catch (e) {
     console.error('Copyright-page scan error:', e.message)
-    return errorResponse('/api/books/[id]/scan-copyright-page', e, { message: 'Scan failed' })
+    return errorResponse('/api/books/[id]/scan-copyright-page', e, { message: 'Scan failed', reason: true })
   }
 }

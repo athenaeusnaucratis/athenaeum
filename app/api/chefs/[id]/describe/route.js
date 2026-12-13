@@ -114,7 +114,7 @@ Rules:
       sources: { wikipedia: !!wikiBio, previous: !!chef.bio, bookCount: books.length },
     })
   } catch (e) {
-    return errorResponse('/api/chefs/[id]/describe', e, { status: 502, message: 'The AI request failed' })
+    return errorResponse('/api/chefs/[id]/describe', e, { status: 502, message: 'The AI request failed', reason: true })
   }
 }
 

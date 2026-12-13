@@ -288,7 +288,7 @@ ${RICH_SCHEMA}`
       }
     } catch (e) {
       console.error('Claude OCR error:', e.message)
-      return errorResponse('/api/ocr', e, { message: 'OCR failed' })
+      return errorResponse('/api/ocr', e, { message: 'OCR failed', reason: true })
     }
   }
 
