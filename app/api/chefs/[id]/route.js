@@ -1,5 +1,6 @@
 import { withRevalidate } from '@/lib/revalidate'
 import { supabaseAdmin } from '@/lib/supabase'
+import { cleanName } from '@/lib/find-or-create.mjs'
 
 async function _DELETE(request, { params }) {
   const { id } = await params
@@ -13,8 +14,8 @@ async function _PATCH(request, { params }) {
   const { id } = await params
   const fields = await request.json()
   const update = {
-    full_name: fields.full_name ?? undefined,
-    sort_name: fields.sort_name ?? undefined,
+    full_name: cleanName(fields.full_name) || undefined, // never blank
+    sort_name: fields.sort_name !== undefined ? (cleanName(fields.sort_name) || null) : undefined,
     bio: fields.bio !== undefined ? (fields.bio || null) : undefined,
     photo_url: fields.photo_url !== undefined ? (fields.photo_url || null) : undefined,
     nationality: fields.nationality !== undefined ? (fields.nationality || null) : undefined,

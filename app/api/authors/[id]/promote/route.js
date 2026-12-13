@@ -1,5 +1,6 @@
 import { withRevalidate } from '@/lib/revalidate'
 import { supabase, supabaseAdmin } from '@/lib/supabase'
+import { findOrCreate, cleanName } from '@/lib/find-or-create.mjs'
 
 async function _POST(request, { params }) {
   const { id } = await params
@@ -13,40 +14,23 @@ async function _POST(request, { params }) {
     .from('authors')
     .select('id, full_name, sort_name, bio, photo_url, nationality, birth_year, notes')
     .eq('id', id)
-    .single()
+    .maybeSingle()
 
   if (!author) return Response.json({ error: 'Author not found' }, { status: 404 })
 
-  // Find or create the chef
-  const { data: existingChef } = await supabaseAdmin
-    .from('chefs')
-    .select('id')
-    .ilike('full_name', author.full_name)
-    .maybeSingle()
-
-  let chefId
-  let existed = false
-  if (existingChef) {
-    chefId = existingChef.id
-    existed = true
-  } else {
-    const { data: created, error } = await supabaseAdmin
-      .from('chefs')
-      .insert({
-        full_name: author.full_name,
-        sort_name: author.sort_name || author.full_name,
-        bio: author.bio,
-        photo_url: author.photo_url,
-        nationality: author.nationality,
-        birth_year: author.birth_year,
-        notes: author.notes,
-      })
-      .select('id')
-      .single()
-
-    if (error) return Response.json({ error: error.message }, { status: 500 })
-    chefId = created.id
-  }
+  // Find or create the chef. A failed lookup stops here rather than creating
+  // a second chef with the same name.
+  const found = await findOrCreate(supabaseAdmin, 'chefs', 'full_name', author.full_name, {
+    sort_name: author.sort_name || cleanName(author.full_name),
+    bio: author.bio,
+    photo_url: author.photo_url,
+    nationality: author.nationality,
+    birth_year: author.birth_year,
+    notes: author.notes,
+  })
+  if (found.error) return Response.json({ error: found.error.message }, { status: 500 })
+  const chefId = found.id
+  const existed = !found.created
 
   // Mirror the author's books into book_chefs so the chef page shows them too
   const { data: authorBooks } = await supabaseAdmin

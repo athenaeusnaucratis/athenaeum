@@ -1,5 +1,6 @@
 import { withRevalidate } from '@/lib/revalidate'
 import { supabaseAdmin } from '@/lib/supabase'
+import { cleanName } from '@/lib/find-or-create.mjs'
 
 async function _PATCH(request, { params }) {
   const { id } = await params
@@ -8,7 +9,7 @@ async function _PATCH(request, { params }) {
   const asText = v => v !== undefined ? (v || null) : undefined
   const asInt = v => v !== undefined ? (v ? parseInt(v) : null) : undefined
   const update = {
-    name: fields.name?.trim() || undefined,
+    name: cleanName(fields.name) || undefined,
     country: asText(fields.country),
     city: asText(fields.city),
     website: asText(fields.website),

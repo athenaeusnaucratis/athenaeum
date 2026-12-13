@@ -1,5 +1,6 @@
 import { withRevalidate } from '@/lib/revalidate'
 import { supabaseAdmin } from '@/lib/supabase'
+import { cleanName } from '@/lib/find-or-create.mjs'
 
 async function _POST() {
   const ANTHROPIC_KEY = process.env.ANTHROPIC_API_KEY
@@ -91,16 +92,23 @@ async function _PATCH(request) {
 
   for (const fix of fixes) {
     try {
+      // Supabase returns errors rather than throwing them, so each step is
+      // checked; a failure is recorded and that fix is skipped.
       if (fix.action === 'delete') {
         // Remove book_authors links first, then delete author
-        await supabaseAdmin.from('book_authors').delete().eq('author_id', fix.id)
-        await supabaseAdmin.from('authors').delete().eq('id', fix.id)
+        const { error: linkError } = await supabaseAdmin.from('book_authors').delete().eq('author_id', fix.id)
+        if (linkError) throw linkError
+        const { error: delError } = await supabaseAdmin.from('authors').delete().eq('id', fix.id)
+        if (delError) throw delError
         results.deleted++
       } else if (fix.action === 'fix' || fix.action === 'split') {
-        await supabaseAdmin
+        const full_name = cleanName(fix.full_name)
+        if (!full_name) throw new Error('empty full_name')
+        const { error: updError } = await supabaseAdmin
           .from('authors')
-          .update({ full_name: fix.full_name, sort_name: fix.sort_name })
+          .update({ full_name, sort_name: cleanName(fix.sort_name) || full_name })
           .eq('id', fix.id)
+        if (updError) throw updError
         results.updated++
       }
     } catch (e) {

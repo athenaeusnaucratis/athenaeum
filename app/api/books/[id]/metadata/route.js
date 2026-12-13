@@ -1,6 +1,7 @@
 import { withRevalidate } from '@/lib/revalidate'
 import { supabase, supabaseAdmin } from '@/lib/supabase'
 import { normalizeLanguage, parseYear } from '@/lib/books'
+import { findOrCreate, cleanName } from '@/lib/find-or-create.mjs'
 
 // Normalize a string for fuzzy comparison
 function norm(s) {
@@ -322,52 +323,32 @@ async function _POST(request, { params }) {
 
   // Handle publisher (needs resolution)
   if (!book.publishers?.name && found.publisher) {
-    const { data: existing } = await supabaseAdmin
-      .from('publishers')
-      .select('id')
-      .ilike('name', found.publisher)
-      .maybeSingle()
-    if (existing) {
-      update.publisher_id = existing.id
-    } else {
-      const { data: created } = await supabaseAdmin
-        .from('publishers')
-        .insert({ name: found.publisher })
-        .select('id')
-        .single()
-      if (created) update.publisher_id = created.id
+    const r = await findOrCreate(supabaseAdmin, 'publishers', 'name', found.publisher)
+    if (r.error) return Response.json({ error: r.error.message }, { status: 500 })
+    if (r.id) {
+      update.publisher_id = r.id
+      filled.push('publisher')
     }
-    if (update.publisher_id) filled.push('publisher')
   }
 
-  // Handle author
+  // Handle author: only when the book has no author at all. limit(1), not
+  // maybeSingle(): a book with two authors made maybeSingle() return an
+  // error and null, and a further author was added.
   if (found.author) {
-    const { data: existingLink } = await supabase
+    const { data: links, error: linkReadError } = await supabaseAdmin
       .from('book_authors')
       .select('author_id')
       .eq('book_id', id)
-      .maybeSingle()
+      .limit(1)
+    if (linkReadError) return Response.json({ error: linkReadError.message }, { status: 500 })
 
-    if (!existingLink) {
-      const { data: existingAuthor } = await supabaseAdmin
-        .from('authors')
-        .select('id')
-        .ilike('full_name', found.author)
-        .maybeSingle()
-
-      let author_id
-      if (existingAuthor) {
-        author_id = existingAuthor.id
-      } else {
-        const { data: created } = await supabaseAdmin
-          .from('authors')
-          .insert({ full_name: found.author, sort_name: found.author })
-          .select('id')
-          .single()
-        author_id = created?.id
-      }
-      if (author_id) {
-        await supabaseAdmin.from('book_authors').insert({ book_id: id, author_id, author_order: 1 })
+    if (!links?.length) {
+      const authorName = cleanName(found.author)
+      const r = await findOrCreate(supabaseAdmin, 'authors', 'full_name', authorName, { sort_name: authorName })
+      if (r.error) return Response.json({ error: r.error.message }, { status: 500 })
+      if (r.id) {
+        const { error: insError } = await supabaseAdmin.from('book_authors').insert({ book_id: id, author_id: r.id, author_order: 1 })
+        if (insError) return Response.json({ error: insError.message }, { status: 500 })
         filled.push('author')
       }
     }

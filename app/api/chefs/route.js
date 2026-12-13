@@ -1,16 +1,17 @@
 import { withRevalidate } from '@/lib/revalidate'
 import { supabaseAdmin } from '@/lib/supabase'
+import { cleanName } from '@/lib/find-or-create.mjs'
 
 async function _POST(request) {
   const fields = await request.json()
-  const name = (fields.full_name || '').trim()
+  const name = cleanName(fields.full_name)
   if (!name) return Response.json({ error: 'full_name required' }, { status: 400 })
 
   const { data, error } = await supabaseAdmin
     .from('chefs')
     .insert({
       full_name: name,
-      sort_name: fields.sort_name || name,
+      sort_name: cleanName(fields.sort_name) || name,
       bio: fields.bio || null,
       photo_url: fields.photo_url || null,
       nationality: fields.nationality || null,
