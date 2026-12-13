@@ -134,11 +134,16 @@ export default function ValuePanel({ bookId, currentValue, lastChecked, bookTitl
     const usd = getUsdValue()
     const cur = CURRENCIES.find(c => c.code === currency)
     const source = currency === 'USD' ? 'manual' : `manual (${cur.symbol}${manualValue} ${currency})`
-    await fetch(`/api/books/${bookId}/value`, {
+    const res = await fetch(`/api/books/${bookId}/value`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ value: usd.toFixed(2), source }),
     })
+    if (!res.ok) {
+      const body = await res.json().catch(() => ({}))
+      setMessage(body.error || 'The price could not be saved')
+      return
+    }
     setManualValue('')
     setShowManual(false)
     setMessage(`Value set to $${usd.toFixed(2)}${currency !== 'USD' ? ` (${cur.symbol}${manualValue} ${currency})` : ''}`)

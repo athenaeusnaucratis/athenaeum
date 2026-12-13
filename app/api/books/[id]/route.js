@@ -106,7 +106,6 @@ async function _PATCH(request, { params }) {
   // stale form state or partial callers from wiping unrelated values.
   const asText = v => v !== undefined ? (v || null) : undefined
   const asInt = v => v !== undefined ? (v ? parseInt(v) : null) : undefined
-  const asFloat = v => v !== undefined ? (v ? parseFloat(v) : null) : undefined
   const asBool = v => v !== undefined ? !!v : undefined
 
   const update = {
@@ -137,7 +136,6 @@ async function _PATCH(request, { params }) {
     original_language: asText(fields.original_language),
     translators: asText(fields.translators),
     dimensions: asText(fields.dimensions),
-    estimated_value_usd: asFloat(fields.estimated_value_usd),
     cover_image_url: asText(fields.cover_image_url),
     description: asText(fields.description),
     notes: asText(fields.notes),
