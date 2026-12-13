@@ -114,7 +114,7 @@ proxy.js                               Session refresh + owner-only write gate
 ## Setup
 
 ### Requirements
-- Node 24 or later (`engines` in package.json; Vercel and CI run 24.x, and @zxing/library needs it)
+- Node 24 (`engines` in package.json is `24.x`, so Vercel builds and runs on 24, the version CI tests; @zxing/library needs 24 or later)
 - A Supabase project
 - API keys for the services you want: Anthropic, Cloudinary, Google Vision, eBay, Google Books (optional)
 
