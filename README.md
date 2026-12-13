@@ -170,6 +170,15 @@ npm install
 npm run dev
 ```
 
+### Tests
+
+```
+npm test
+npm run lint
+```
+
+`npm test` runs every `lib/*.test.mjs`: each rule (ISBN cleaning, author filing, the write gate and others) has its own cases, including near-misses it must reject. GitHub Actions runs lint and the tests on every pull request (`.github/workflows/ci.yml`).
+
 Deploy to Vercel with the env vars above set at project level.
 
 ---

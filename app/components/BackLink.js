@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useSyncExternalStore } from 'react'
 import { usePathname, useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { parentOf } from '@/lib/back-target.mjs'
@@ -11,10 +11,18 @@ import { parentOf } from '@/lib/back-target.mjs'
 // straight on this page (a shared link, a search result), it goes up to the parent page instead.
 const KEY = 'ad:trail'
 
+// The trail lives in sessionStorage; components read "has history" from it as an
+// external store, and the effect below notifies them after updating it.
+const listeners = new Set()
+const subscribe = fn => { listeners.add(fn); return () => listeners.delete(fn) }
+const readHasHistory = () => {
+  try { return JSON.parse(sessionStorage.getItem(KEY) || '[]').length > 1 } catch { return false }
+}
+
 export default function BackLink() {
   const pathname = usePathname()
   const router = useRouter()
-  const [hasHistory, setHasHistory] = useState(false)
+  const hasHistory = useSyncExternalStore(subscribe, readHasHistory, () => false)
 
   useEffect(() => {
     let trail = []
@@ -24,7 +32,7 @@ export default function BackLink() {
     else if (trail.at(-1) !== pathname) trail.push(pathname)
     trail = trail.slice(-50)
     try { sessionStorage.setItem(KEY, JSON.stringify(trail)) } catch {}
-    setHasHistory(trail.length > 1)
+    listeners.forEach(fn => fn())
   }, [pathname])
 
   if (pathname === '/') return null
