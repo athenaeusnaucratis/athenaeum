@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabase'
+import { errorResponse } from '@/lib/api-error.mjs'
 
 export const dynamic = 'force-dynamic'
 
@@ -9,7 +10,7 @@ export async function GET() {
     .select('id', { count: 'exact', head: true }) // not '*': the public key may read only listed columns of books
 
   if (error) {
-    return Response.json({ ok: false, error: error.message }, { status: 500 })
+    return errorResponse('/api/ping', error, { status: 503 })
   }
 
   return Response.json({

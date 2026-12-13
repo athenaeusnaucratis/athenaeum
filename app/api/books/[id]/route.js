@@ -5,11 +5,12 @@ import { findOrCreate, cleanName } from '@/lib/find-or-create.mjs'
 import { fileAs } from '@/lib/author-sort.mjs'
 import { cleanIsbn } from '@/lib/isbn.mjs'
 import { nextDescriptionSource } from '@/lib/description-source.mjs'
+import { errorResponse } from '@/lib/api-error.mjs'
 
 async function _DELETE(request, { params }) {
   const { id } = await params
   const { error, filesNotDeleted } = await deleteBook(id)
-  if (error) return Response.json({ error: error.message }, { status: 500 })
+  if (error) return errorResponse('/api/books/[id]', error)
   return Response.json({ ok: true, files_not_deleted: filesNotDeleted ?? [] })
 }
 
@@ -44,7 +45,7 @@ async function _PATCH(request, { params }) {
   if (Object.keys(isbnUpdate).length) {
     const { data: current, error: curError } = await supabaseAdmin
       .from('books').select('isbn_13, isbn_10').eq('id', id).maybeSingle()
-    if (curError) return Response.json({ error: curError.message }, { status: 500 })
+    if (curError) return errorResponse('/api/books/[id]', curError)
     if (!current) return Response.json({ error: 'Book not found' }, { status: 404 })
     const changed = Object.entries(isbnUpdate)
       .filter(([k, v]) => v && v !== current[k])
@@ -53,7 +54,7 @@ async function _PATCH(request, { params }) {
       const filter = changed.flatMap(v => [`isbn_13.eq.${v}`, `isbn_10.eq.${v}`]).join(',')
       const { data: rows, error: dupError } = await supabaseAdmin
         .from('books').select('id, title').or(filter).neq('id', id).limit(1)
-      if (dupError) return Response.json({ error: dupError.message }, { status: 500 })
+      if (dupError) return errorResponse('/api/books/[id]', dupError)
       if (rows?.[0]) {
         return Response.json({
           error: `This ISBN already exists: "${rows[0].title}"`,
@@ -67,7 +68,7 @@ async function _PATCH(request, { params }) {
   let publisher_id = undefined
   if (fields.publisher !== undefined) {
     const r = await findOrCreate(supabaseAdmin, 'publishers', 'name', fields.publisher)
-    if (r.error) return Response.json({ error: r.error.message }, { status: 500 })
+    if (r.error) return errorResponse('/api/books/[id]', r.error)
     publisher_id = r.id // null when the field was cleared
   }
 
@@ -77,14 +78,14 @@ async function _PATCH(request, { params }) {
   let authorIds = null
   if (authorNames) {
     const r = await resolveAll('authors', authorNames)
-    if (r.error) return Response.json({ error: r.error.message }, { status: 500 })
+    if (r.error) return errorResponse('/api/books/[id]', r.error)
     authorIds = r.ids
   }
 
   let chefIds = null
   if (Array.isArray(fields.chefs)) {
     const r = await resolveAll('chefs', fields.chefs)
-    if (r.error) return Response.json({ error: r.error.message }, { status: 500 })
+    if (r.error) return errorResponse('/api/books/[id]', r.error)
     chefIds = r.ids
   }
 
@@ -93,12 +94,12 @@ async function _PATCH(request, { params }) {
   // a failure leaves the book's old authors or chefs in place.
   if (authorIds) {
     const { error } = await supabaseAdmin.rpc('set_book_authors', { p_book_id: id, p_author_ids: authorIds })
-    if (error) return Response.json({ error: error.message }, { status: error.code === 'P0002' ? 404 : 500 })
+    if (error) return errorResponse('/api/books/[id]', error)
   }
 
   if (chefIds) {
     const { error } = await supabaseAdmin.rpc('set_book_chefs', { p_book_id: id, p_chef_ids: chefIds })
-    if (error) return Response.json({ error: error.message }, { status: error.code === 'P0002' ? 404 : 500 })
+    if (error) return errorResponse('/api/books/[id]', error)
   }
 
   // Only update fields explicitly present in the payload. Fields set to '' are treated
@@ -148,7 +149,7 @@ async function _PATCH(request, { params }) {
   if (fields.description !== undefined) {
     const { data: cur, error: descError } = await supabaseAdmin
       .from('books').select('description').eq('id', id).maybeSingle()
-    if (descError) return Response.json({ error: descError.message }, { status: 500 })
+    if (descError) return errorResponse('/api/books/[id]', descError)
     const source = nextDescriptionSource({ stored: cur?.description, saved: fields.description, aiDraft: fields.ai_draft })
     if (source !== undefined) update.description_source = source
   }
@@ -160,7 +161,7 @@ async function _PATCH(request, { params }) {
     .update(update)
     .eq('id', id)
 
-  if (error) return Response.json({ error: error.message }, { status: 500 })
+  if (error) return errorResponse('/api/books/[id]', error)
   return Response.json({ ok: true, description_source: update.description_source })
 }
 

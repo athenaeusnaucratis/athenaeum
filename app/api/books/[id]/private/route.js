@@ -1,6 +1,7 @@
 import { supabaseAdmin } from '@/lib/supabase'
 import { getSession } from '@/lib/supabase-server'
 import { isOwner } from '@/lib/owner.mjs'
+import { errorResponse } from '@/lib/api-error.mjs'
 
 // The book's private fields, for the owner only. middleware.js lets every GET
 // to /api/ through without a session check, so this route checks for itself.
@@ -20,7 +21,7 @@ export async function GET(request, { params }) {
     .eq('id', id)
     .maybeSingle()
 
-  if (error) return Response.json({ error: error.message }, { status: 500 })
+  if (error) return errorResponse('/api/books/[id]/private', error)
   if (!data) return Response.json({ error: 'Not found' }, { status: 404 })
   return Response.json(data, { headers: { 'Cache-Control': 'private, no-store' } })
 }

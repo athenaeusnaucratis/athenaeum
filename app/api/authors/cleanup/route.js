@@ -113,7 +113,8 @@ async function _PATCH(request) {
         results.updated++
       }
     } catch (e) {
-      results.errors.push({ id: fix.id, error: e.message })
+      console.error('/api/authors/cleanup', fix.id, e?.message)
+      results.errors.push({ id: fix.id, error: 'not saved' })
     }
   }
 

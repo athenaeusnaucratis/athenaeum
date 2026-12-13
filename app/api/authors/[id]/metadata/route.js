@@ -1,5 +1,6 @@
 import { withRevalidate } from '@/lib/revalidate'
 import { supabase, supabaseAdmin } from '@/lib/supabase'
+import { errorResponse } from '@/lib/api-error.mjs'
 
 function norm(s) {
   return (s || '').toLowerCase().replace(/[^a-z0-9]/g, '')
@@ -189,7 +190,7 @@ async function _POST(request, { params }) {
 
   if (Object.keys(update).length > 0) {
     const { error } = await supabaseAdmin.from('authors').update(update).eq('id', id)
-    if (error) return Response.json({ error: error.message }, { status: 500 })
+    if (error) return errorResponse('/api/authors/[id]/metadata', error)
   }
 
   return Response.json({ filled, count: filled.length, source: found.source })

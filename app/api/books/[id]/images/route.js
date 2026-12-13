@@ -2,6 +2,7 @@ import { withRevalidate } from '@/lib/revalidate'
 import { supabase, supabaseAdmin } from '@/lib/supabase'
 import { uploadToCloudinary, deleteFromCloudinary } from '@/lib/cloudinary'
 import { storagePathKind } from '@/lib/book-files.mjs'
+import { errorResponse } from '@/lib/api-error.mjs'
 
 const MAX_IMAGES = 4
 
@@ -15,7 +16,7 @@ export async function GET(request, { params }) {
     .eq('book_id', id)
     .order('sort_order')
 
-  if (error) return Response.json({ error: error.message }, { status: 500 })
+  if (error) return errorResponse('/api/books/[id]/images', error)
   return Response.json(data)
 }
 
@@ -59,7 +60,7 @@ async function _POST(request, { params }) {
       .from('covers')
       .upload(path, file, { upsert: true, contentType: file.type })
 
-    if (uploadErr) return Response.json({ error: uploadErr.message }, { status: 500 })
+    if (uploadErr) return errorResponse('/api/books/[id]/images', uploadErr)
 
     const { data: { publicUrl } } = supabaseAdmin.storage
       .from('covers')
@@ -82,7 +83,7 @@ async function _POST(request, { params }) {
     .select()
     .single()
 
-  if (insertErr) return Response.json({ error: insertErr.message }, { status: 500 })
+  if (insertErr) return errorResponse('/api/books/[id]/images', insertErr)
 
   // If this is the first image (cover), also update the book's cover_image_url
   if (isCover) {

@@ -1,12 +1,13 @@
 import { withRevalidate } from '@/lib/revalidate'
 import { supabaseAdmin } from '@/lib/supabase'
 import { cleanName } from '@/lib/find-or-create.mjs'
+import { errorResponse } from '@/lib/api-error.mjs'
 
 async function _DELETE(request, { params }) {
   const { id } = await params
   await supabaseAdmin.from('book_chefs').delete().eq('chef_id', id)
   const { error } = await supabaseAdmin.from('chefs').delete().eq('id', id)
-  if (error) return Response.json({ error: error.message }, { status: 500 })
+  if (error) return errorResponse('/api/chefs/[id]', error)
   return Response.json({ ok: true })
 }
 
@@ -27,7 +28,7 @@ async function _PATCH(request, { params }) {
   }
   Object.keys(update).forEach(k => update[k] === undefined && delete update[k])
   const { error } = await supabaseAdmin.from('chefs').update(update).eq('id', id)
-  if (error) return Response.json({ error: error.message }, { status: 500 })
+  if (error) return errorResponse('/api/chefs/[id]', error)
   return Response.json({ ok: true })
 }
 

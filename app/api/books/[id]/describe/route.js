@@ -1,5 +1,6 @@
 import { withRevalidate } from '@/lib/revalidate'
 import { supabase } from '@/lib/supabase'
+import { errorResponse } from '@/lib/api-error.mjs'
 
 async function fetchOpenLibraryDescription(isbn, title) {
   if (!isbn && !title) return null
@@ -143,7 +144,7 @@ Rules:
       },
     })
   } catch (e) {
-    return Response.json({ error: e.message || 'AI request failed' }, { status: 500 })
+    return errorResponse('/api/books/[id]/describe', e, { status: 502, message: 'The AI request failed' })
   }
 }
 

@@ -2,6 +2,7 @@ import { withRevalidate } from '@/lib/revalidate'
 import { supabase, supabaseAdmin } from '@/lib/supabase'
 import { findOrCreate, cleanName } from '@/lib/find-or-create.mjs'
 import { fileAs } from '@/lib/author-sort.mjs'
+import { errorResponse } from '@/lib/api-error.mjs'
 
 async function _POST(request, { params }) {
   const { id } = await params
@@ -29,7 +30,7 @@ async function _POST(request, { params }) {
     birth_year: author.birth_year,
     notes: author.notes,
   })
-  if (found.error) return Response.json({ error: found.error.message }, { status: 500 })
+  if (found.error) return errorResponse('/api/authors/[id]/promote', found.error)
   const chefId = found.id
   const existed = !found.created
 

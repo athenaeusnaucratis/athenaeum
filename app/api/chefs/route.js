@@ -2,6 +2,7 @@ import { withRevalidate } from '@/lib/revalidate'
 import { supabaseAdmin } from '@/lib/supabase'
 import { cleanName } from '@/lib/find-or-create.mjs'
 import { fileAs } from '@/lib/author-sort.mjs'
+import { errorResponse } from '@/lib/api-error.mjs'
 
 async function _POST(request) {
   const fields = await request.json()
@@ -24,7 +25,7 @@ async function _POST(request) {
     .select()
     .single()
 
-  if (error) return Response.json({ error: error.message }, { status: 500 })
+  if (error) return errorResponse('/api/chefs', error)
   return Response.json(data, { status: 201 })
 }
 
