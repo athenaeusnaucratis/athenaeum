@@ -146,7 +146,7 @@ Nothing else is required at runtime — every feature degrades gracefully when i
 
 ### Database
 
-The schema lives in the Supabase project; the repository does not yet hold the migrations that create the core tables. The 16 tables in `public`:
+The schema is in `supabase/migrations/`. `20261212120000_baseline.sql` recreates the whole `public` schema (tables, keys, indexes, row-level security, policies, grants, the `covers` bucket) on an empty Supabase project; each later change is its own file, applied to the development project first and then to production. The 16 tables in `public`:
 
 - `books` — title, subtitle, ISBN-13/10, publisher_id, year, edition, pages, format, language, country, condition, credits (photographer, designer, illustrator, translators, editor and others), cover_image_url, estimated_value_usd, description and description_source (`ai`, `manual`, `catalogue`; null before December 2026), signed copy fields; private to the owner: location (SF/PH), read_status
 - `authors` — full_name, sort_name, bio, photo_url, nationality, birth_year, notes
@@ -161,7 +161,11 @@ The schema lives in the Supabase project; the repository does not yet hold the m
 - `value_history` — every price lookup with source and timestamp
 - `book_source_prices` — the latest figure from each price source per book
 
-Row-level security is on for all 16 tables, each with one read-only policy. On `books`, the public roles are granted SELECT column by column, so the private columns (location, read_status) stay unreadable: a new public column needs `grant select (column) on public.books to anon, authenticated`, or every page that selects it fails. Writes go through the API routes, which use the service-role key after `middleware.js` has checked that the request comes from the owner.
+Row-level security is on for all 16 tables, each with one read-only policy. On `books`, the public roles are granted SELECT column by column, so the private columns (location, read_status, capture_method, metadata) stay unreadable: a new public column needs `grant select (column) on public.books to anon, authenticated`, or every page that selects it fails. Writes go through the API routes, which use the service-role key after `middleware.js` has checked that the request comes from the owner.
+
+Replacing a book's authors or chefs and merging two authors each run as one transaction in the database (`set_book_authors`, `set_book_chefs`, `merge_authors`): if a step fails, nothing changes. Only the service role may call them.
+
+**Development database.** A second Supabase project, `athenaeum-dev`, has the same schema. Point `.env.local` at it for local work, so `npm run dev` and scripts never write to the live catalogue; production keys stay in Vercel. It pauses after a week unused (restore it from the Supabase dashboard). The cases for the database functions, `supabase/tests/book_links.test.sql`, run on the development project only: paste the file into its SQL editor; each row reports one case.
 
 ### Run
 
