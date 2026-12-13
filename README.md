@@ -33,7 +33,7 @@ Public visitors can browse the catalog read-only. Editing is restricted to the o
 - Language codes automatically normalized (`"en"` → `"English"`) across all entry paths
 
 **Valuation**
-- Auto lookup queries eBay current listings (Browse API, so asking prices, not sales), AbeBooks, Google Books, ISBNdb, and Claude AI estimation (currency-aware, with local-market context for non-English books)
+- Auto lookup queries eBay current listings (Browse API, so asking prices, not sales) and AbeBooks, and stores the median of their figures; with neither, Claude gives an estimate (currency-aware, with local-market context for non-English books), marked "AI Estimate" wherever the value is shown
 - Books without an ISBN, and signed copies, are priced only from same-year (and signed) listings on AbeBooks and eBay
 - Quick-search links to eBay, AbeBooks, Amazon, Nadirkitap, Kitapyurdu, Amazon TR for manual price checking
 - Currency-aware manual entry (TRY, EUR, GBP, JPY, INR, KRW, etc.) with live USD conversion
@@ -64,7 +64,7 @@ Public visitors can browse the catalog read-only. Editing is restricted to the o
 - **Images:** Cloudinary (with Supabase Storage fallback)
 - **OCR:** Google Vision API + Claude Vision
 - **Barcode scanning:** ZXing (browser)
-- **Pricing sources:** eBay Browse API, AbeBooks (HTML scrape), Google Books, ISBNdb, Claude estimation
+- **Pricing sources:** eBay Browse API, AbeBooks (HTML scrape), Claude estimation
 - **Hosting:** Vercel (with a weekly cron pinging Supabase to prevent free-tier auto-pause)
 - **Typography:** Cormorant Garamond (serif) + DM Mono + Jost
 - **Palette:** Dark parchment `#111009` background, ink `#f5f0e8` foreground, coral `#d4623a` accent
@@ -140,9 +140,6 @@ EBAY_CLIENT_SECRET=
 
 # The owner's Supabase user id; without it nobody can edit
 OWNER_USER_ID=
-
-# Optional
-ISBNDB_API_KEY=
 ```
 
 Nothing else is required at runtime — every feature degrades gracefully when its key is missing (e.g. OCR falls back from Vision + Claude → Claude-only; pricing falls back from eBay → AbeBooks → Claude estimate).
@@ -151,7 +148,7 @@ Nothing else is required at runtime — every feature degrades gracefully when i
 
 The schema lives in the Supabase project; the repository does not yet hold the migrations that create the core tables. The 16 tables in `public`:
 
-- `books` — title, subtitle, ISBN-13/10, publisher_id, year, edition, pages, format, language, country, condition, credits (photographer, designer, illustrator, translators, editor and others), cover_image_url, estimated_value_usd, description, signed copy fields; private to the owner: location (SF/PH), read_status
+- `books` — title, subtitle, ISBN-13/10, publisher_id, year, edition, pages, format, language, country, condition, credits (photographer, designer, illustrator, translators, editor and others), cover_image_url, estimated_value_usd, description and description_source (`ai`, `manual`, `catalogue`; null before December 2026), signed copy fields; private to the owner: location (SF/PH), read_status
 - `authors` — full_name, sort_name, bio, photo_url, nationality, birth_year, notes
 - `chefs` — same shape as authors, plus specialties, death_year, restaurants
 - `publishers` — name, country, city, founded/defunct years, website
@@ -164,7 +161,7 @@ The schema lives in the Supabase project; the repository does not yet hold the m
 - `value_history` — every price lookup with source and timestamp
 - `book_source_prices` — the latest figure from each price source per book
 
-Row-level security is on for all 16 tables, each with one read-only policy. Writes go through the API routes, which use the service-role key after `middleware.js` has checked that the request comes from the owner.
+Row-level security is on for all 16 tables, each with one read-only policy. On `books`, the public roles are granted SELECT column by column, so the private columns (location, read_status) stay unreadable: a new public column needs `grant select (column) on public.books to anon, authenticated`, or every page that selects it fails. Writes go through the API routes, which use the service-role key after `middleware.js` has checked that the request comes from the owner.
 
 ### Run
 

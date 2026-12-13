@@ -328,6 +328,7 @@ export default async function BookPage({ params }) {
           font-family: var(--mono); font-size: 0.58rem;
           letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted);
         }
+        .desc-ai { color: var(--coral); }
         .desc-edit-btn {
           font-family: var(--mono); font-size: 0.55rem; letter-spacing: 0.1em;
           text-transform: uppercase; color: var(--muted); background: transparent;
@@ -824,7 +825,7 @@ export default async function BookPage({ params }) {
             )}
           </div>
 
-          <EditableDescription bookId={id} initialText={combinedDescription} />
+          <EditableDescription bookId={id} initialText={combinedDescription} initialSource={book.description_source ?? null} />
 
           <div className="meta-grid">
             <div className="meta-cell">
