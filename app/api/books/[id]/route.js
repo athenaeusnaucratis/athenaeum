@@ -1,6 +1,8 @@
 import { withRevalidate } from '@/lib/revalidate'
 import { supabaseAdmin } from '@/lib/supabase'
 import { deleteBook } from '@/lib/books'
+import { findOrCreate, cleanName } from '@/lib/find-or-create.mjs'
+import { cleanIsbn } from '@/lib/isbn.mjs'
 
 async function _DELETE(request, { params }) {
   const { id } = await params
@@ -9,103 +11,98 @@ async function _DELETE(request, { params }) {
   return Response.json({ ok: true })
 }
 
-async function resolveAuthorId(name) {
-  const trimmed = name.trim()
-  if (!trimmed) return null
-  const { data: existing } = await supabaseAdmin
-    .from('authors')
-    .select('id')
-    .ilike('full_name', trimmed)
-    .maybeSingle()
-  if (existing) return existing.id
-  const { data: created } = await supabaseAdmin
-    .from('authors')
-    .insert({ full_name: trimmed, sort_name: trimmed })
-    .select('id')
-    .single()
-  return created?.id ?? null
-}
-
-async function resolveChefId(name) {
-  const trimmed = name.trim()
-  if (!trimmed) return null
-  const { data: existing } = await supabaseAdmin
-    .from('chefs')
-    .select('id')
-    .ilike('full_name', trimmed)
-    .maybeSingle()
-  if (existing) return existing.id
-  const { data: created } = await supabaseAdmin
-    .from('chefs')
-    .insert({ full_name: trimmed, sort_name: trimmed })
-    .select('id')
-    .single()
-  return created?.id ?? null
+// Resolve every name to an id before anything is written, so a failed lookup
+// leaves the book's links as they were. Returns { ids } or { error }.
+async function resolveAll(table, names) {
+  const ids = []
+  for (const raw of names) {
+    const name = cleanName(raw)
+    if (!name) continue
+    const r = await findOrCreate(supabaseAdmin, table, 'full_name', name, { sort_name: name })
+    if (r.error) return { error: r.error }
+    if (r.id && !ids.includes(r.id)) ids.push(r.id)
+  }
+  return { ids }
 }
 
 async function _PATCH(request, { params }) {
   const { id } = await params
   const fields = await request.json()
 
+  // ISBNs: clean any that were sent, refuse a malformed one, and refuse one
+  // that another book already has. Only a changed value is checked, so the
+  // known same-ISBN copies can still be edited.
+  const isbnUpdate = {}
+  for (const [key, kind] of [['isbn_13', 13], ['isbn_10', 10]]) {
+    if (fields[key] === undefined) continue
+    const r = cleanIsbn(fields[key], kind)
+    if (r.error) return Response.json({ error: r.error }, { status: 400 })
+    isbnUpdate[key] = r.value
+  }
+  if (Object.keys(isbnUpdate).length) {
+    const { data: current, error: curError } = await supabaseAdmin
+      .from('books').select('isbn_13, isbn_10').eq('id', id).maybeSingle()
+    if (curError) return Response.json({ error: curError.message }, { status: 500 })
+    if (!current) return Response.json({ error: 'Book not found' }, { status: 404 })
+    const changed = Object.entries(isbnUpdate)
+      .filter(([k, v]) => v && v !== current[k])
+      .map(([, v]) => v)
+    if (changed.length) {
+      const filter = changed.flatMap(v => [`isbn_13.eq.${v}`, `isbn_10.eq.${v}`]).join(',')
+      const { data: rows, error: dupError } = await supabaseAdmin
+        .from('books').select('id, title').or(filter).neq('id', id).limit(1)
+      if (dupError) return Response.json({ error: dupError.message }, { status: 500 })
+      if (rows?.[0]) {
+        return Response.json({
+          error: `This ISBN already exists: "${rows[0].title}"`,
+          duplicate_id: rows[0].id,
+        }, { status: 409 })
+      }
+    }
+  }
+
+  // Publisher, authors and chefs are all resolved before any write.
   let publisher_id = undefined
   if (fields.publisher !== undefined) {
-    if (fields.publisher) {
-      const { data: existing } = await supabaseAdmin
-        .from('publishers')
-        .select('id')
-        .ilike('name', fields.publisher)
-        .maybeSingle()
-      if (existing) {
-        publisher_id = existing.id
-      } else {
-        const { data: created } = await supabaseAdmin
-          .from('publishers')
-          .insert({ name: fields.publisher })
-          .select('id')
-          .single()
-        publisher_id = created?.id ?? null
-      }
-    } else {
-      publisher_id = null
-    }
+    const r = await findOrCreate(supabaseAdmin, 'publishers', 'name', fields.publisher)
+    if (r.error) return Response.json({ error: r.error.message }, { status: 500 })
+    publisher_id = r.id // null when the field was cleared
   }
 
-  // Handle multi-author update (new: array of names)
-  if (Array.isArray(fields.authors)) {
-    const names = fields.authors.map(a => (a || '').trim()).filter(Boolean)
-    await supabaseAdmin.from('book_authors').delete().eq('book_id', id)
-    for (let i = 0; i < names.length; i++) {
-      const author_id = await resolveAuthorId(names[i])
-      if (author_id) {
-        await supabaseAdmin.from('book_authors').insert({
-          book_id: id, author_id, author_order: i + 1,
-        })
-      }
-    }
-  } else if (fields.author !== undefined) {
-    // Legacy single-author path
-    await supabaseAdmin.from('book_authors').delete().eq('book_id', id)
-    if (fields.author) {
-      const author_id = await resolveAuthorId(fields.author)
-      if (author_id) {
-        await supabaseAdmin.from('book_authors').insert({
-          book_id: id, author_id, author_order: 1,
-        })
-      }
-    }
+  let authorNames = null
+  if (Array.isArray(fields.authors)) authorNames = fields.authors
+  else if (fields.author !== undefined) authorNames = fields.author ? [fields.author] : [] // legacy single-author path
+  let authorIds = null
+  if (authorNames) {
+    const r = await resolveAll('authors', authorNames)
+    if (r.error) return Response.json({ error: r.error.message }, { status: 500 })
+    authorIds = r.ids
   }
 
-  // Handle chefs (array of names)
+  let chefIds = null
   if (Array.isArray(fields.chefs)) {
-    const names = fields.chefs.map(a => (a || '').trim()).filter(Boolean)
-    await supabaseAdmin.from('book_chefs').delete().eq('book_id', id)
-    for (let i = 0; i < names.length; i++) {
-      const chef_id = await resolveChefId(names[i])
-      if (chef_id) {
-        await supabaseAdmin.from('book_chefs').insert({
-          book_id: id, chef_id, chef_order: i + 1,
-        })
-      }
+    const r = await resolveAll('chefs', fields.chefs)
+    if (r.error) return Response.json({ error: r.error.message }, { status: 500 })
+    chefIds = r.ids
+  }
+
+  if (authorIds) {
+    const { error: delError } = await supabaseAdmin.from('book_authors').delete().eq('book_id', id)
+    if (delError) return Response.json({ error: delError.message }, { status: 500 })
+    if (authorIds.length) {
+      const { error: insError } = await supabaseAdmin.from('book_authors')
+        .insert(authorIds.map((author_id, i) => ({ book_id: id, author_id, author_order: i + 1 })))
+      if (insError) return Response.json({ error: insError.message }, { status: 500 })
+    }
+  }
+
+  if (chefIds) {
+    const { error: delError } = await supabaseAdmin.from('book_chefs').delete().eq('book_id', id)
+    if (delError) return Response.json({ error: delError.message }, { status: 500 })
+    if (chefIds.length) {
+      const { error: insError } = await supabaseAdmin.from('book_chefs')
+        .insert(chefIds.map((chef_id, i) => ({ book_id: id, chef_id, chef_order: i + 1 })))
+      if (insError) return Response.json({ error: insError.message }, { status: 500 })
     }
   }
 
@@ -118,10 +115,10 @@ async function _PATCH(request, { params }) {
   const asBool = v => v !== undefined ? !!v : undefined
 
   const update = {
-    title: fields.title || undefined, // never null title
-    subtitle: asText(fields.subtitle),
-    isbn_13: asText(fields.isbn_13),
-    isbn_10: asText(fields.isbn_10),
+    title: cleanName(fields.title) || undefined, // never null title
+    subtitle: fields.subtitle !== undefined ? (cleanName(fields.subtitle) || null) : undefined,
+    isbn_13: isbnUpdate.isbn_13,
+    isbn_10: isbnUpdate.isbn_10,
     publication_year: asInt(fields.publication_year),
     edition: asText(fields.edition),
     printing_number: asText(fields.printing_number),
