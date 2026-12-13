@@ -3,6 +3,7 @@ import PageShell from '@/app/components/PageShell'
 import Link from 'next/link'
 import { getSession } from '@/lib/supabase-server'
 import { isOwner } from '@/lib/owner.mjs'
+import { getAiEstimatedIds } from '@/lib/books'
 import { redirect } from 'next/navigation'
 
 export const dynamic = 'force-dynamic'
@@ -27,6 +28,8 @@ export default async function AdminPage() {
 
   const rows = books || []
   const total = rows.reduce((s, b) => s + (Number(b.estimated_value_usd) || 0), 0)
+  const aiIds = await getAiEstimatedIds()
+  const aiInTotal = rows.filter(b => Number(b.estimated_value_usd) > 0 && aiIds.has(b.id)).length
   const withLocation = rows.filter(b => b.location).length
   const withValue = rows.filter(b => b.estimated_value_usd).length
 
@@ -195,7 +198,7 @@ export default async function AdminPage() {
         </div>
         <div className="stat-cell">
           <div className="stat-num"><span className="accent">$</span>{Math.round(total).toLocaleString()}</div>
-          <div className="stat-lbl">Est. value</div>
+          <div className="stat-lbl">Est. value{aiInTotal > 0 && ` · incl. ${aiInTotal} AI`}</div>
         </div>
         <div className="stat-cell">
           <div className="stat-num">{withLocation}</div>

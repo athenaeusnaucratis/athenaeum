@@ -4,6 +4,7 @@ import { deleteBook } from '@/lib/books'
 import { findOrCreate, cleanName } from '@/lib/find-or-create.mjs'
 import { fileAs } from '@/lib/author-sort.mjs'
 import { cleanIsbn } from '@/lib/isbn.mjs'
+import { nextDescriptionSource } from '@/lib/description-source.mjs'
 
 async function _DELETE(request, { params }) {
   const { id } = await params
@@ -151,6 +152,16 @@ async function _PATCH(request, { params }) {
 
   if (publisher_id !== undefined) update.publisher_id = publisher_id
 
+  // Record how a changed description was written (lib/description-source.mjs).
+  // ai_draft is the Claude draft the editor last fetched, if any.
+  if (fields.description !== undefined) {
+    const { data: cur, error: descError } = await supabaseAdmin
+      .from('books').select('description').eq('id', id).maybeSingle()
+    if (descError) return Response.json({ error: descError.message }, { status: 500 })
+    const source = nextDescriptionSource({ stored: cur?.description, saved: fields.description, aiDraft: fields.ai_draft })
+    if (source !== undefined) update.description_source = source
+  }
+
   Object.keys(update).forEach(k => update[k] === undefined && delete update[k])
 
   const { error } = await supabaseAdmin
@@ -159,7 +170,7 @@ async function _PATCH(request, { params }) {
     .eq('id', id)
 
   if (error) return Response.json({ error: error.message }, { status: 500 })
-  return Response.json({ ok: true })
+  return Response.json({ ok: true, description_source: update.description_source })
 }
 
 export const DELETE = withRevalidate(_DELETE)

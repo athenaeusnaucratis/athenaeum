@@ -5,6 +5,7 @@ import { notFound, permanentRedirect } from 'next/navigation'
 import { cache } from 'react'
 import { metaDescription, canonical } from '@/lib/seo.mjs'
 import OwnerOnly from '@/app/components/OwnerOnly'
+import { getAiEstimatedIds } from '@/lib/books'
 import PublisherEditor from '@/app/components/PublisherEditor'
 
 export const revalidate = 3600
@@ -62,6 +63,8 @@ export default async function PublisherDetailPage({ params }) {
 
   const rows = books || []
   const totalValue = rows.reduce((s, b) => s + (Number(b.estimated_value_usd) || 0), 0)
+  const aiIds = await getAiEstimatedIds()
+  const aiInTotal = rows.filter(b => Number(b.estimated_value_usd) > 0 && aiIds.has(b.id)).length
   const years = rows.map(b => b.publication_year).filter(Boolean)
   const range = years.length ? `${Math.min(...years)}–${Math.max(...years)}` : null
 
@@ -183,7 +186,7 @@ export default async function PublisherDetailPage({ params }) {
               </a>
             </span>
           )}
-          {totalValue > 0 && <OwnerOnly><span>${totalValue.toFixed(2)} total</span></OwnerOnly>}
+          {totalValue > 0 && <OwnerOnly><span>${totalValue.toFixed(2)} total{aiInTotal > 0 && `, incl. ${aiInTotal} AI estimate${aiInTotal === 1 ? '' : 's'}`}</span></OwnerOnly>}
         </div>
       </div>
 
