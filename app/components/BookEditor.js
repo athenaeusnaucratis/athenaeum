@@ -4,6 +4,7 @@ import { useRef, useState, useId } from 'react'
 import { useRouter } from 'next/navigation'
 import { usePrivateBook, privateBookChanged } from '@/lib/use-private-book'
 import { fetchJson } from '@/lib/read-json.mjs'
+import { changedFields } from '@/lib/changed-fields.mjs'
 
 const FIELDS = [
   { key: 'title', label: 'Title', full: true, required: true },
@@ -93,6 +94,8 @@ export default function BookEditor({ book, authors, publisher, chefs, restaurant
   const [translatorList, setTranslatorList] = useState(initialTranslators.length ? initialTranslators : [''])
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState(null)
+  // What the form held when Edit was opened; Save sends only the differences.
+  const [opened, setOpened] = useState(null)
   const [uploadingCover, setUploadingCover] = useState(false)
   const coverInputRef = useRef(null)
 
@@ -139,16 +142,18 @@ export default function BookEditor({ book, authors, publisher, chefs, restaurant
     setSaving(true)
     setError(null)
 
-    const cleanedAuthors = authorList.map(a => a.trim()).filter(Boolean)
-    const cleanedChefs = chefList.map(a => a.trim()).filter(Boolean)
-    const cleanedTranslators = translatorList.map(a => a.trim()).filter(Boolean)
-    const payload = {
-      ...form,
-      authors: cleanedAuthors,
-      chefs: cleanedChefs,
-      translators: cleanedTranslators.join(', '),
-    }
+    // Only what was changed since Edit was opened (lib/changed-fields.mjs): the
+    // description, cover and other fields can be saved elsewhere on this page,
+    // and sending the whole form would write their old values back.
+    const payload = changedFields(opened?.form, form)
+    const lists = changedFields(
+      { authors: opened?.authors, chefs: opened?.chefs, translators: opened?.translators },
+      { authors: authorList, chefs: chefList, translators: translatorList })
+    if ('authors' in lists) payload.authors = authorList.map(a => a.trim()).filter(Boolean)
+    if ('chefs' in lists) payload.chefs = chefList.map(a => a.trim()).filter(Boolean)
+    if ('translators' in lists) payload.translators = translatorList.map(a => a.trim()).filter(Boolean).join(', ')
     if (!locationKnown) delete payload.location
+    if (!Object.keys(payload).length) { setSaving(false); setEditing(false); return }
 
     const { ok, json } = await fetchJson(`/api/books/${book.id}`, {
       method: 'PATCH',
@@ -166,7 +171,7 @@ export default function BookEditor({ book, authors, publisher, chefs, restaurant
     // Re-sync form state from the LATEST book prop before opening editor.
     // Otherwise stale state can wipe fields updated by Auto Lookup / Refresh from APIs.
     setLocationKnown(!!privateFields)
-    setForm({
+    const start = {
       title: book.title ?? '',
       subtitle: book.subtitle ?? '',
       publication_year: book.publication_year ?? '',
@@ -194,10 +199,15 @@ export default function BookEditor({ book, authors, publisher, chefs, restaurant
       publisher: typeof publisher === 'string' && publisher !== '—' ? publisher : '',
       is_signed: !!book.is_signed,
       signed_notes: book.signed_notes ?? '',
-    })
-    setAuthorList(initialAuthors.length ? initialAuthors : [''])
-    setChefList(initialChefs.length ? initialChefs : [''])
-    setTranslatorList(initialTranslators.length ? initialTranslators : [''])
+    }
+    const startAuthors = initialAuthors.length ? initialAuthors : ['']
+    const startChefs = initialChefs.length ? initialChefs : ['']
+    const startTranslators = initialTranslators.length ? initialTranslators : ['']
+    setForm(start)
+    setAuthorList(startAuthors)
+    setChefList(startChefs)
+    setTranslatorList(startTranslators)
+    setOpened({ form: start, authors: startAuthors, chefs: startChefs, translators: startTranslators })
     setEditing(true)
   }
 

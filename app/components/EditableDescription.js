@@ -1,12 +1,14 @@
 'use client'
 
 import { useState, useRef, useEffect } from 'react'
+import { useRouter } from 'next/navigation'
 import { useIsOwner } from '@/lib/use-owner'
 import Emphasized from '@/app/components/Emphasized'
 import { readJson, fetchJson } from '@/lib/read-json.mjs'
 
 export default function EditableDescription({ bookId, initialText, initialSource = null, canEdit: canEditProp }) {
   const isOwner = useIsOwner()
+  const router = useRouter()
   const canEdit = canEditProp ?? isOwner
   const [text, setText] = useState(initialText || '')
   const [editing, setEditing] = useState(false)
@@ -53,6 +55,8 @@ export default function EditableDescription({ bookId, initialText, initialSource
       if (json.description_source !== undefined) setSource(json.description_source)
       setAiDraft(null)
       setEditing(false)
+      // Reload the page's data so the other editors here (Edit) hold the new text.
+      router.refresh()
     } else {
       alert(json.error || 'Save failed')
     }

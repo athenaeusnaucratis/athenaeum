@@ -4,6 +4,7 @@ import { fileAs } from '@/lib/author-sort.mjs'
 import { useState, useId } from 'react'
 import { useRouter } from 'next/navigation'
 import { fetchJson } from '@/lib/read-json.mjs'
+import { changedFields } from '@/lib/changed-fields.mjs'
 
 const FIELDS = [
   { key: 'full_name', label: 'Full Name', required: true },
@@ -15,11 +16,8 @@ const FIELDS = [
   { key: 'notes', label: 'Notes', full: true, textarea: true },
 ]
 
-export default function AuthorEditor({ author }) {
-  const uid = useId() // ties each label to its form control (htmlFor / id)
-  const router = useRouter()
-  const [editing, setEditing] = useState(false)
-  const [form, setForm] = useState({
+function formFrom(author) {
+  return {
     full_name: author.full_name ?? '',
     sort_name: author.sort_name ?? '',
     nationality: author.nationality ?? '',
@@ -27,16 +25,35 @@ export default function AuthorEditor({ author }) {
     photo_url: author.photo_url ?? '',
     bio: author.bio ?? '',
     notes: author.notes ?? '',
-  })
+  }
+}
+
+export default function AuthorEditor({ author }) {
+  const uid = useId() // ties each label to its form control (htmlFor / id)
+  const router = useRouter()
+  const [editing, setEditing] = useState(false)
+  const [form, setForm] = useState(() => formFrom(author))
+  // What the form held when it was opened; Save sends only the differences.
+  const [opened, setOpened] = useState(null)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState(null)
+
+  // Read the author as the page has it now: the bio above may have been
+  // rewritten (Refine with AI) since this page loaded.
+  function startEdit() {
+    const start = formFrom(author)
+    setForm(start)
+    setOpened(start)
+    setError(null)
+    setEditing(true)
+  }
 
   async function handleSave() {
     if (!form.full_name.trim()) { setError('Name is required.'); return }
     setSaving(true)
     setError(null)
 
-    const payload = {
+    const all = {
       full_name: form.full_name.trim(),
       sort_name: form.sort_name.trim() || fileAs(form.full_name),
       nationality: form.nationality.trim() || null,
@@ -45,6 +62,13 @@ export default function AuthorEditor({ author }) {
       bio: form.bio.trim() || null,
       notes: form.notes.trim() || null,
     }
+    // Only fields changed since opening (lib/changed-fields.mjs), so a bio
+    // saved elsewhere on the page is not written back with its old text.
+    // A new name with an empty sort name still gets one filed from the name.
+    const changed = changedFields(opened, form)
+    if ('full_name' in changed && !form.sort_name.trim()) changed.sort_name = ''
+    const payload = Object.fromEntries(Object.keys(changed).map(k => [k, all[k]]))
+    if (!Object.keys(payload).length) { setSaving(false); setEditing(false); return }
 
     const { ok, json } = await fetchJson(`/api/authors/${author.id}`, {
       method: 'PATCH',
@@ -62,7 +86,7 @@ export default function AuthorEditor({ author }) {
 
   if (!editing) {
     return (
-      <button className="edit-btn" onClick={() => setEditing(true)}>
+      <button className="edit-btn" onClick={startEdit}>
         Edit details
       </button>
     )

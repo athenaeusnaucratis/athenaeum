@@ -3,6 +3,7 @@
 import { useState, useId } from 'react'
 import { useRouter } from 'next/navigation'
 import { fetchJson } from '@/lib/read-json.mjs'
+import { changedFields } from '@/lib/changed-fields.mjs'
 
 const FIELDS = [
   { key: 'full_name', label: 'Full name', required: true },
@@ -16,11 +17,8 @@ const FIELDS = [
   { key: 'notes', label: 'Notes', full: true, textarea: true },
 ]
 
-export default function ChefEditor({ chef }) {
-  const uid = useId() // ties each label to its form control (htmlFor / id)
-  const router = useRouter()
-  const [editing, setEditing] = useState(false)
-  const [form, setForm] = useState({
+function formFrom(chef) {
+  return {
     full_name: chef.full_name ?? '',
     sort_name: chef.sort_name ?? '',
     nationality: chef.nationality ?? '',
@@ -30,18 +28,39 @@ export default function ChefEditor({ chef }) {
     specialties: chef.specialties ?? '',
     photo_url: chef.photo_url ?? '',
     notes: chef.notes ?? '',
-  })
+  }
+}
+
+export default function ChefEditor({ chef }) {
+  const uid = useId() // ties each label to its form control (htmlFor / id)
+  const router = useRouter()
+  const [editing, setEditing] = useState(false)
+  const [form, setForm] = useState(() => formFrom(chef))
+  // What the form held when it was opened; Save sends only the differences.
+  const [opened, setOpened] = useState(null)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState(null)
 
+  // Read the chef as the page has it now, not as it was when the page loaded.
+  function startEdit() {
+    const start = formFrom(chef)
+    setForm(start)
+    setOpened(start)
+    setError(null)
+    setEditing(true)
+  }
+
   async function handleSave() {
     if (!form.full_name.trim()) { setError('Name is required.'); return }
+    // Only fields changed since opening (lib/changed-fields.mjs).
+    const payload = changedFields(opened, form)
+    if (!Object.keys(payload).length) { setEditing(false); return }
     setSaving(true)
     setError(null)
     const { ok, json } = await fetchJson(`/api/chefs/${chef.id}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(form),
+      body: JSON.stringify(payload),
     })
     setSaving(false)
     if (!ok) {
@@ -54,7 +73,7 @@ export default function ChefEditor({ chef }) {
 
   if (!editing) {
     return (
-      <button onClick={() => setEditing(true)} style={{
+      <button onClick={startEdit} style={{
         fontFamily: 'var(--mono)', fontSize: 'var(--text-min)', letterSpacing: '0.08em',
         textTransform: 'uppercase', color: 'var(--muted)', background: 'transparent',
         border: '1px solid var(--rule)', padding: '0.45rem 0.9rem', cursor: 'pointer',
