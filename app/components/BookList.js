@@ -447,6 +447,8 @@ function BookListView({ books, initial }) {
           white-space: nowrap;
         }
         .td-value.none { color: var(--muted); }
+        .ai-mark { display: block; font-family: var(--mono); font-size: 0.5rem; letter-spacing: 0.12em;
+          text-transform: uppercase; color: var(--muted); margin-top: 0.15rem; }
 
         .no-results {
           font-family: var(--serif);
@@ -716,7 +718,7 @@ function BookListView({ books, initial }) {
                 <div className="book-card-meta">
                   <span className="book-card-year">{book.publication_year ?? ''}</span>
                   {val ? (
-                    <span className="book-card-value">${Number(val).toFixed(2)}</span>
+                    <span className="book-card-value">${Number(val).toFixed(2)}{book.ai_estimate && <span className="ai-mark" title="No market listing was found; this figure is Claude's estimate">AI Estimate</span>}</span>
                   ) : <span />}
                 </div>
               </Link>
@@ -763,7 +765,7 @@ function BookListView({ books, initial }) {
                   <td className="td-year">{book.publication_year ?? '—'}</td>
                   <td>
                     {book.estimated_value_usd
-                      ? <span className="td-value">${Number(book.estimated_value_usd).toFixed(2)}</span>
+                      ? <span className="td-value">${Number(book.estimated_value_usd).toFixed(2)}{book.ai_estimate && <span className="ai-mark" title="No market listing was found; this figure is Claude's estimate">AI Estimate</span>}</span>
                       : <span className="td-value none">—</span>
                     }
                   </td>

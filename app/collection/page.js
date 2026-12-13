@@ -3,6 +3,7 @@ import BookList from '@/app/components/BookList'
 import PageShell from '@/app/components/PageShell'
 import PageBand from '@/app/components/PageBand'
 import { canonical } from '@/lib/seo.mjs'
+import { getAiEstimatedIds } from '@/lib/books'
 
 export const metadata = {
   title: "The Books",
@@ -13,7 +14,8 @@ export const metadata = {
 export const revalidate = 3600
 
 export default async function CollectionPage() {
-  const { data: books, error } = await supabase
+  const aiIds = await getAiEstimatedIds()
+  const { data: rows, error } = await supabase
     .from('books')
     .select(`
       id,
@@ -35,6 +37,7 @@ export default async function CollectionPage() {
     .order('created_at', { ascending: false })
 
   if (error) return <p style={{ padding: '2rem', color: 'red' }}>Error: {error.message}</p>
+  const books = rows.map(b => ({ ...b, ai_estimate: aiIds.has(b.id) }))
 
   const years = books.map(b => b.publication_year).filter(y => Number.isInteger(y) && y > 0)
   const oldest = years.length ? Math.min(...years) : '—'

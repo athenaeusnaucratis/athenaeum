@@ -1,4 +1,4 @@
-import { getCollectionById, getBooksByCollection } from '@/lib/books'
+import { getCollectionById, getBooksByCollection, getAiEstimatedIds } from '@/lib/books'
 import PageShell from '@/app/components/PageShell'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
@@ -31,6 +31,8 @@ export default async function CollectionDetailPage({ params }) {
   const { data: books } = await getBooksByCollection(id)
 
   const totalValue = (books || []).reduce((s, b) => s + (Number(b.estimated_value_usd) || 0), 0)
+  const aiIds = await getAiEstimatedIds()
+  const aiInTotal = (books || []).filter(b => Number(b.estimated_value_usd) > 0 && aiIds.has(b.id)).length
   const years = (books || []).map(b => b.publication_year).filter(Boolean)
   const minYear = years.length ? Math.min(...years) : null
   const maxYear = years.length ? Math.max(...years) : null
@@ -261,7 +263,7 @@ export default async function CollectionDetailPage({ params }) {
               <div className="coll-stat-divider"></div>
               <div className="coll-stat">
                 <span className="coll-stat-val">${Math.round(totalValue)}</span>
-                <span className="coll-stat-label">est. value</span>
+                <span className="coll-stat-label">est. value{aiInTotal > 0 && ` · incl. ${aiInTotal} AI estimate${aiInTotal === 1 ? '' : 's'}`}</span>
               </div>
             </>
           )}

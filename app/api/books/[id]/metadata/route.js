@@ -261,7 +261,7 @@ Return ONLY the JSON, no explanation.`
       if (jsonMatch) {
         const ai = JSON.parse(jsonMatch[0])
         const unknownPattern = /do not recognize|don't recognize|not familiar|cannot determine|cannot provide|not able to|unable to verify|don't know this book|not aware of/i
-        if (!result.description && ai.description && ai.description !== 'null' && !unknownPattern.test(ai.description)) { result.description = ai.description }
+        if (!result.description && ai.description && ai.description !== 'null' && !unknownPattern.test(ai.description)) { result.description = ai.description; result.descriptionByAi = true }
         if (!result.subtitle && ai.subtitle && ai.subtitle !== 'null') { result.subtitle = ai.subtitle }
         if (!result.author && ai.author && ai.author !== 'null') { result.author = ai.author }
         if (!result.publisher && ai.publisher && ai.publisher !== 'null') { result.publisher = ai.publisher }
@@ -320,7 +320,11 @@ async function _POST(request, { params }) {
   if (!book.cover_image_url && found.cover_image_url) { update.cover_image_url = found.cover_image_url; filled.push('cover') }
   if (!book.isbn_13 && found.isbn_13) { update.isbn_13 = found.isbn_13; filled.push('isbn_13') }
   if (!book.isbn_10 && found.isbn_10) { update.isbn_10 = found.isbn_10; filled.push('isbn_10') }
-  if (!book.description && found.description) { update.description = found.description; filled.push('description') }
+  if (!book.description && found.description) {
+    update.description = found.description
+    update.description_source = found.descriptionByAi ? 'ai' : 'catalogue'
+    filled.push('description')
+  }
 
   // Handle publisher (needs resolution)
   if (!book.publishers?.name && found.publisher) {

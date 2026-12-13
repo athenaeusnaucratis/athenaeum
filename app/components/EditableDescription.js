@@ -4,7 +4,7 @@ import { useState, useRef, useEffect } from 'react'
 import { useIsOwner } from '@/lib/use-owner'
 import Emphasized from '@/app/components/Emphasized'
 
-export default function EditableDescription({ bookId, initialText, canEdit: canEditProp }) {
+export default function EditableDescription({ bookId, initialText, initialSource = null, canEdit: canEditProp }) {
   const isOwner = useIsOwner()
   const canEdit = canEditProp ?? isOwner
   const [text, setText] = useState(initialText || '')
@@ -12,6 +12,10 @@ export default function EditableDescription({ bookId, initialText, canEdit: canE
   const [saving, setSaving] = useState(false)
   const [refining, setRefining] = useState(false)
   const [refineError, setRefineError] = useState(null)
+  // How the saved text was written (books.description_source), and the last Claude draft
+  // fetched in this editing session, sent with the save so the server can tell the two apart.
+  const [source, setSource] = useState(initialSource)
+  const [aiDraft, setAiDraft] = useState(null)
   const textareaRef = useRef(null)
 
   function resizeTextarea() {
@@ -41,14 +45,20 @@ export default function EditableDescription({ bookId, initialText, canEdit: canE
     const res = await fetch(`/api/books/${bookId}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ description: text.trim() || null }),
+      body: JSON.stringify({ description: text.trim() || null, ai_draft: aiDraft }),
     })
     setSaving(false)
-    if (res.ok) setEditing(false)
+    if (res.ok) {
+      const json = await res.json().catch(() => ({}))
+      if (json.description_source !== undefined) setSource(json.description_source)
+      setAiDraft(null)
+      setEditing(false)
+    }
   }
 
   function handleCancel() {
     setText(initialText || '')
+    setAiDraft(null)
     setEditing(false)
     setRefineError(null)
   }
@@ -63,6 +73,7 @@ export default function EditableDescription({ bookId, initialText, canEdit: canE
         setRefineError(json.error || 'AI request failed')
       } else {
         setText(json.description)
+        setAiDraft(json.description)
         if (!editing) setEditing(true)
       }
     } catch (e) {
@@ -77,7 +88,7 @@ export default function EditableDescription({ bookId, initialText, canEdit: canE
       return (
         <div className="desc-block" style={{ cursor: 'default' }}>
           <div className="desc-header">
-            <span className="desc-label">Description</span>
+            <span className="desc-label">Description{source === 'ai' && <span className="desc-ai"> · AI-generated</span>}</span>
           </div>
           <p className="desc-text"><Emphasized text={text} /></p>
         </div>
@@ -86,7 +97,7 @@ export default function EditableDescription({ bookId, initialText, canEdit: canE
     return (
       <div className="desc-block" onClick={() => setEditing(true)} style={{ cursor: 'pointer' }}>
         <div className="desc-header">
-          <span className="desc-label">Description</span>
+          <span className="desc-label">Description{source === 'ai' && <span className="desc-ai"> · AI-generated</span>}</span>
           <div style={{ display: 'flex', gap: '1rem' }}>
             <button
               className="desc-edit-btn"
@@ -116,7 +127,7 @@ export default function EditableDescription({ bookId, initialText, canEdit: canE
   return (
     <div className="desc-block desc-editing">
       <div className="desc-header">
-        <span className="desc-label">Description</span>
+        <span className="desc-label">Description{source === 'ai' && <span className="desc-ai"> · AI-generated</span>}</span>
         <button
           className="desc-edit-btn"
           onClick={handleRefine}

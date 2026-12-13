@@ -437,7 +437,8 @@ export default async function AboutPage() {
                 the median. Books without an ISBN are priced only from copies printed in
                 the same year, so a first printing is not priced as a later reprint.
                 Where no copy is found, Claude gives an estimate, labelled
-                <em> AI Estimate</em>. Prices are snapshots, not appraisals, and can move
+                <em> AI Estimate</em> on the book and in the list of books, and noted in any
+                total that includes one. Prices are snapshots, not appraisals, and can move
                 sharply with a single new listing.
               </li>
               <li>
@@ -446,9 +447,10 @@ export default async function AboutPage() {
                 with any description Open Library and Google Books hold for the book. Where
                 a book had no description, a catalogue refresh sometimes filled one in
                 directly from Open Library, Google Books or the Library of Congress, and
-                that text is the publisher&rsquo;s or cataloguer&rsquo;s own. Descriptions are not yet
-                marked individually by how they were written. They may contain factual
-                errors: treat them as summaries to prompt further reading, not as citations.
+                that text is the publisher&rsquo;s or cataloguer&rsquo;s own. Since December 2026 a
+                description saved as Claude drafted it is marked <em>AI-generated</em>; those
+                saved earlier are not marked. They may contain factual errors: treat them as
+                summaries to prompt further reading, not as citations.
               </li>
               <li>
                 <strong>OCR</strong> from cover photographs is performed with
