@@ -1,6 +1,7 @@
 import { withRevalidate } from '@/lib/revalidate'
 import { supabaseAdmin } from '@/lib/supabase'
 import { cleanName } from '@/lib/find-or-create.mjs'
+import { fileAs } from '@/lib/author-sort.mjs'
 
 async function _POST(request) {
   const fields = await request.json()
@@ -11,7 +12,7 @@ async function _POST(request) {
     .from('chefs')
     .insert({
       full_name: name,
-      sort_name: cleanName(fields.sort_name) || name,
+      sort_name: cleanName(fields.sort_name) || fileAs(name),
       bio: fields.bio || null,
       photo_url: fields.photo_url || null,
       nationality: fields.nationality || null,

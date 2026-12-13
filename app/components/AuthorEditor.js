@@ -1,5 +1,6 @@
 'use client'
 
+import { fileAs } from '@/lib/author-sort.mjs'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 
@@ -35,7 +36,7 @@ export default function AuthorEditor({ author }) {
 
     const payload = {
       full_name: form.full_name.trim(),
-      sort_name: form.sort_name.trim() || form.full_name.trim(),
+      sort_name: form.sort_name.trim() || fileAs(form.full_name),
       nationality: form.nationality.trim() || null,
       birth_year: form.birth_year ? parseInt(form.birth_year) : null,
       photo_url: form.photo_url.trim() || null,
