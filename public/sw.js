@@ -1,5 +1,7 @@
-const CACHE_NAME = 'athenaeum-v5'
-const PRECACHE = ['/', '/collection', '/add']
+const CACHE_NAME = 'athenaeum-v6'
+// Public pages only: an owner-only page would be cached as the redirect to /login.
+// Checked by lib/sw-precache.test.mjs. Rename the cache whenever this list changes.
+const PRECACHE = ['/', '/collection']
 
 self.addEventListener('install', (e) => {
   e.waitUntil(
