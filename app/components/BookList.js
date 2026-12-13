@@ -569,6 +569,9 @@ function BookListView({ books, initial }) {
         }
         @media (max-width: 768px) {
           .toolbar { padding: 1rem 1.25rem; }
+          /* Search gets its own full-width row; 16px text stops iOS zooming the page on focus. */
+          .search-wrap { flex: 1 1 100%; max-width: none; }
+          .search-wrap input { font-size: 1rem; }
           .books-grid { grid-template-columns: repeat(3, 1fr); padding: 1.5rem 1.25rem; gap: 1.5rem; }
           .books-table-wrap { padding: 1rem 1.25rem 2rem; }
           .pagination { padding: 1.5rem 1.25rem; flex-direction: column; gap: 1rem; }
