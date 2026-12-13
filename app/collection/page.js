@@ -2,6 +2,13 @@ import { supabase } from '@/lib/supabase'
 import BookList from '@/app/components/BookList'
 import PageShell from '@/app/components/PageShell'
 import PageBand from '@/app/components/PageBand'
+import { canonical } from '@/lib/seo.mjs'
+
+export const metadata = {
+  title: "The Books",
+  description: "Every volume on the shelves, newest arrivals first.",
+  alternates: { canonical: canonical("/collection") },
+}
 
 export const revalidate = 3600
 

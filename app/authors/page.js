@@ -3,6 +3,13 @@ import PageShell from '@/app/components/PageShell'
 import PageBand from '@/app/components/PageBand'
 import AuthorIndex from '@/app/components/AuthorIndex'
 import { filingName, filingLetter } from '@/lib/author-sort.mjs'
+import { canonical } from '@/lib/seo.mjs'
+
+export const metadata = {
+  title: "The Authors",
+  description: "Cooks, chefs and writers on the shelves, filed by surname.",
+  alternates: { canonical: canonical("/authors") },
+}
 
 export const revalidate = 3600
 

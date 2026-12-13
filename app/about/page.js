@@ -3,10 +3,12 @@ import PageBand from '@/app/components/PageBand'
 import Link from 'next/link'
 import { supabase } from '@/lib/supabase'
 import { cldThumb } from '@/lib/cloudinary-url.mjs'
+import { canonical } from '@/lib/seo.mjs'
 
 export const revalidate = 3600
 
 export const metadata = {
+  alternates: { canonical: canonical("/about") },
   title: 'About',
   description: 'About the library, how the catalog is built, and how to reach the curator.',
 }

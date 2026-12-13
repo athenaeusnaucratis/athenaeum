@@ -6,6 +6,13 @@ import OwnerOnly from '@/app/components/OwnerOnly'
 import Link from 'next/link'
 import { filingName } from '@/lib/author-sort.mjs'
 import { nationality } from '@/lib/nationality.mjs'
+import { canonical } from '@/lib/seo.mjs'
+
+export const metadata = {
+  title: "The Chefs",
+  description: "The cooks behind the books, and the kitchens they ran.",
+  alternates: { canonical: canonical("/chefs") },
+}
 
 export const revalidate = 3600
 

@@ -4,6 +4,13 @@ import PageBand from '@/app/components/PageBand'
 import CoverShelf, { SHELF_CSS } from '@/app/components/CoverShelf'
 import Link from 'next/link'
 import { cldThumb } from '@/lib/cloudinary-url.mjs'
+import { canonical } from '@/lib/seo.mjs'
+
+export const metadata = {
+  title: "The Collections",
+  description: "Sets, series and themes gathered across the shelves.",
+  alternates: { canonical: canonical("/collections") },
+}
 
 export const revalidate = 3600
 

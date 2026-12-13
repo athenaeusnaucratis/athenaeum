@@ -3,6 +3,13 @@ import PageShell from '@/app/components/PageShell'
 import PageBand from '@/app/components/PageBand'
 import CoverShelf, { SHELF_CSS } from '@/app/components/CoverShelf'
 import Link from 'next/link'
+import { canonical } from '@/lib/seo.mjs'
+
+export const metadata = {
+  title: "The Categories",
+  description: "What kind of book each one is, and what it is organized around.",
+  alternates: { canonical: canonical("/genre") },
+}
 
 export const revalidate = 3600
 

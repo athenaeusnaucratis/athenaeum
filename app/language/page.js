@@ -2,6 +2,13 @@ import { supabase } from '@/lib/supabase'
 import PageShell from '@/app/components/PageShell'
 import PageBand from '@/app/components/PageBand'
 import CoverShelf, { SHELF_CSS } from '@/app/components/CoverShelf'
+import { canonical } from '@/lib/seo.mjs'
+
+export const metadata = {
+  title: "The Languages",
+  description: "The tongues the books on the shelves were printed in.",
+  alternates: { canonical: canonical("/language") },
+}
 
 export const revalidate = 3600
 

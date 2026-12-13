@@ -3,6 +3,11 @@ import PageShell from '@/app/components/PageShell'
 import Link from 'next/link'
 import OwnerOnly from '@/app/components/OwnerOnly'
 import PageWall from '@/app/components/PageWall'
+import { canonical } from '@/lib/seo.mjs'
+
+export const metadata = {
+  alternates: { canonical: canonical("/") },
+}
 
 export const revalidate = 3600
 

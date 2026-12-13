@@ -4,6 +4,13 @@ import PageBand from '@/app/components/PageBand'
 import AuthorIndex from '@/app/components/AuthorIndex'
 import { publisherFiling } from '@/lib/publisher-sort.mjs'
 import { filingLetter } from '@/lib/author-sort.mjs'
+import { canonical } from '@/lib/seo.mjs'
+
+export const metadata = {
+  title: "The Publishers",
+  description: "The houses that printed the books on the shelves.",
+  alternates: { canonical: canonical("/publishers") },
+}
 
 export const revalidate = 3600
 

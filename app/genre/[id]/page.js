@@ -3,6 +3,20 @@ import { supabase } from '@/lib/supabase'
 import PageShell from '@/app/components/PageShell'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
+import { cache } from 'react'
+import { metaDescription, canonical } from '@/lib/seo.mjs'
+
+const loadClass = cache(id => getClassById(id))
+
+export async function generateMetadata({ params }) {
+  const { id } = await params
+  const { data: cls } = await loadClass(id)
+  if (!cls) return { title: 'Category not found', robots: { index: false } }
+  const title = cls.name
+  const description = metaDescription(cls.description) || `Cookbooks filed under ${cls.name} in the Athenaeum Deipnon library.`
+  const url = canonical(`/genre/${id}`)
+  return { title, description, alternates: { canonical: url }, openGraph: { title, description, url } }
+}
 
 export const revalidate = 3600
 
@@ -11,7 +25,7 @@ export async function generateStaticParams() { return [] }
 
 export default async function ClassDetailPage({ params }) {
   const { id } = await params
-  const { data: cls } = await getClassById(id)
+  const { data: cls } = await loadClass(id)
   if (!cls) return notFound()
 
   // Walk up the tree for a breadcrumb

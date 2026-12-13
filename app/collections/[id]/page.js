@@ -2,6 +2,20 @@ import { getCollectionById, getBooksByCollection } from '@/lib/books'
 import PageShell from '@/app/components/PageShell'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
+import { cache } from 'react'
+import { metaDescription, canonical } from '@/lib/seo.mjs'
+
+const loadCollection = cache(id => getCollectionById(id))
+
+export async function generateMetadata({ params }) {
+  const { id } = await params
+  const { data: collection } = await loadCollection(id)
+  if (!collection) return { title: 'Collection not found', robots: { index: false } }
+  const title = collection.name
+  const description = metaDescription(collection.description) || `${collection.name}: a collection in the Athenaeum Deipnon cookbook library.`
+  const url = canonical(`/collections/${id}`)
+  return { title, description, alternates: { canonical: url }, openGraph: { title, description, url } }
+}
 
 export const revalidate = 3600
 
@@ -10,7 +24,7 @@ export async function generateStaticParams() { return [] }
 
 export default async function CollectionDetailPage({ params }) {
   const { id } = await params
-  const { data: collection } = await getCollectionById(id)
+  const { data: collection } = await loadCollection(id)
 
   if (!collection) return notFound()
 
