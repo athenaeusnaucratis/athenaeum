@@ -30,13 +30,63 @@ export default function PageShell({ active, children }) {
           letter-spacing: 0.06em;
           color: var(--ink);
           text-decoration: none;
+          white-space: nowrap;
+          flex-shrink: 0;
         }
         .nav-logo em { font-style: italic; font-weight: 300; color: var(--coral); }
 
         .nav-links {
           display: flex;
-          gap: 2.5rem;
+          /* 22px at 1280px wide, rising to 40px at 1867px and up */
+          gap: clamp(1.25rem, 3vw - 1rem, 2.5rem);
           list-style: none;
+        }
+        .nav-auth-menu { display: none; }
+        .nav-signout {
+          background: transparent; border: none; cursor: pointer; padding: 0;
+          font-family: inherit; font-size: inherit;
+        }
+
+        /* Menu button: only below 1280px (see Nav.js). */
+        .nav-menu-btn {
+          display: none;
+          font-family: var(--sans);
+          font-size: 0.7rem;
+          font-weight: 300;
+          letter-spacing: 0.18em;
+          text-transform: uppercase;
+          color: var(--ink);
+          background: transparent;
+          border: 1px solid var(--rule);
+          padding: 0.55rem 0.9rem;
+          cursor: pointer;
+        }
+        .nav-menu-btn[aria-expanded="true"] { border-color: var(--coral); color: var(--coral); }
+
+        @media (max-width: 1279px) {
+          .nav-bar { gap: 0.75rem; }
+          .nav-menu-btn { display: block; margin-left: auto; }
+          .nav-auth-bar { display: none; }
+          .nav-links { display: none; }
+          .nav-links.open {
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+            position: absolute;
+            top: 100%; left: 0; right: 0;
+            max-height: calc(100dvh - 64px);
+            overflow-y: auto;
+            background: var(--parchment);
+            border-bottom: 1px solid var(--rule);
+            padding: 0.5rem 0;
+          }
+          .nav-links.open .nav-link {
+            display: block;
+            padding: 0.9rem 3rem;
+            font-size: 0.8rem;
+          }
+          .nav-links.open .nav-auth-menu { display: block; border-top: 1px solid var(--rule); margin-top: 0.5rem; }
+          .nav-links.open .nav-signout { width: 100%; text-align: left; }
         }
 
         .nav-link {
@@ -158,7 +208,7 @@ export default function PageShell({ active, children }) {
 
         @media (max-width: 768px) {
           .nav-bar { padding: 0 1rem; gap: 0.7rem; }
-          .nav-links { gap: 1rem; }
+          .nav-links.open .nav-link { padding: 0.9rem 1.25rem; }
           .page-header { padding: 2.5rem 1.25rem 2rem; }
           .page-content { padding: 0 1.25rem 3rem; }
           .page-title { font-size: 2rem; }
