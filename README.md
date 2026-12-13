@@ -167,6 +167,14 @@ Replacing a book's authors or chefs and merging two authors each run as one tran
 
 **Development database.** A second Supabase project, `athenaeum-dev`, has the same schema. Point `.env.local` at it for local work, so `npm run dev` and scripts never write to the live catalogue; production keys stay in Vercel. It pauses after a week unused (restore it from the Supabase dashboard). The cases for the database functions, `db/tests/book_links.test.sql`, run on the development project only: paste the file into its SQL editor; each row reports one case.
 
+To fill the development database with a copy of the live catalogue:
+
+```
+node scripts/copy-to-dev.mjs --from <env file with the production keys> --to .env.local
+```
+
+Both files need `NEXT_PUBLIC_SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`. The script writes only to projects on the allow-list in `lib/copy-target.mjs` (production is not on it), refuses a target that already has rows unless given `--replace`, and prints row counts only. Sign-in accounts and photo files are not copied: create a development owner in the dev project's Authentication page and put its id in `OWNER_USER_ID`. Copied photos keep their production addresses and still display. Leave the Cloudinary keys out of the development `.env.local`, so deleting a photo there never deletes a production file; new uploads go to the dev project's own storage.
+
 ### Run
 
 ```
