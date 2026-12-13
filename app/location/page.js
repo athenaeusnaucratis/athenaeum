@@ -1,4 +1,4 @@
-import { supabase } from '@/lib/supabase'
+import { supabaseAdmin } from '@/lib/supabase' // owner-only page: reads private columns
 import PageShell from '@/app/components/PageShell'
 import Link from 'next/link'
 import { getSession } from '@/lib/supabase-server'
@@ -15,7 +15,7 @@ const LOCATION_LABEL = {
 export default async function LocationPage() {
   const user = await getSession()
   if (!isOwner(user)) redirect('/login')
-  const { data: books } = await supabase
+  const { data: books } = await supabaseAdmin
     .from('books')
     .select('id, title, location, cover_image_url, estimated_value_usd')
 

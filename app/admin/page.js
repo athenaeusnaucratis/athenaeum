@@ -1,4 +1,4 @@
-import { supabase } from '@/lib/supabase'
+import { supabaseAdmin } from '@/lib/supabase' // owner-only page: reads private columns
 import PageShell from '@/app/components/PageShell'
 import Link from 'next/link'
 import { getSession } from '@/lib/supabase-server'
@@ -21,7 +21,7 @@ export default async function AdminPage() {
   const user = await getSession()
   if (!isOwner(user)) redirect('/login')
 
-  const { data: books } = await supabase
+  const { data: books } = await supabaseAdmin
     .from('books')
     .select('id, title, location, estimated_value_usd, publication_year, authors:book_authors(authors(full_name))')
 

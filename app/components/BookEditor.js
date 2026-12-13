@@ -2,6 +2,7 @@
 
 import { useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { usePrivateBook, privateBookChanged } from '@/lib/use-private-book'
 
 const FIELDS = [
   { key: 'title', label: 'Title', full: true, required: true },
@@ -36,6 +37,10 @@ const FIELDS = [
 export default function BookEditor({ book, authors, publisher, chefs, restaurants }) {
   const router = useRouter()
   const [editing, setEditing] = useState(false)
+  // location is private: it is not in `book`, it comes from the owner-only route.
+  // Until it has loaded, Save leaves location out so the stored value is kept.
+  const privateFields = usePrivateBook(book.id)
+  const [locationKnown, setLocationKnown] = useState(false) // was location loaded when this edit began?
 
   // authors prop is an array of {id, full_name}. Normalize to array of name strings.
   const initialAuthors = Array.isArray(authors)
@@ -63,7 +68,7 @@ export default function BookEditor({ book, authors, publisher, chefs, restaurant
     original_language: book.original_language ?? '',
     country_of_origin: book.country_of_origin ?? '',
     condition: book.condition ?? '',
-    location: book.location ?? '',
+    location: privateFields?.location ?? '',
     isbn_13: book.isbn_13 ?? '',
     isbn_10: book.isbn_10 ?? '',
     editor: book.editor ?? '',
@@ -142,6 +147,7 @@ export default function BookEditor({ book, authors, publisher, chefs, restaurant
       chefs: cleanedChefs,
       translators: cleanedTranslators.join(', '),
     }
+    if (!locationKnown) delete payload.location
 
     const res = await fetch(`/api/books/${book.id}`, {
       method: 'PATCH',
@@ -152,12 +158,14 @@ export default function BookEditor({ book, authors, publisher, chefs, restaurant
     setSaving(false)
     if (!res.ok) { setError(json.error ?? 'Failed to save.'); return }
     setEditing(false)
+    privateBookChanged(book.id)
     router.refresh()
   }
 
   function startEdit() {
     // Re-sync form state from the LATEST book prop before opening editor.
     // Otherwise stale state can wipe fields updated by Auto Lookup / Refresh from APIs.
+    setLocationKnown(!!privateFields)
     setForm({
       title: book.title ?? '',
       subtitle: book.subtitle ?? '',
@@ -169,7 +177,7 @@ export default function BookEditor({ book, authors, publisher, chefs, restaurant
       original_language: book.original_language ?? '',
       country_of_origin: book.country_of_origin ?? '',
       condition: book.condition ?? '',
-      location: book.location ?? '',
+      location: privateFields?.location ?? '',
       isbn_13: book.isbn_13 ?? '',
       isbn_10: book.isbn_10 ?? '',
       editor: book.editor ?? '',
@@ -231,6 +239,8 @@ export default function BookEditor({ book, authors, publisher, chefs, restaurant
             {f.select ? (
               <select
                 value={form[f.key]}
+                disabled={f.key === 'location' && !locationKnown}
+                title={f.key === 'location' && !locationKnown ?'Location had not loaded when editing began; close and reopen Edit to change it.' : undefined}
                 onChange={e => setForm(p => ({ ...p, [f.key]: e.target.value }))}
               >
                 {f.select.map(v => (

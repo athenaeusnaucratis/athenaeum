@@ -1,12 +1,14 @@
 import { withRevalidate } from '@/lib/revalidate'
-import { supabaseAdmin } from '@/lib/supabase'
+import { supabase, supabaseAdmin } from '@/lib/supabase'
 import { uploadToCloudinary, deleteFromCloudinary } from '@/lib/cloudinary'
 
 const MAX_IMAGES = 4
 
+// Reads use the public client: book_images has a public read policy, and the
+// service-role key is not set on Preview deployments.
 export async function GET(request, { params }) {
   const { id } = await params
-  const { data, error } = await supabaseAdmin
+  const { data, error } = await supabase
     .from('book_images')
     .select('*')
     .eq('book_id', id)
