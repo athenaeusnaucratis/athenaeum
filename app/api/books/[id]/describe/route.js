@@ -144,7 +144,7 @@ Rules:
       },
     })
   } catch (e) {
-    return errorResponse('/api/books/[id]/describe', e, { status: 502, message: 'The AI request failed' })
+    return errorResponse('/api/books/[id]/describe', e, { status: 502, message: 'The AI request failed', reason: true })
   }
 }
 
