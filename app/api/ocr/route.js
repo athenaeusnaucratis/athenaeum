@@ -1,4 +1,5 @@
 import { normalizeLanguage, parseYear } from '@/lib/books'
+import { errorResponse } from '@/lib/api-error.mjs'
 
 // Enrich OCR result by looking up the book on Google Books, then Open Library
 async function enrichFromCatalogs(title, author) {
@@ -287,7 +288,7 @@ ${RICH_SCHEMA}`
       }
     } catch (e) {
       console.error('Claude OCR error:', e.message)
-      return Response.json({ error: `OCR failed: ${e.message}` }, { status: 500 })
+      return errorResponse('/api/ocr', e, { message: 'OCR failed' })
     }
   }
 

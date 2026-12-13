@@ -1,6 +1,7 @@
 import { withRevalidate } from '@/lib/revalidate'
 import { supabaseAdmin } from '@/lib/supabase'
 import { uploadToCloudinary } from '@/lib/cloudinary'
+import { errorResponse } from '@/lib/api-error.mjs'
 
 async function _POST(request, { params }) {
   const { id } = await params
@@ -27,7 +28,7 @@ async function _POST(request, { params }) {
       .from('covers')
       .upload(path, file, { upsert: true, contentType: file.type })
 
-    if (uploadError) return Response.json({ error: uploadError.message }, { status: 500 })
+    if (uploadError) return errorResponse('/api/books/[id]/cover', uploadError)
 
     const { data } = supabaseAdmin.storage.from('covers').getPublicUrl(path)
     publicUrl = data.publicUrl
@@ -38,7 +39,7 @@ async function _POST(request, { params }) {
     .update({ cover_image_url: publicUrl })
     .eq('id', id)
 
-  if (updateError) return Response.json({ error: updateError.message }, { status: 500 })
+  if (updateError) return errorResponse('/api/books/[id]/cover', updateError)
 
   return Response.json({ cover_image_url: publicUrl })
 }

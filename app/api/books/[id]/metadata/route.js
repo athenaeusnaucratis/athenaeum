@@ -3,6 +3,7 @@ import { supabase, supabaseAdmin } from '@/lib/supabase'
 import { normalizeLanguage, parseYear } from '@/lib/books'
 import { findOrCreate, cleanName } from '@/lib/find-or-create.mjs'
 import { fileAs } from '@/lib/author-sort.mjs'
+import { errorResponse } from '@/lib/api-error.mjs'
 
 // Normalize a string for fuzzy comparison
 function norm(s) {
@@ -331,7 +332,7 @@ async function _POST(request, { params }) {
   // Handle publisher (needs resolution)
   if (!book.publishers?.name && found.publisher) {
     const r = await findOrCreate(supabaseAdmin, 'publishers', 'name', found.publisher)
-    if (r.error) return Response.json({ error: r.error.message }, { status: 500 })
+    if (r.error) return errorResponse('/api/books/[id]/metadata', r.error)
     if (r.id) {
       update.publisher_id = r.id
       filled.push('publisher')
@@ -347,15 +348,15 @@ async function _POST(request, { params }) {
       .select('author_id')
       .eq('book_id', id)
       .limit(1)
-    if (linkReadError) return Response.json({ error: linkReadError.message }, { status: 500 })
+    if (linkReadError) return errorResponse('/api/books/[id]/metadata', linkReadError)
 
     if (!links?.length) {
       const authorName = cleanName(found.author)
       const r = await findOrCreate(supabaseAdmin, 'authors', 'full_name', authorName, { sort_name: fileAs(authorName) })
-      if (r.error) return Response.json({ error: r.error.message }, { status: 500 })
+      if (r.error) return errorResponse('/api/books/[id]/metadata', r.error)
       if (r.id) {
         const { error: insError } = await supabaseAdmin.from('book_authors').insert({ book_id: id, author_id: r.id, author_order: 1 })
-        if (insError) return Response.json({ error: insError.message }, { status: 500 })
+        if (insError) return errorResponse('/api/books/[id]/metadata', insError)
         filled.push('author')
       }
     }
@@ -363,7 +364,7 @@ async function _POST(request, { params }) {
 
   if (Object.keys(update).length > 0) {
     const { error } = await supabaseAdmin.from('books').update(update).eq('id', id)
-    if (error) return Response.json({ error: error.message }, { status: 500 })
+    if (error) return errorResponse('/api/books/[id]/metadata', error)
   }
 
   return Response.json({

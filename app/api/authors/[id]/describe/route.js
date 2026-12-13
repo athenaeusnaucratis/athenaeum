@@ -1,5 +1,6 @@
 import { withRevalidate } from '@/lib/revalidate'
 import { supabase } from '@/lib/supabase'
+import { errorResponse } from '@/lib/api-error.mjs'
 
 function isSimilar(a, b) {
   const na = (a || '').toLowerCase().replace(/[^a-z0-9]/g, '')
@@ -136,7 +137,7 @@ Rules:
       },
     })
   } catch (e) {
-    return Response.json({ error: e.message || 'AI request failed' }, { status: 500 })
+    return errorResponse('/api/authors/[id]/describe', e, { status: 502, message: 'The AI request failed' })
   }
 }
 

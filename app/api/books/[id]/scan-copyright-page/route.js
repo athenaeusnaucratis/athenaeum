@@ -1,4 +1,5 @@
 import { normalizeLanguage, parseYear } from '@/lib/books'
+import { errorResponse } from '@/lib/api-error.mjs'
 
 // OCR + Claude extraction from a scanned copyright page.
 // No external catalog lookups — extracts strictly what's on the scan.
@@ -140,7 +141,7 @@ ${COPYRIGHT_SCHEMA}`
     const aiText = aiRes.content[0]?.text || ''
     const jsonMatch = aiText.match(/\{[\s\S]*\}/)
     if (!jsonMatch) {
-      return Response.json({ error: 'Could not parse extracted metadata', raw: aiText }, { status: 500 })
+      return errorResponse('/api/books/[id]/scan-copyright-page: unreadable model output', { message: aiText }, { message: 'Could not read the details from the scan' })
     }
 
     const extracted = JSON.parse(jsonMatch[0])
@@ -179,6 +180,6 @@ ${COPYRIGHT_SCHEMA}`
     })
   } catch (e) {
     console.error('Copyright-page scan error:', e.message)
-    return Response.json({ error: `Scan failed: ${e.message}` }, { status: 500 })
+    return errorResponse('/api/books/[id]/scan-copyright-page', e, { message: 'Scan failed' })
   }
 }

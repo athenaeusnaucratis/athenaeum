@@ -2,6 +2,7 @@ import { withRevalidate } from '@/lib/revalidate'
 import { insertBook } from '@/lib/books'
 import { supabase } from '@/lib/supabase'
 import { cleanIsbn } from '@/lib/isbn.mjs'
+import { errorResponse } from '@/lib/api-error.mjs'
 
 async function _POST(request) {
   const fields = await request.json()
@@ -26,7 +27,7 @@ async function _POST(request) {
       .select('id, title')
       .or(filter)
       .limit(1)
-    if (lookupError) return Response.json({ error: lookupError.message }, { status: 500 })
+    if (lookupError) return errorResponse('/api/books', lookupError)
 
     const existing = rows?.[0]
     if (existing) {
@@ -38,7 +39,7 @@ async function _POST(request) {
   }
 
   const { data, error } = await insertBook(fields)
-  if (error) return Response.json({ error: error.message }, { status: 500 })
+  if (error) return errorResponse('/api/books', error)
   return Response.json({ id: data.id }, { status: 201 })
 }
 

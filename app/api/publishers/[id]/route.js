@@ -1,6 +1,7 @@
 import { withRevalidate } from '@/lib/revalidate'
 import { supabaseAdmin } from '@/lib/supabase'
 import { cleanName } from '@/lib/find-or-create.mjs'
+import { errorResponse } from '@/lib/api-error.mjs'
 
 async function _PATCH(request, { params }) {
   const { id } = await params
@@ -20,7 +21,7 @@ async function _PATCH(request, { params }) {
   Object.keys(update).forEach(k => update[k] === undefined && delete update[k])
 
   const { error } = await supabaseAdmin.from('publishers').update(update).eq('id', id)
-  if (error) return Response.json({ error: error.message }, { status: 500 })
+  if (error) return errorResponse('/api/publishers/[id]', error)
   return Response.json({ ok: true })
 }
 
@@ -35,7 +36,7 @@ async function _DELETE(request, { params }) {
     return Response.json({ error: `Publisher still referenced by ${count} book(s).` }, { status: 409 })
   }
   const { error } = await supabaseAdmin.from('publishers').delete().eq('id', id)
-  if (error) return Response.json({ error: error.message }, { status: 500 })
+  if (error) return errorResponse('/api/publishers/[id]', error)
   return Response.json({ ok: true })
 }
 
