@@ -2,6 +2,7 @@ import { withRevalidate } from '@/lib/revalidate'
 import { supabase, supabaseAdmin } from '@/lib/supabase'
 import { normalizeLanguage, parseYear } from '@/lib/books'
 import { findOrCreate, cleanName } from '@/lib/find-or-create.mjs'
+import { fileAs } from '@/lib/author-sort.mjs'
 
 // Normalize a string for fuzzy comparison
 function norm(s) {
@@ -344,7 +345,7 @@ async function _POST(request, { params }) {
 
     if (!links?.length) {
       const authorName = cleanName(found.author)
-      const r = await findOrCreate(supabaseAdmin, 'authors', 'full_name', authorName, { sort_name: authorName })
+      const r = await findOrCreate(supabaseAdmin, 'authors', 'full_name', authorName, { sort_name: fileAs(authorName) })
       if (r.error) return Response.json({ error: r.error.message }, { status: 500 })
       if (r.id) {
         const { error: insError } = await supabaseAdmin.from('book_authors').insert({ book_id: id, author_id: r.id, author_order: 1 })

@@ -2,6 +2,7 @@ import { withRevalidate } from '@/lib/revalidate'
 import { supabaseAdmin } from '@/lib/supabase'
 import { deleteBook } from '@/lib/books'
 import { findOrCreate, cleanName } from '@/lib/find-or-create.mjs'
+import { fileAs } from '@/lib/author-sort.mjs'
 import { cleanIsbn } from '@/lib/isbn.mjs'
 
 async function _DELETE(request, { params }) {
@@ -18,7 +19,7 @@ async function resolveAll(table, names) {
   for (const raw of names) {
     const name = cleanName(raw)
     if (!name) continue
-    const r = await findOrCreate(supabaseAdmin, table, 'full_name', name, { sort_name: name })
+    const r = await findOrCreate(supabaseAdmin, table, 'full_name', name, { sort_name: fileAs(name) })
     if (r.error) return { error: r.error }
     if (r.id && !ids.includes(r.id)) ids.push(r.id)
   }

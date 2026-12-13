@@ -1,6 +1,7 @@
 import { withRevalidate } from '@/lib/revalidate'
 import { supabase, supabaseAdmin } from '@/lib/supabase'
 import { findOrCreate, cleanName } from '@/lib/find-or-create.mjs'
+import { fileAs } from '@/lib/author-sort.mjs'
 
 async function _POST(request, { params }) {
   const { id } = await params
@@ -21,7 +22,7 @@ async function _POST(request, { params }) {
   // Find or create the chef. A failed lookup stops here rather than creating
   // a second chef with the same name.
   const found = await findOrCreate(supabaseAdmin, 'chefs', 'full_name', author.full_name, {
-    sort_name: author.sort_name || cleanName(author.full_name),
+    sort_name: author.sort_name || fileAs(author.full_name),
     bio: author.bio,
     photo_url: author.photo_url,
     nationality: author.nationality,

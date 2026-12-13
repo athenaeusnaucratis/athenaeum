@@ -1,6 +1,7 @@
 import { withRevalidate } from '@/lib/revalidate'
 import { supabaseAdmin } from '@/lib/supabase'
 import { cleanName } from '@/lib/find-or-create.mjs'
+import { fileAs } from '@/lib/author-sort.mjs'
 
 async function _POST() {
   const ANTHROPIC_KEY = process.env.ANTHROPIC_API_KEY
@@ -106,7 +107,7 @@ async function _PATCH(request) {
         if (!full_name) throw new Error('empty full_name')
         const { error: updError } = await supabaseAdmin
           .from('authors')
-          .update({ full_name, sort_name: cleanName(fix.sort_name) || full_name })
+          .update({ full_name, sort_name: cleanName(fix.sort_name) || fileAs(full_name) })
           .eq('id', fix.id)
         if (updError) throw updError
         results.updated++
