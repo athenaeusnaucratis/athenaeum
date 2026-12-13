@@ -6,20 +6,40 @@ import OwnerOnly from '@/app/components/OwnerOnly'
 import EditableBio from '@/app/components/EditableBio'
 import ChefEditor from '@/app/components/ChefEditor'
 import DeleteChefButton from '@/app/components/DeleteChefButton'
+import { cache } from 'react'
+import { metaDescription, canonical } from '@/lib/seo.mjs'
 
 export const revalidate = 3600
 
 // Empty list = build nothing ahead of time, but cache each page on its first visit.
 export async function generateStaticParams() { return [] }
 
+// async so the cache holds the result, shared by generateMetadata and the page.
+const loadChef = cache(async id => await supabase
+  .from('chefs')
+  .select('id, full_name, sort_name, bio, photo_url, nationality, birth_year, death_year, restaurants, specialties, notes')
+  .eq('id', id)
+  .maybeSingle())
+
+export async function generateMetadata({ params }) {
+  const { id } = await params
+  const { data: chef } = await loadChef(id)
+  if (!chef) return { title: 'Chef not found', robots: { index: false } }
+  const title = chef.full_name
+  const description = metaDescription(chef.bio) || `${chef.full_name} and their books in the Athenaeum Deipnon cookbook library.`
+  const url = canonical(`/chefs/${id}`)
+  return {
+    title,
+    description,
+    alternates: { canonical: url },
+    openGraph: { type: 'profile', title, description, url, ...(chef.photo_url && { images: [{ url: chef.photo_url, alt: chef.full_name }] }) },
+  }
+}
+
 export default async function ChefDetailPage({ params }) {
   const { id } = await params
 
-  const { data: chef } = await supabase
-    .from('chefs')
-    .select('id, full_name, sort_name, bio, photo_url, nationality, birth_year, death_year, restaurants, specialties, notes')
-    .eq('id', id)
-    .single()
+  const { data: chef } = await loadChef(id)
 
   if (!chef) return notFound()
 

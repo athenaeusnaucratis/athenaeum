@@ -2,6 +2,7 @@
 
 import { useState, useRef, useEffect } from 'react'
 import { useIsOwner } from '@/lib/use-owner'
+import Emphasized from '@/app/components/Emphasized'
 
 export default function EditableDescription({ bookId, initialText, canEdit: canEditProp }) {
   const isOwner = useIsOwner()
@@ -78,7 +79,7 @@ export default function EditableDescription({ bookId, initialText, canEdit: canE
           <div className="desc-header">
             <span className="desc-label">Description</span>
           </div>
-          <p className="desc-text">{text}</p>
+          <p className="desc-text"><Emphasized text={text} /></p>
         </div>
       )
     }
@@ -99,7 +100,7 @@ export default function EditableDescription({ bookId, initialText, canEdit: canE
           </div>
         </div>
         {text ? (
-          <p className="desc-text">{text}</p>
+          <p className="desc-text"><Emphasized text={text} /></p>
         ) : (
           <p className="desc-text desc-empty">Add a description…</p>
         )}

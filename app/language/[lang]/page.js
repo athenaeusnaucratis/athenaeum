@@ -2,6 +2,28 @@ import { supabase } from '@/lib/supabase'
 import PageShell from '@/app/components/PageShell'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
+import { cache } from 'react'
+import { canonical } from '@/lib/seo.mjs'
+
+// async so the cache holds the result promise, not the query builder (which
+// would send the request again on every await).
+const loadLanguageBooks = cache(async language => await supabase
+  .from('books')
+  .select('id, title, estimated_value_usd, cover_image_url, authors:book_authors(authors(id, full_name))')
+  .eq('language', language)
+  .order('title'))
+
+export async function generateMetadata({ params }) {
+  const { lang } = await params
+  const language = decodeURIComponent(lang)
+  const { data: books } = await loadLanguageBooks(language)
+  if (!books || books.length === 0) return { title: 'Language not found', robots: { index: false } }
+  const n = books.length
+  const title = `Cookbooks in ${language}`
+  const description = `${n} ${n === 1 ? 'book' : 'books'} printed in ${language}, in the Athenaeum Deipnon cookbook library.`
+  const url = canonical(`/language/${encodeURIComponent(language)}`)
+  return { title, description, alternates: { canonical: url }, openGraph: { title, description, url } }
+}
 
 export const revalidate = 3600
 
@@ -12,11 +34,7 @@ export default async function LanguageDetailPage({ params }) {
   const { lang } = await params
   const language = decodeURIComponent(lang)
 
-  const { data: books } = await supabase
-    .from('books')
-    .select('id, title, estimated_value_usd, cover_image_url, authors:book_authors(authors(id, full_name))')
-    .eq('language', language)
-    .order('title')
+  const { data: books } = await loadLanguageBooks(language)
 
   if (!books || books.length === 0) return notFound()
 

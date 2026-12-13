@@ -16,6 +16,37 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import OwnerOnly from '@/app/components/OwnerOnly'
 import PrivateLocation from '@/app/components/PrivateLocation'
+import { cache } from 'react'
+import { metaDescription, canonical, jsonLd } from '@/lib/seo.mjs'
+
+// One lookup per request, shared by generateMetadata and the page.
+const loadBook = cache(id => getBookById(id))
+
+function sortedAuthors(book) {
+  return (book.authors || [])
+    .slice()
+    .sort((a, b) => (a.author_order ?? 999) - (b.author_order ?? 999))
+    .map(a => a.authors)
+    .filter(Boolean)
+}
+
+export async function generateMetadata({ params }) {
+  const { id } = await params
+  const { data: book } = await loadBook(id)
+  if (!book) return { title: 'Book not found', robots: { index: false } }
+  const names = sortedAuthors(book).map(a => a.full_name)
+  const byline = [names.join(', '), book.publishers?.name, book.publication_year].filter(Boolean).join(', ')
+  const title = book.subtitle ? `${book.title}: ${book.subtitle}` : book.title
+  const description = metaDescription(book.description) || metaDescription(`${title}${byline ? ` — ${byline}` : ''}. In the Athenaeum Deipnon cookbook library.`)
+  const images = book.cover_image_url ? [{ url: book.cover_image_url, alt: `Cover of ${book.title}` }] : undefined
+  return {
+    title,
+    description,
+    alternates: { canonical: canonical(`/books/${id}`) },
+    openGraph: { type: 'book', title, description, url: canonical(`/books/${id}`), images, authors: names, isbn: book.isbn_13 || book.isbn_10 || undefined },
+    twitter: { card: images ? 'summary_large_image' : 'summary', title, description, images: images?.map(i => i.url) },
+  }
+}
 
 export const revalidate = 3600
 
@@ -25,7 +56,7 @@ export async function generateStaticParams() { return [] }
 export default async function BookPage({ params }) {
   const { id } = await params
   const [{ data: book, error }, { data: bookClasses }, { data: bookCuisines }, { data: bookCollections }, { data: sourcePrices }] = await Promise.all([
-    getBookById(id),
+    loadBook(id),
     getBookClasses(id),
     getBookCuisines(id),
     getBookCollections(id),
@@ -34,11 +65,7 @@ export default async function BookPage({ params }) {
 
   if (error || !book) return notFound()
 
-  const authorList = (book.authors || [])
-    .slice()
-    .sort((a, b) => (a.author_order ?? 999) - (b.author_order ?? 999))
-    .map(a => a.authors)
-    .filter(Boolean)
+  const authorList = sortedAuthors(book)
   const authors = authorList.map(a => a.full_name).join(', ') || '—'
   const chefList = (book.chefs || [])
     .slice()
@@ -73,8 +100,27 @@ export default async function BookPage({ params }) {
     .sort((a, b) => (b.is_primary === a.is_primary ? 0 : b.is_primary ? 1 : -1))
     .map(c => c.name)
 
+  // schema.org Book record for search engines. Public fields only.
+  const bookLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Book',
+    '@id': canonical(`/books/${id}`),
+    url: canonical(`/books/${id}`),
+    name: book.title,
+    ...(book.subtitle && { alternativeHeadline: book.subtitle }),
+    ...(authorList.length && { author: authorList.map(a => ({ '@type': 'Person', name: a.full_name, url: canonical(`/authors/${a.id}`) })) }),
+    ...(book.publishers?.name && { publisher: { '@type': 'Organization', name: book.publishers.name } }),
+    ...(book.publication_year && { datePublished: String(book.publication_year) }),
+    ...(book.language && { inLanguage: book.language }),
+    ...((book.isbn_13 || book.isbn_10) && { isbn: book.isbn_13 || book.isbn_10 }),
+    ...(book.cover_image_url && { image: book.cover_image_url }),
+    ...(book.page_count && { numberOfPages: book.page_count }),
+    ...(book.description && { description: metaDescription(book.description, 500) }),
+  }
+
   return (
     <PageShell active="/collection">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(bookLd) }} />
       <style>{`
         /* ── BREADCRUMB ── */
         .breadcrumb {

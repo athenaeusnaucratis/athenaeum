@@ -1,7 +1,9 @@
 import { supabase } from '@/lib/supabase'
 import PageShell from '@/app/components/PageShell'
 import Link from 'next/link'
-import { notFound } from 'next/navigation'
+import { notFound, permanentRedirect } from 'next/navigation'
+import { cache } from 'react'
+import { metaDescription, canonical } from '@/lib/seo.mjs'
 import OwnerOnly from '@/app/components/OwnerOnly'
 import PublisherEditor from '@/app/components/PublisherEditor'
 
@@ -10,16 +12,47 @@ export const revalidate = 3600
 // Empty list = build nothing ahead of time, but cache each page on its first visit.
 export async function generateStaticParams() { return [] }
 
+// async so the cache holds the result, shared by generateMetadata and the page.
+const loadPublisher = cache(async id => await supabase
+  .from('publishers')
+  .select('id, name, country, city, website, founded_year, defunct_year, notes')
+  .eq('id', id)
+  .maybeSingle())
+
+// An id that was merged into another publisher redirects there (308).
+// Any read error (including the table not existing yet) means no redirect.
+async function redirectForMerged(id) {
+  const { data } = await supabase
+    .from('publisher_redirects')
+    .select('new_id')
+    .eq('old_id', id)
+    .maybeSingle()
+  if (data?.new_id) permanentRedirect(`/publishers/${data.new_id}`)
+}
+
+export async function generateMetadata({ params }) {
+  const { id } = await params
+  const { data: publisher } = await loadPublisher(id)
+  if (!publisher) {
+    await redirectForMerged(id)
+    return { title: 'Publisher not found', robots: { index: false } }
+  }
+  const title = publisher.name
+  const place = [publisher.city, publisher.country].filter(Boolean).join(', ')
+  const description = metaDescription(publisher.notes) || `Books from ${publisher.name}${place ? ` (${place})` : ''} in the Athenaeum Deipnon cookbook library.`
+  const url = canonical(`/publishers/${id}`)
+  return { title, description, alternates: { canonical: url }, openGraph: { title, description, url } }
+}
+
 export default async function PublisherDetailPage({ params }) {
   const { id } = await params
 
-  const { data: publisher } = await supabase
-    .from('publishers')
-    .select('id, name, country, city, website, founded_year, defunct_year, notes')
-    .eq('id', id)
-    .single()
+  const { data: publisher } = await loadPublisher(id)
 
-  if (!publisher) return notFound()
+  if (!publisher) {
+    await redirectForMerged(id)
+    return notFound()
+  }
 
   const { data: books } = await supabase
     .from('books')

@@ -1,10 +1,12 @@
 import PageShell from '@/app/components/PageShell'
 import ShelfTimeline from '@/app/components/ShelfTimeline'
 import { getAntiquarianBooks, ANTIQUARIAN_LAST_YEAR } from '@/lib/books'
+import { canonical } from '@/lib/seo.mjs'
 
 export const revalidate = 3600
 
 export const metadata = {
+  alternates: { canonical: canonical("/antiquarian") },
   title: 'The Antiquarian Shelf',
   description: `Cookbooks in the collection printed before ${ANTIQUARIAN_LAST_YEAR + 1}, each placed at its year.`,
 }

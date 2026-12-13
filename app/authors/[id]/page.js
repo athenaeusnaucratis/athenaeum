@@ -8,15 +8,34 @@ import AuthorPromoteButtons from '@/app/components/AuthorPromoteButtons'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import OwnerOnly from '@/app/components/OwnerOnly'
+import { cache } from 'react'
+import { metaDescription, canonical } from '@/lib/seo.mjs'
 
 export const revalidate = 3600
 
 // Empty list = build nothing ahead of time, but cache each page on its first visit.
 export async function generateStaticParams() { return [] }
 
+const loadAuthor = cache(id => getAuthorById(id))
+
+export async function generateMetadata({ params }) {
+  const { id } = await params
+  const { data: author } = await loadAuthor(id)
+  if (!author) return { title: 'Author not found', robots: { index: false } }
+  const title = author.full_name
+  const description = metaDescription(author.bio) || `Books by ${author.full_name} in the Athenaeum Deipnon cookbook library.`
+  const url = canonical(`/authors/${id}`)
+  return {
+    title,
+    description,
+    alternates: { canonical: url },
+    openGraph: { type: 'profile', title, description, url, ...(author.photo_url && { images: [{ url: author.photo_url, alt: author.full_name }] }) },
+  }
+}
+
 export default async function AuthorDetailPage({ params }) {
   const { id } = await params
-  const { data: author } = await getAuthorById(id)
+  const { data: author } = await loadAuthor(id)
 
   if (!author) return notFound()
 

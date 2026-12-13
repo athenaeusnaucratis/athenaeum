@@ -3,6 +3,7 @@
 import { useState, useRef, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { useIsOwner } from '@/lib/use-owner'
+import Emphasized from '@/app/components/Emphasized'
 
 export default function EditableBio({ authorId, initialText, canEdit: canEditProp, apiBase = 'authors', bodyKey = 'bio' }) {
   const isOwner = useIsOwner()
@@ -77,7 +78,7 @@ export default function EditableBio({ authorId, initialText, canEdit: canEditPro
       if (!text) return null
       return (
         <div className="author-bio-section">
-          <p className="bio-text">{text}</p>
+          <p className="bio-text"><Emphasized text={text} /></p>
         </div>
       )
     }
@@ -86,7 +87,7 @@ export default function EditableBio({ authorId, initialText, canEdit: canEditPro
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '1.5rem' }}>
           <div style={{ flex: 1 }}>
             {text ? (
-              <p className="bio-text">{text}</p>
+              <p className="bio-text"><Emphasized text={text} /></p>
             ) : (
               <p className="bio-text" style={{ opacity: 0.5, fontStyle: 'italic' }}>No bio yet.</p>
             )}

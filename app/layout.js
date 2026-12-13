@@ -26,7 +26,7 @@ export const viewport = {
 }
 
 export const metadata = {
-  metadataBase: new URL("https://www.athenaeum-deipnon.com"),
+  metadataBase: new URL("https://athenaeum-deipnon.com"),
   title: {
     default: "Athenaeum Deipnon — A Personal Cookbook Library",
     template: "%s · Athenaeum Deipnon",
@@ -56,7 +56,7 @@ export const metadata = {
   },
   openGraph: {
     type: "website",
-    url: "https://www.athenaeum-deipnon.com",
+    url: "https://athenaeum-deipnon.com",
     siteName: "Athenaeum Deipnon",
     title: "Athenaeum Deipnon — A Personal Cookbook Library",
     description:
