@@ -51,7 +51,7 @@ export default async function LanguageDetailPage({ params }) {
         }
         .breadcrumb a, .breadcrumb span {
           font-family: var(--mono);
-          font-size: 0.62rem;
+          font-size: var(--text-min);
           letter-spacing: 0.12em;
           text-transform: uppercase;
           text-decoration: none;
@@ -68,7 +68,7 @@ export default async function LanguageDetailPage({ params }) {
         }
         .lang-eyebrow {
           font-family: var(--mono);
-          font-size: 0.62rem;
+          font-size: var(--text-min);
           letter-spacing: 0.2em;
           text-transform: uppercase;
           color: var(--coral);
@@ -84,7 +84,7 @@ export default async function LanguageDetailPage({ params }) {
         }
         .lang-book-count {
           font-family: var(--mono);
-          font-size: 0.65rem;
+          font-size: var(--text-min);
           color: var(--muted);
           letter-spacing: 0.1em;
           margin-top: 0.8rem;
@@ -114,7 +114,7 @@ export default async function LanguageDetailPage({ params }) {
 
         .lb-author {
           font-family: var(--mono);
-          font-size: 0.65rem;
+          font-size: var(--text-min);
           color: var(--muted);
           letter-spacing: 0.04em;
           padding: 0 2rem;

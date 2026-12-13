@@ -51,7 +51,7 @@ export default async function CollectionDetailPage({ params }) {
         }
         .breadcrumb a, .breadcrumb span {
           font-family: var(--mono);
-          font-size: 0.62rem;
+          font-size: var(--text-min);
           letter-spacing: 0.12em;
           text-transform: uppercase;
           text-decoration: none;
@@ -70,7 +70,7 @@ export default async function CollectionDetailPage({ params }) {
 
         .coll-eyebrow {
           font-family: var(--mono);
-          font-size: 0.62rem;
+          font-size: var(--text-min);
           letter-spacing: 0.2em;
           text-transform: uppercase;
           color: var(--coral);
@@ -120,7 +120,7 @@ export default async function CollectionDetailPage({ params }) {
 
         .coll-stat-label {
           font-family: var(--mono);
-          font-size: 0.58rem;
+          font-size: var(--text-min);
           letter-spacing: 0.14em;
           text-transform: uppercase;
           color: var(--muted);
@@ -155,7 +155,7 @@ export default async function CollectionDetailPage({ params }) {
 
         .coll-books-count {
           font-family: var(--mono);
-          font-size: 0.62rem;
+          font-size: var(--text-min);
           color: var(--muted);
           letter-spacing: 0.1em;
         }
@@ -175,7 +175,7 @@ export default async function CollectionDetailPage({ params }) {
 
         .cb-num {
           font-family: var(--mono);
-          font-size: 0.58rem;
+          font-size: var(--text-min);
           letter-spacing: 0.12em;
           color: var(--rule);
           min-width: 1.5rem;
@@ -197,7 +197,7 @@ export default async function CollectionDetailPage({ params }) {
 
         .cb-author {
           font-family: var(--mono);
-          font-size: 0.62rem;
+          font-size: var(--text-min);
           color: var(--muted);
           letter-spacing: 0.04em;
           margin-top: 0.15rem;
@@ -205,7 +205,7 @@ export default async function CollectionDetailPage({ params }) {
 
         .cb-year {
           font-family: var(--mono);
-          font-size: 0.68rem;
+          font-size: var(--text-min);
           color: var(--muted);
           letter-spacing: 0.06em;
           white-space: nowrap;

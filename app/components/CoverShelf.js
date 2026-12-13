@@ -11,7 +11,7 @@ export const SHELF_CSS = `
   .shelf-name { font-family: var(--serif); font-weight: 300; font-size: clamp(1.7rem, 2.6vw, 2.3rem); line-height: 1.05;
     color: var(--ink); text-decoration: none; transition: color .15s; }
   .shelf-name:hover { color: var(--coral); }
-  .shelf-count { font-family: var(--mono); font-size: .65rem; letter-spacing: .1em; color: var(--muted); white-space: nowrap; }
+  .shelf-count { font-family: var(--mono); font-size: var(--text-min); letter-spacing: .1em; color: var(--muted); white-space: nowrap; }
   .shelf-count b { font-family: var(--serif); font-weight: 300; font-size: 1.6rem; color: var(--coral); letter-spacing: 0;
     margin-right: .4rem; }
   .shelf-desc { font-family: var(--serif); font-style: italic; font-size: .98rem; line-height: 1.55; color: var(--muted);
@@ -29,7 +29,7 @@ export const SHELF_CSS = `
   .shelf-book:hover .shelf-title { color: var(--ink); }
   .shelf-more { flex: 0 0 112px; aspect-ratio: 2 / 3; border: 1px solid var(--rule); border-radius: 2px;
     display: flex; align-items: center; justify-content: center; text-align: center; padding: .8rem;
-    font-family: var(--mono); font-size: .6rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted);
+    font-family: var(--mono); font-size: var(--text-min); letter-spacing: .12em; text-transform: uppercase; color: var(--muted);
     text-decoration: none; transition: color .15s, border-color .15s; }
   .shelf-more:hover { color: var(--coral); border-color: var(--coral); }
 

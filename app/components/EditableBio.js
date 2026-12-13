@@ -102,7 +102,7 @@ export default function EditableBio({ authorId, initialText, canEdit: canEditPro
               onClick={handleRefine}
               disabled={refining}
               style={{
-                fontFamily: 'var(--mono)', fontSize: '0.58rem', letterSpacing: '0.1em',
+                fontFamily: 'var(--mono)', fontSize: 'var(--text-min)', letterSpacing: '0.1em',
                 textTransform: 'uppercase', color: 'var(--muted)', background: 'transparent',
                 border: 'none', cursor: 'pointer', padding: 0,
               }}
@@ -113,7 +113,7 @@ export default function EditableBio({ authorId, initialText, canEdit: canEditPro
             <button
               onClick={() => setEditing(true)}
               style={{
-                fontFamily: 'var(--mono)', fontSize: '0.58rem', letterSpacing: '0.1em',
+                fontFamily: 'var(--mono)', fontSize: 'var(--text-min)', letterSpacing: '0.1em',
                 textTransform: 'uppercase', color: 'var(--muted)', background: 'transparent',
                 border: 'none', cursor: 'pointer', padding: 0,
               }}
@@ -130,14 +130,14 @@ export default function EditableBio({ authorId, initialText, canEdit: canEditPro
     <div className="author-bio-section">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.8rem' }}>
         <span style={{
-          fontFamily: 'var(--mono)', fontSize: '0.58rem', letterSpacing: '0.18em',
+          fontFamily: 'var(--mono)', fontSize: 'var(--text-min)', letterSpacing: '0.18em',
           textTransform: 'uppercase', color: 'var(--muted)',
         }}>Bio</span>
         <button
           onClick={handleRefine}
           disabled={refining}
           style={{
-            fontFamily: 'var(--mono)', fontSize: '0.58rem', letterSpacing: '0.1em',
+            fontFamily: 'var(--mono)', fontSize: 'var(--text-min)', letterSpacing: '0.1em',
             textTransform: 'uppercase', color: 'var(--muted)', background: 'transparent',
             border: 'none', cursor: 'pointer', padding: 0,
           }}
@@ -154,7 +154,7 @@ export default function EditableBio({ authorId, initialText, canEdit: canEditPro
         style={{
           fontFamily: 'var(--serif)', fontSize: '1rem', color: 'var(--ink)',
           background: 'transparent', border: '1px solid var(--rule)',
-          padding: '0.8rem', outline: 'none', width: '100%', resize: 'vertical',
+          padding: '0.8rem', width: '100%', resize: 'vertical',
           lineHeight: 1.7, minHeight: '120px',
         }}
       />
@@ -168,7 +168,7 @@ export default function EditableBio({ authorId, initialText, canEdit: canEditPro
           onClick={handleSave}
           disabled={saving}
           style={{
-            fontFamily: 'var(--mono)', fontSize: '0.65rem', letterSpacing: '0.08em',
+            fontFamily: 'var(--mono)', fontSize: 'var(--text-min)', letterSpacing: '0.08em',
             textTransform: 'uppercase', color: 'var(--parchment)', background: 'var(--coral)',
             border: 'none', padding: '0.6rem 1.2rem', cursor: 'pointer',
           }}
@@ -178,7 +178,7 @@ export default function EditableBio({ authorId, initialText, canEdit: canEditPro
         <button
           onClick={handleCancel}
           style={{
-            fontFamily: 'var(--mono)', fontSize: '0.65rem', color: 'var(--muted)',
+            fontFamily: 'var(--mono)', fontSize: 'var(--text-min)', color: 'var(--muted)',
             background: 'transparent', border: 'none', cursor: 'pointer', padding: 0,
           }}
         >

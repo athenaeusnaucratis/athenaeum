@@ -163,7 +163,7 @@ export default function ValuePanel({ bookId, currentValue, lastChecked, bookTitl
           margin-top: 0.75rem;
         }
         .vp-search-link {
-          font-family: var(--mono); font-size: 0.58rem; font-weight: 300;
+          font-family: var(--mono); font-size: var(--text-min); font-weight: 300;
           letter-spacing: 0.06em; text-transform: uppercase;
           color: var(--muted); background: transparent;
           border: 1px solid var(--rule); padding: 0.25rem 0.6rem;
@@ -172,7 +172,7 @@ export default function ValuePanel({ bookId, currentValue, lastChecked, bookTitl
         }
         .vp-search-link:hover { border-color: var(--coral); color: var(--coral); }
         .vp-search-label {
-          font-family: var(--mono); font-size: 0.55rem;
+          font-family: var(--mono); font-size: var(--text-min);
           letter-spacing: 0.1em; text-transform: uppercase;
           color: var(--muted); margin-top: 0.75rem; margin-bottom: 0.4rem;
         }
@@ -183,11 +183,11 @@ export default function ValuePanel({ bookId, currentValue, lastChecked, bookTitl
           font-family: var(--mono); font-size: 0.75rem; color: var(--ink);
           background: var(--parchment); border: none;
           border-bottom: 1px solid var(--rule);
-          padding: 0.3rem 0.2rem; outline: none; width: 65px;
+          padding: 0.3rem 0.2rem; width: 65px;
         }
         .vp-currency-select:focus { border-bottom-color: var(--coral); }
         .vp-currency-preview {
-          font-family: var(--mono); font-size: 0.6rem;
+          font-family: var(--mono); font-size: var(--text-min);
           color: var(--coral); margin-top: 0.3rem;
         }
         .vp-sources {
@@ -203,7 +203,7 @@ export default function ValuePanel({ bookId, currentValue, lastChecked, bookTitl
         }
         .vp-source-row:last-child { border-bottom: none; }
         .vp-source-name {
-          font-family: var(--mono); font-size: 0.62rem;
+          font-family: var(--mono); font-size: var(--text-min);
           letter-spacing: 0.08em; text-transform: uppercase;
           color: var(--muted);
         }
@@ -212,7 +212,7 @@ export default function ValuePanel({ bookId, currentValue, lastChecked, bookTitl
           color: var(--ink); font-weight: 400;
         }
         .vp-source-meta {
-          font-family: var(--mono); font-size: 0.58rem;
+          font-family: var(--mono); font-size: var(--text-min);
           color: var(--muted); letter-spacing: 0.04em;
         }
         .vp-source-range { color: var(--rule); }
@@ -303,7 +303,7 @@ export default function ValuePanel({ bookId, currentValue, lastChecked, bookTitl
             style={{
               fontFamily: 'var(--mono)', fontSize: '0.75rem', color: 'var(--ink)',
               background: 'transparent', border: 'none', borderBottom: '1px solid var(--rule)',
-              padding: '0.3rem 0', outline: 'none', width: '80px',
+              padding: '0.3rem 0', width: '80px',
             }}
           />
           <select className="vp-currency-select" value={currency} onChange={e => setCurrency(e.target.value)}>
@@ -312,7 +312,7 @@ export default function ValuePanel({ bookId, currentValue, lastChecked, bookTitl
             ))}
           </select>
           <button type="submit" style={{
-            fontFamily: 'var(--mono)', fontSize: '0.6rem', letterSpacing: '0.08em',
+            fontFamily: 'var(--mono)', fontSize: 'var(--text-min)', letterSpacing: '0.08em',
             textTransform: 'uppercase', color: 'var(--parchment)', background: 'var(--coral)',
             border: 'none', padding: '0.4rem 0.8rem', cursor: 'pointer',
           }}>Set</button>

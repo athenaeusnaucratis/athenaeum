@@ -31,7 +31,7 @@ export default function AuthorIndex({ authors, featured = [], hrefBase = '/autho
       <style>{`
         /* ── MOST ON THE SHELVES ── */
         .ai-featured { padding: 3.5rem 5rem 3rem; border-bottom: 1px solid var(--rule); }
-        .ai-section-label { font-family: var(--mono); font-size: .65rem; letter-spacing: .22em; text-transform: uppercase;
+        .ai-section-label { font-family: var(--mono); font-size: var(--text-min); letter-spacing: .22em; text-transform: uppercase;
           color: #ec8a63; margin-bottom: 2rem; display: flex; align-items: center; gap: 1rem; }
         .ai-section-label::after { content: ''; flex: 1; height: 1px; background: var(--rule); }
         .ai-cards { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2.5rem 2rem; }
@@ -49,7 +49,7 @@ export default function AuthorIndex({ authors, featured = [], hrefBase = '/autho
         .ai-card-name { font-family: var(--serif); font-size: 1.2rem; font-weight: 400; line-height: 1.2; color: var(--ink);
           transition: color .15s; }
         .ai-card:hover .ai-card-name { color: var(--coral); }
-        .ai-card-count { font-family: var(--mono); font-size: .62rem; letter-spacing: .12em; text-transform: uppercase;
+        .ai-card-count { font-family: var(--mono); font-size: var(--text-min); letter-spacing: .12em; text-transform: uppercase;
           color: #b9ad98; margin-top: .45rem; }
 
         /* ── LETTER BAR (sticky under the 64px nav) ── */
@@ -57,15 +57,15 @@ export default function AuthorIndex({ authors, featured = [], hrefBase = '/autho
           padding: .9rem 5rem; background: rgba(17,16,9,.94); backdrop-filter: blur(10px);
           border-bottom: 1px solid var(--rule); }
         .ai-search { flex: 0 0 240px; background: transparent; border: none; border-bottom: 1px solid var(--rule);
-          color: var(--ink); font-family: var(--serif); font-size: 1rem; font-style: italic; padding: .35rem 0; outline: none; }
+          color: var(--ink); font-family: var(--serif); font-size: 1rem; font-style: italic; padding: .35rem 0; }
         .ai-search:focus { border-bottom-color: var(--coral); }
-        .ai-search::placeholder { color: #8a8070; }
+        .ai-search::placeholder { color: var(--muted); }
         .ai-letters { display: flex; flex-wrap: wrap; gap: .1rem; }
-        .ai-letter { font-family: var(--mono); font-size: .68rem; letter-spacing: .06em; width: 1.7rem; text-align: center;
+        .ai-letter { font-family: var(--mono); font-size: var(--text-min); letter-spacing: .06em; width: 1.7rem; text-align: center;
           padding: .35rem 0; color: #b9ad98; text-decoration: none; border-radius: 2px; transition: color .15s, background .15s; }
         a.ai-letter:hover { color: var(--ink); background: var(--warm-mid); }
         span.ai-letter { color: #3d3a33; }
-        .ai-count { margin-left: auto; font-family: var(--mono); font-size: .62rem; letter-spacing: .1em; color: #8a8070;
+        .ai-count { margin-left: auto; font-family: var(--mono); font-size: var(--text-min); letter-spacing: .1em; color: var(--muted);
           white-space: nowrap; }
 
         /* ── INDEX ── */
@@ -77,9 +77,9 @@ export default function AuthorIndex({ authors, featured = [], hrefBase = '/autho
         .ai-entry { display: block; break-inside: avoid; padding: .5rem 0 .6rem; text-decoration: none; color: inherit; }
         .ai-name { font-family: var(--serif); font-size: 1.1rem; line-height: 1.25; color: var(--ink); transition: color .15s; }
         .ai-given { color: #b9ad98; }
-        .ai-n { font-family: var(--mono); font-size: .6rem; letter-spacing: .06em; color: #ec8a63; margin-left: .45rem;
+        .ai-n { font-family: var(--mono); font-size: var(--text-min); letter-spacing: .06em; color: #ec8a63; margin-left: .45rem;
           vertical-align: .15em; }
-        .ai-notable { font-family: var(--serif); font-style: italic; font-size: .86rem; color: #8a8070; margin-top: .1rem;
+        .ai-notable { font-family: var(--serif); font-style: italic; font-size: .86rem; color: var(--muted); margin-top: .1rem;
           white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color .15s; }
         .ai-entry:hover .ai-name { color: var(--coral); }
         .ai-entry:hover .ai-notable { color: #b9ad98; }

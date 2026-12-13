@@ -5,11 +5,14 @@
   --parchment: #111009;
   --warm-mid: #1e1c18;
   --coral: #d4623a;
-  --muted: #8a8070;
+  --muted: #8d8372; /* at least 4.5:1 on the page and card backgrounds */
   --rule: #2e2b25;
   --serif: 'Cormorant Garamond', Georgia, serif;
   --mono: 'DM Mono', monospace;
   --sans: 'Jost', sans-serif;
+
+  /* The smallest text on the site (labels, eyebrows, captions). */
+  --text-min: 0.7rem;
 
   --background: var(--parchment);
   --foreground: var(--ink);
@@ -54,3 +57,9 @@ body::before {
 ::-webkit-scrollbar-track { background: var(--parchment); }
 ::-webkit-scrollbar-thumb { background: var(--rule); border-radius: 3px; }
 ::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+
+/* Keyboard focus: one visible ring everywhere. Components set no outline of their own. */
+:focus-visible {
+  outline: 2px solid var(--coral);
+  outline-offset: 2px;
+}

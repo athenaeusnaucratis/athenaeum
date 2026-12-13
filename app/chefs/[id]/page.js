@@ -60,7 +60,7 @@ export default async function ChefDetailPage({ params }) {
           padding: 1.4rem 5rem; border-bottom: 1px solid var(--rule);
         }
         .breadcrumb a, .breadcrumb span {
-          font-family: var(--mono); font-size: 0.62rem; letter-spacing: 0.12em;
+          font-family: var(--mono); font-size: var(--text-min); letter-spacing: 0.12em;
           text-transform: uppercase; text-decoration: none;
         }
         .breadcrumb a { color: var(--muted); transition: color 0.15s; }
@@ -85,7 +85,7 @@ export default async function ChefDetailPage({ params }) {
         }
         .chef-detail-info { flex: 1; min-width: 0; }
         .chef-eyebrow {
-          font-family: var(--mono); font-size: 0.62rem; letter-spacing: 0.2em;
+          font-family: var(--mono); font-size: var(--text-min); letter-spacing: 0.2em;
           text-transform: uppercase; color: var(--coral); margin-bottom: 0.8rem;
         }
         .chef-detail-name {
@@ -129,7 +129,7 @@ export default async function ChefDetailPage({ params }) {
         }
         .book-row:hover .br-title { color: var(--coral); }
         .br-year {
-          font-family: var(--mono); font-size: 0.65rem; color: var(--muted);
+          font-family: var(--mono); font-size: var(--text-min); color: var(--muted);
           padding: 0 2rem;
         }
         .br-value {
@@ -167,7 +167,7 @@ export default async function ChefDetailPage({ params }) {
       <div className="chef-detail-header">
         <div className="chef-photo-lg">
           {chef.photo_url
-            ? <img src={chef.photo_url} alt="" />
+            ? <img src={chef.photo_url} alt={chef.full_name || ''} />
             : <span className="chef-photo-init">{(chef.full_name || '?')[0]?.toUpperCase()}</span>
           }
         </div>

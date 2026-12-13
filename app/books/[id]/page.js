@@ -133,7 +133,7 @@ export default async function BookPage({ params }) {
         }
         .breadcrumb a, .breadcrumb span {
           font-family: var(--mono);
-          font-size: 0.62rem;
+          font-size: var(--text-min);
           letter-spacing: 0.12em;
           text-transform: uppercase;
           text-decoration: none;
@@ -206,7 +206,7 @@ export default async function BookPage({ params }) {
           left: 0; right: 0;
           text-align: center;
           font-family: var(--mono);
-          font-size: 0.55rem;
+          font-size: var(--text-min);
           letter-spacing: 0.12em;
           color: var(--rule);
           text-transform: uppercase;
@@ -225,7 +225,7 @@ export default async function BookPage({ params }) {
 
         .value-label {
           font-family: var(--mono);
-          font-size: 0.6rem;
+          font-size: var(--text-min);
           letter-spacing: 0.14em;
           text-transform: uppercase;
           color: var(--muted);
@@ -260,7 +260,7 @@ export default async function BookPage({ params }) {
 
         .title-eyebrow {
           font-family: var(--mono);
-          font-size: 0.62rem;
+          font-size: var(--text-min);
           letter-spacing: 0.2em;
           text-transform: uppercase;
           color: var(--coral);
@@ -293,7 +293,7 @@ export default async function BookPage({ params }) {
 
         .author-label {
           font-family: var(--mono);
-          font-size: 0.6rem;
+          font-size: var(--text-min);
           letter-spacing: 0.14em;
           text-transform: uppercase;
           color: var(--muted);
@@ -325,12 +325,12 @@ export default async function BookPage({ params }) {
           margin-bottom: 0.8rem;
         }
         .desc-label {
-          font-family: var(--mono); font-size: 0.58rem;
+          font-family: var(--mono); font-size: var(--text-min);
           letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted);
         }
         .desc-ai { color: var(--coral); }
         .desc-edit-btn {
-          font-family: var(--mono); font-size: 0.55rem; letter-spacing: 0.1em;
+          font-family: var(--mono); font-size: var(--text-min); letter-spacing: 0.1em;
           text-transform: uppercase; color: var(--muted); background: transparent;
           border: none; cursor: pointer; padding: 0; opacity: 0;
           transition: opacity 0.15s, color 0.15s;
@@ -353,7 +353,7 @@ export default async function BookPage({ params }) {
           font-family: var(--serif); font-size: 1rem; font-weight: 300;
           color: var(--ink); background: transparent;
           border: 1px solid var(--rule); padding: 0.8rem;
-          outline: none; width: 100%; resize: vertical;
+ width: 100%; resize: vertical;
           line-height: 1.8; min-height: 100px;
           transition: border-color 0.15s;
         }
@@ -381,7 +381,7 @@ export default async function BookPage({ params }) {
 
         .meta-key {
           font-family: var(--mono);
-          font-size: 0.58rem;
+          font-size: var(--text-min);
           letter-spacing: 0.18em;
           text-transform: uppercase;
           color: var(--muted);
@@ -409,13 +409,13 @@ export default async function BookPage({ params }) {
         /* ── READ STATUS ── */
         .rs-wrap { margin-top: 2.5rem; }
         .rs-label {
-          font-family: var(--mono); font-size: 0.6rem; font-weight: 400;
+          font-family: var(--mono); font-size: var(--text-min); font-weight: 400;
           letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted);
           margin-bottom: 0.75rem;
         }
         .rs-options { display: flex; gap: 0.5rem; flex-wrap: wrap; }
         .rs-btn {
-          font-family: var(--mono); font-size: 0.6rem; font-weight: 300;
+          font-family: var(--mono); font-size: var(--text-min); font-weight: 300;
           padding: 0.3rem 0.7rem;
           border: 1px solid var(--rule); background: transparent;
           color: var(--muted); cursor: pointer; transition: all 0.15s ease;
@@ -426,7 +426,7 @@ export default async function BookPage({ params }) {
         /* ── VALUE PANEL ── */
         .value-panel { margin-top: 2.5rem; }
         .vp-label {
-          font-family: var(--mono); font-size: 0.6rem; font-weight: 400;
+          font-family: var(--mono); font-size: var(--text-min); font-weight: 400;
           letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted);
           margin-bottom: 0.75rem;
         }
@@ -438,11 +438,11 @@ export default async function BookPage({ params }) {
           font-family: var(--mono); font-size: 0.75rem; font-weight: 300; color: var(--muted);
         }
         .vp-checked {
-          font-family: var(--mono); font-size: 0.55rem; font-weight: 300; color: var(--muted);
+          font-family: var(--mono); font-size: var(--text-min); font-weight: 300; color: var(--muted);
         }
         .vp-actions { display: flex; gap: 0.75rem; flex-wrap: wrap; }
         .vp-btn {
-          font-family: var(--mono); font-size: 0.6rem; font-weight: 300;
+          font-family: var(--mono); font-size: var(--text-min); font-weight: 300;
           letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted);
           background: transparent; border: 1px solid var(--rule); padding: 0.3rem 0.7rem;
           cursor: pointer; transition: all 0.15s ease;
@@ -450,7 +450,7 @@ export default async function BookPage({ params }) {
         .vp-btn:hover { border-color: var(--ink); color: var(--ink); }
         .vp-btn:disabled { opacity: 0.3; cursor: default; }
         .vp-message {
-          font-family: var(--mono); font-size: 0.65rem; color: var(--muted); margin-top: 0.75rem;
+          font-family: var(--mono); font-size: var(--text-min); color: var(--muted); margin-top: 0.75rem;
         }
         .vp-manual {
           display: flex; gap: 0.5rem; align-items: flex-end; margin-top: 0.75rem;
@@ -458,28 +458,28 @@ export default async function BookPage({ params }) {
         .vp-manual input {
           font-family: var(--mono); font-size: 0.75rem; color: var(--ink);
           background: transparent; border: none; border-bottom: 1px solid var(--rule);
-          padding: 0.3rem 0; outline: none; width: 100px;
+          padding: 0.3rem 0; width: 100px;
         }
         .vp-manual input:focus { border-bottom-color: var(--coral); }
         .vp-manual button {
-          font-family: var(--mono); font-size: 0.6rem; letter-spacing: 0.08em;
+          font-family: var(--mono); font-size: var(--text-min); letter-spacing: 0.08em;
           text-transform: uppercase; color: var(--parchment); background: var(--coral);
           border: none; padding: 0.4rem 0.8rem; cursor: pointer;
         }
         .vp-manual button:hover { background: #c05530; }
         .vp-history { margin-top: 1.25rem; }
         .vp-hist-label {
-          font-family: var(--mono); font-size: 0.55rem; font-weight: 400;
+          font-family: var(--mono); font-size: var(--text-min); font-weight: 400;
           letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.5rem;
         }
         .vp-hist-table { width: 100%; max-width: 400px; border-collapse: collapse; }
         .vp-hist-table th {
-          font-family: var(--mono); font-size: 0.55rem; font-weight: 400;
+          font-family: var(--mono); font-size: var(--text-min); font-weight: 400;
           letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted);
           text-align: left; padding: 0.4rem 0.5rem; border-bottom: 1px solid var(--rule);
         }
         .vp-hist-table td {
-          font-family: var(--mono); font-size: 0.65rem; font-weight: 300;
+          font-family: var(--mono); font-size: var(--text-min); font-weight: 300;
           color: var(--muted); padding: 0.4rem 0.5rem; border-bottom: 1px solid var(--rule);
         }
         .vp-hist-val { color: var(--ink); }
@@ -490,30 +490,30 @@ export default async function BookPage({ params }) {
         /* ── METADATA REFRESH ── */
         .meta-refresh { margin-top: 2.5rem; }
         .mr-label {
-          font-family: var(--mono); font-size: 0.6rem; font-weight: 400;
+          font-family: var(--mono); font-size: var(--text-min); font-weight: 400;
           letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted);
           margin-bottom: 0.75rem;
         }
         .mr-row { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
-        .mr-msg { font-family: var(--mono); font-size: 0.65rem; color: var(--muted); }
+        .mr-msg { font-family: var(--mono); font-size: var(--text-min); color: var(--muted); }
         .mr-err { color: var(--coral); }
 
         /* ── COLLECTION PICKER ── */
         .collection-picker-wrap { margin-top: 2.5rem; }
         .cp-label {
-          font-family: var(--mono); font-size: 0.6rem; font-weight: 400;
+          font-family: var(--mono); font-size: var(--text-min); font-weight: 400;
           letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted);
           margin-bottom: 0.75rem;
         }
         .cp-active { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.75rem; }
         .cp-chip {
-          font-family: var(--mono); font-size: 0.65rem; font-weight: 400;
+          font-family: var(--mono); font-size: var(--text-min); font-weight: 400;
           padding: 0.3rem 0.7rem;
           border: 1px solid var(--rule); color: var(--muted);
         }
         .cp-chip.active { border-color: var(--coral); color: var(--coral); }
         .cp-toggle {
-          font-family: var(--mono); font-size: 0.6rem; font-weight: 300;
+          font-family: var(--mono); font-size: var(--text-min); font-weight: 300;
           color: var(--muted); background: transparent; border: none; cursor: pointer; padding: 0;
         }
         .cp-toggle:hover { color: var(--ink); }
@@ -523,7 +523,7 @@ export default async function BookPage({ params }) {
         }
         .cp-list { display: flex; flex-wrap: wrap; gap: 0.4rem; }
         .cp-item {
-          font-family: var(--mono); font-size: 0.6rem; font-weight: 300;
+          font-family: var(--mono); font-size: var(--text-min); font-weight: 300;
           padding: 0.3rem 0.7rem; border: 1px solid var(--rule);
           background: transparent; color: var(--muted); cursor: pointer;
           transition: all 0.15s ease;
@@ -538,12 +538,12 @@ export default async function BookPage({ params }) {
           font-family: var(--mono); font-size: 0.7rem;
           color: var(--ink); background: transparent; border: none;
           border-bottom: 1px solid var(--rule); padding: 0.3rem 0;
-          outline: none; width: 180px;
+ width: 180px;
         }
         .cp-new-form input:focus { border-bottom-color: var(--coral); }
         .cp-new-form input::placeholder { color: var(--muted); }
         .cp-new-form button {
-          font-family: var(--mono); font-size: 0.6rem;
+          font-family: var(--mono); font-size: var(--text-min);
           letter-spacing: 0.08em; text-transform: uppercase;
           color: var(--parchment); background: var(--coral); border: none;
           padding: 0.4rem 0.8rem; cursor: pointer;
@@ -553,13 +553,13 @@ export default async function BookPage({ params }) {
         /* ── TAG PICKER ── */
         .tag-wrap { margin-top: 2.5rem; }
         .tag-label {
-          font-family: var(--mono); font-size: 0.6rem; font-weight: 400;
+          font-family: var(--mono); font-size: var(--text-min); font-weight: 400;
           letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted);
           margin-bottom: 0.75rem;
         }
         .tag-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.75rem; }
         .tag {
-          font-family: var(--mono); font-size: 0.6rem; letter-spacing: 0.1em;
+          font-family: var(--mono); font-size: var(--text-min); letter-spacing: 0.1em;
           text-transform: uppercase; color: var(--muted);
           border: 1px solid var(--rule); padding: 0.25rem 0.6rem;
           cursor: pointer; transition: border-color 0.15s, color 0.15s;
@@ -572,7 +572,7 @@ export default async function BookPage({ params }) {
           font-family: var(--mono); font-size: 0.7rem; color: var(--coral); margin-bottom: 1rem;
         }
         .edit-btn {
-          font-family: var(--mono); font-size: 0.6rem; font-weight: 300;
+          font-family: var(--mono); font-size: var(--text-min); font-weight: 300;
           color: var(--muted); background: transparent; border: none; cursor: pointer; padding: 0;
           margin-top: 2.5rem;
         }
@@ -583,13 +583,13 @@ export default async function BookPage({ params }) {
         .editor-field { display: flex; flex-direction: column; gap: 0.3rem; }
         .editor-field.full { grid-column: 1 / -1; }
         .editor-field label {
-          font-family: var(--mono); font-size: 0.55rem; font-weight: 400;
+          font-family: var(--mono); font-size: var(--text-min); font-weight: 400;
           letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted);
         }
         .editor-field input, .editor-field textarea {
           font-family: var(--serif); font-size: 1rem; color: var(--ink);
           background: transparent; border: none; border-bottom: 1px solid var(--rule);
-          padding: 0.3rem 0; outline: none; width: 100%;
+          padding: 0.3rem 0; width: 100%;
           transition: border-color 0.15s ease;
         }
         .editor-field textarea {
@@ -599,14 +599,14 @@ export default async function BookPage({ params }) {
         .editor-field select {
           font-family: var(--serif); font-size: 1rem; color: var(--ink);
           background: var(--parchment); border: none; border-bottom: 1px solid var(--rule);
-          padding: 0.3rem 0; outline: none; width: 100%;
+          padding: 0.3rem 0; width: 100%;
         }
         .editor-field input:focus, .editor-field textarea:focus, .editor-field select:focus {
           border-color: var(--coral);
         }
         .editor-actions { display: flex; gap: 1rem; margin-top: 1.5rem; }
         .save-btn {
-          font-family: var(--mono); font-size: 0.65rem; font-weight: 400;
+          font-family: var(--mono); font-size: var(--text-min); font-weight: 400;
           letter-spacing: 0.08em; text-transform: uppercase; color: var(--parchment);
           background: var(--coral); border: none; padding: 0.6rem 1.2rem; cursor: pointer;
           transition: background 0.15s ease;
@@ -614,7 +614,7 @@ export default async function BookPage({ params }) {
         .save-btn:hover { background: #c05530; }
         .save-btn:disabled { opacity: 0.4; cursor: default; }
         .cancel-btn {
-          font-family: var(--mono); font-size: 0.65rem; font-weight: 300;
+          font-family: var(--mono); font-size: var(--text-min); font-weight: 300;
           color: var(--muted); background: transparent; border: none; cursor: pointer; padding: 0;
         }
         .cancel-btn:hover { color: var(--ink); }
@@ -625,22 +625,22 @@ export default async function BookPage({ params }) {
           display: flex; align-items: center; gap: 1rem;
         }
         .delete-btn {
-          font-family: var(--mono); font-size: 0.6rem; font-weight: 300;
+          font-family: var(--mono); font-size: var(--text-min); font-weight: 300;
           color: var(--muted); background: transparent; border: none; cursor: pointer; padding: 0;
           transition: color 0.15s ease;
         }
         .delete-btn:hover { color: var(--coral); }
         .delete-confirm-text {
-          font-family: var(--mono); font-size: 0.65rem; font-weight: 300; color: var(--muted);
+          font-family: var(--mono); font-size: var(--text-min); font-weight: 300; color: var(--muted);
         }
         .delete-yes {
-          font-family: var(--mono); font-size: 0.6rem; font-weight: 400;
+          font-family: var(--mono); font-size: var(--text-min); font-weight: 400;
           color: var(--parchment); background: var(--coral); border: none;
           padding: 0.35rem 0.7rem; cursor: pointer;
         }
         .delete-yes:disabled { opacity: 0.5; cursor: default; }
         .delete-no {
-          font-family: var(--mono); font-size: 0.6rem; font-weight: 300;
+          font-family: var(--mono); font-size: var(--text-min); font-weight: 300;
           color: var(--muted); background: transparent; border: none; cursor: pointer; padding: 0;
         }
         .delete-no:hover { color: var(--ink); }
@@ -666,7 +666,7 @@ export default async function BookPage({ params }) {
         }
         .related-link {
           font-family: var(--mono);
-          font-size: 0.6rem;
+          font-size: var(--text-min);
           letter-spacing: 0.14em;
           text-transform: uppercase;
           color: var(--coral);
@@ -711,7 +711,7 @@ export default async function BookPage({ params }) {
         .related-card:nth-child(5) .related-cover { background: #1c1b16; }
         .related-cover-text {
           font-family: var(--serif);
-          font-size: 0.65rem;
+          font-size: var(--text-min);
           font-style: italic;
           color: var(--muted);
           line-height: 1.4;
@@ -730,7 +730,7 @@ export default async function BookPage({ params }) {
         .related-card:hover .related-book-title { color: var(--coral); }
         .related-book-author {
           font-family: var(--mono);
-          font-size: 0.58rem;
+          font-size: var(--text-min);
           color: var(--muted);
           letter-spacing: 0.04em;
         }

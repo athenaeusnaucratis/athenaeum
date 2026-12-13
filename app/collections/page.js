@@ -60,11 +60,11 @@ export default async function CollectionsPage() {
         .shelves { padding: 1rem 0 3rem; }
         ${SHELF_CSS}
         .small-colls { padding: 2.4rem 5rem 0; }
-        .small-colls-label { font-family: var(--mono); font-size: .6rem; letter-spacing: .18em; text-transform: uppercase;
+        .small-colls-label { font-family: var(--mono); font-size: var(--text-min); letter-spacing: .18em; text-transform: uppercase;
           color: var(--muted); margin-bottom: 1rem; }
         .small-colls-list { display: flex; flex-wrap: wrap; gap: .6rem 1.8rem; }
         .small-coll { font-family: var(--serif); font-size: 1.05rem; color: var(--ink); text-decoration: none; transition: color .15s; }
-        .small-coll span { font-family: var(--mono); font-size: .6rem; color: var(--muted); margin-left: .35rem; }
+        .small-coll span { font-family: var(--mono); font-size: var(--text-min); color: var(--muted); margin-left: .35rem; }
         .small-coll:hover { color: var(--coral); }
         .decades { padding: 3rem 5rem 0; }
         .decades-label { font-family: var(--serif); font-weight: 300; font-size: clamp(1.7rem, 2.6vw, 2.3rem); color: var(--ink); }
@@ -79,7 +79,7 @@ export default async function CollectionsPage() {
         .decade-name { position: absolute; z-index: 1; left: .7rem; bottom: .55rem; font-family: var(--serif); font-weight: 300;
           font-size: 1.5rem; line-height: 1; color: var(--ink); text-shadow: 0 1px 10px rgba(0,0,0,.9); transition: color .15s; }
         .decade:hover .decade-name { color: var(--coral); }
-        .decade-count { font-family: var(--mono); font-size: .6rem; letter-spacing: .1em; color: var(--muted); margin-top: .5rem; }
+        .decade-count { font-family: var(--mono); font-size: var(--text-min); letter-spacing: .1em; color: var(--muted); margin-top: .5rem; }
         .empty-state { font-family: var(--serif); font-size: 1rem; font-style: italic; color: var(--muted); padding: 3rem 5rem; }
         @media (max-width: 900px) {
           .decades { padding: 2.2rem 1.25rem 0; }

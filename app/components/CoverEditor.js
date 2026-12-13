@@ -447,7 +447,7 @@ export default function CoverEditor({ bookId, initialUrl, bookTitle, canEdit: ca
         }
         .cover-no-image {
           position: absolute; bottom: 1rem;
-          font-family: var(--mono); font-size: 0.55rem; color: var(--rule);
+          font-family: var(--mono); font-size: var(--text-min); color: var(--rule);
           letter-spacing: 0.1em; text-transform: uppercase;
         }
 
@@ -458,7 +458,7 @@ export default function CoverEditor({ bookId, initialUrl, bookTitle, canEdit: ca
         }
         .ce-main-image:hover .cover-hover-overlay { opacity: 1; }
         .cover-hover-text {
-          font-family: var(--mono); font-size: 0.6rem; letter-spacing: 0.12em;
+          font-family: var(--mono); font-size: var(--text-min); letter-spacing: 0.12em;
           text-transform: uppercase; color: #fff;
         }
 
@@ -513,14 +513,14 @@ export default function CoverEditor({ bookId, initialUrl, bookTitle, canEdit: ca
         .ce-thumb-delete {
           position: absolute; top: 1px; right: 1px;
           width: 14px; height: 14px; background: rgba(0,0,0,0.6);
-          color: #fff; font-size: 9px; line-height: 14px; text-align: center;
+          color: #fff; font-size: var(--text-min); line-height: 14px; text-align: center;
           cursor: pointer; opacity: 0; transition: opacity 0.15s;
           border: none; padding: 0;
         }
         .ce-thumb-edit {
           position: absolute; top: 1px; left: 1px;
           width: 14px; height: 14px; background: rgba(0,0,0,0.6);
-          color: #fff; font-size: 9px; line-height: 14px; text-align: center;
+          color: #fff; font-size: var(--text-min); line-height: 14px; text-align: center;
           cursor: pointer; opacity: 0; transition: opacity 0.15s;
           border: none; padding: 0;
         }
@@ -549,7 +549,7 @@ export default function CoverEditor({ bookId, initialUrl, bookTitle, canEdit: ca
         }
         .edit-slider-row { display: flex; align-items: center; gap: 0.75rem; }
         .edit-slider-label {
-          font-family: var(--mono); font-size: 0.55rem; letter-spacing: 0.1em;
+          font-family: var(--mono); font-size: var(--text-min); letter-spacing: 0.1em;
           text-transform: uppercase; color: var(--muted); min-width: 70px;
         }
         /* Native slider — the browser handles touch targets properly on
@@ -563,7 +563,7 @@ export default function CoverEditor({ bookId, initialUrl, bookTitle, canEdit: ca
           cursor: pointer;
         }
         .edit-slider-val {
-          font-family: var(--mono); font-size: 0.55rem; color: var(--muted);
+          font-family: var(--mono); font-size: var(--text-min); color: var(--muted);
           min-width: 32px; text-align: right;
         }
 
@@ -572,7 +572,7 @@ export default function CoverEditor({ bookId, initialUrl, bookTitle, canEdit: ca
         }
 
         .ce-btn {
-          font-family: var(--mono); font-size: 0.58rem; font-weight: 400;
+          font-family: var(--mono); font-size: var(--text-min); font-weight: 400;
           letter-spacing: 0.08em; text-transform: uppercase;
           padding: 0.5rem 1rem; cursor: pointer; transition: all 0.15s;
         }
@@ -594,7 +594,7 @@ export default function CoverEditor({ bookId, initialUrl, bookTitle, canEdit: ca
         .ce-btn-rotate:hover { border-color: var(--coral); color: var(--coral); }
 
         .ce-count {
-          font-family: var(--mono); font-size: 0.55rem; color: var(--muted);
+          font-family: var(--mono); font-size: var(--text-min); color: var(--muted);
           letter-spacing: 0.08em; text-align: center;
         }
       `}</style>
@@ -670,7 +670,7 @@ export default function CoverEditor({ bookId, initialUrl, bookTitle, canEdit: ca
             <div className="ce-thumbs">
               {images.map((img, i) => (
                 <div key={img.id} className={`ce-thumb${i === activeIndex ? ' active' : ''}`} onClick={() => setActiveIndex(i)}>
-                  <img src={img.image_url} alt="" />
+                  <img src={img.image_url} alt={`Photo ${i + 1} of ${bookTitle}`} />
                   {canEdit && img.id !== 'legacy' && (
                     <>
                       <button className="ce-thumb-edit" title="Edit photo" onClick={e => { e.stopPropagation(); handleEditExisting(img) }}>✎</button>

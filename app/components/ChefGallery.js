@@ -42,14 +42,14 @@ export default function ChefGallery({ chefs, action = null }) {
       <style>{`
         .cg-bar { display: flex; align-items: center; gap: .4rem 1.4rem; flex-wrap: wrap; padding: 1.4rem 5rem;
           border-bottom: 1px solid var(--rule); }
-        .cg-chip { font-family: var(--mono); font-size: .62rem; letter-spacing: .12em; text-transform: uppercase;
+        .cg-chip { font-family: var(--mono); font-size: var(--text-min); letter-spacing: .12em; text-transform: uppercase;
           color: #b9ad98; background: none; border: none; padding: .45rem 0; cursor: pointer;
           border-bottom: 1px solid transparent; transition: color .15s, border-color .15s; }
         .cg-chip:hover { color: var(--ink); }
         .cg-chip.active { color: #ec8a63; border-bottom-color: #ec8a63; }
-        .cg-chip-n { color: #8a8070; margin-left: .35rem; }
+        .cg-chip-n { color: var(--muted); margin-left: .35rem; }
         .cg-spacer { flex: 1; }
-        .cg-add { font-family: var(--mono); font-size: .6rem; letter-spacing: .1em; text-transform: uppercase;
+        .cg-add { font-family: var(--mono); font-size: var(--text-min); letter-spacing: .1em; text-transform: uppercase;
           color: var(--parchment); background: var(--coral); padding: .6rem 1.2rem; text-decoration: none; }
         .cg-add:hover { opacity: .85; }
 
@@ -67,9 +67,9 @@ export default function ChefGallery({ chefs, action = null }) {
           background: linear-gradient(160deg, #24211c, #17150f); border: 1px solid var(--rule); }
         .cg-name { font-family: var(--serif); font-size: 1.2rem; line-height: 1.2; color: var(--ink); transition: color .15s; }
         .cg-card:hover .cg-name { color: var(--coral); }
-        .cg-meta { font-family: var(--mono); font-size: .58rem; letter-spacing: .1em; text-transform: uppercase;
+        .cg-meta { font-family: var(--mono); font-size: var(--text-min); letter-spacing: .1em; text-transform: uppercase;
           color: #b9ad98; margin-top: .45rem; }
-        .cg-rest { font-family: var(--serif); font-style: italic; font-size: .9rem; color: #8a8070; margin-top: .35rem;
+        .cg-rest { font-family: var(--serif); font-style: italic; font-size: .9rem; color: var(--muted); margin-top: .35rem;
           line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
         @media (max-width: 1024px) {

@@ -73,7 +73,7 @@ export default async function AdminPage() {
           border-bottom: 1px solid var(--rule);
         }
         .admin-eyebrow {
-          font-family: var(--mono); font-size: 0.62rem; letter-spacing: 0.2em;
+          font-family: var(--mono); font-size: var(--text-min); letter-spacing: 0.2em;
           text-transform: uppercase; color: var(--coral); margin-bottom: 0.8rem;
         }
         .admin-title {
@@ -81,7 +81,7 @@ export default async function AdminPage() {
           font-weight: 300; font-style: italic; line-height: 1.1; color: var(--ink);
         }
         .admin-sub {
-          font-family: var(--mono); font-size: 0.65rem; color: var(--muted);
+          font-family: var(--mono); font-size: var(--text-min); color: var(--muted);
           letter-spacing: 0.1em; margin-top: 0.8rem;
         }
 
@@ -99,7 +99,7 @@ export default async function AdminPage() {
         }
         .stat-num .accent { color: var(--coral); }
         .stat-lbl {
-          font-family: var(--mono); font-size: 0.55rem; letter-spacing: 0.14em;
+          font-family: var(--mono); font-size: var(--text-min); letter-spacing: 0.14em;
           text-transform: uppercase; color: var(--muted); margin-top: 0.5rem;
         }
 
@@ -115,7 +115,7 @@ export default async function AdminPage() {
           font-style: italic; color: var(--ink);
         }
         .section-count {
-          font-family: var(--mono); font-size: 0.6rem; color: var(--muted);
+          font-family: var(--mono); font-size: var(--text-min); color: var(--muted);
           letter-spacing: 0.1em;
         }
 
@@ -144,7 +144,7 @@ export default async function AdminPage() {
           font-family: var(--mono); font-size: 0.82rem; color: var(--ink);
         }
         .loc-stat-lbl {
-          font-family: var(--mono); font-size: 0.5rem; letter-spacing: 0.12em;
+          font-family: var(--mono); font-size: var(--text-min); letter-spacing: 0.12em;
           text-transform: uppercase; color: var(--muted);
         }
 
@@ -153,7 +153,7 @@ export default async function AdminPage() {
           font-family: var(--sans);
         }
         .book-table th {
-          font-family: var(--mono); font-size: 0.55rem; letter-spacing: 0.14em;
+          font-family: var(--mono); font-size: var(--text-min); letter-spacing: 0.14em;
           text-transform: uppercase; color: var(--muted);
           text-align: left; padding: 0.7rem 0.6rem;
           border-bottom: 1px solid var(--rule);
@@ -168,7 +168,7 @@ export default async function AdminPage() {
         .book-table a { color: inherit; text-decoration: none; }
         .book-table a:hover { color: var(--coral); }
         .loc-badge {
-          display: inline-block; font-family: var(--mono); font-size: 0.55rem;
+          display: inline-block; font-family: var(--mono); font-size: var(--text-min);
           letter-spacing: 0.1em; padding: 0.15rem 0.5rem;
           border: 1px solid var(--rule); color: var(--muted);
         }

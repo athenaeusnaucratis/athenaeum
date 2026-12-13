@@ -42,7 +42,7 @@ export default async function Home() {
 
         .hero-eyebrow {
           font-family: var(--mono);
-          font-size: 0.65rem;
+          font-size: var(--text-min);
           font-weight: 400;
           letter-spacing: 0.22em;
           text-transform: uppercase;
@@ -157,7 +157,7 @@ export default async function Home() {
           top: 2.2rem;
           left: 3.5rem;
           font-family: var(--mono);
-          font-size: 0.6rem;
+          font-size: var(--text-min);
           letter-spacing: 0.2em;
           color: var(--rule);
         }
@@ -175,7 +175,7 @@ export default async function Home() {
 
         .stat-label {
           font-family: var(--sans);
-          font-size: 0.65rem;
+          font-size: var(--text-min);
           font-weight: 300;
           letter-spacing: 0.18em;
           text-transform: uppercase;

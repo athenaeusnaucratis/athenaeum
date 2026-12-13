@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useId } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 
@@ -11,6 +11,7 @@ const EMPTY_FORM = {
 }
 
 export default function AddBookFlow() {
+  const uid = useId() // ties each label to its form control (htmlFor / id)
   const router = useRouter()
   const [stage, setStage] = useState('idle') // idle | scanning | looking_up | ocr_processing | confirm | saving | done
   const [form, setForm] = useState(EMPTY_FORM)
@@ -232,8 +233,9 @@ export default function AddBookFlow() {
   function field(key, label, opts = {}) {
     return (
       <div className="field">
-        <label>{label}</label>
+        <label htmlFor={`${uid}-${key}`}>{label}</label>
         <input
+          id={`${uid}-${key}`}
           type={opts.type ?? 'text'}
           value={form[key]}
           onChange={e => setForm(f => ({ ...f, [key]: e.target.value }))}

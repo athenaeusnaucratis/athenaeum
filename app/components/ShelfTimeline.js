@@ -22,7 +22,7 @@ export default function ShelfTimeline({ books }) {
         .tl-axis::before { content: ''; position: absolute; left: 0; right: 0; top: 470px; height: 1px; background: var(--rule); }
         .tl-links { position: absolute; left: 0; width: 100%; top: 330px; height: 140px; overflow: visible; }
         .tl-links line { stroke: #5a5145; stroke-width: 1; vector-effect: non-scaling-stroke; }
-        .tl-tick { position: absolute; top: 484px; font-family: var(--mono); font-size: .6rem; color: var(--muted); transform: translateX(-50%); }
+        .tl-tick { position: absolute; top: 484px; font-family: var(--mono); font-size: var(--text-min); color: var(--muted); transform: translateX(-50%); }
         .tl-tick::before { content: ''; position: absolute; left: 50%; top: -14px; height: 7px; width: 1px; background: var(--rule); }
         .tl-dot { position: absolute; top: 466px; width: 9px; height: 9px; border-radius: 50%; background: var(--coral); transform: translateX(-50%); }
         .tl-pin { position: absolute; top: 0; transform: translateX(-50%); text-align: center; text-decoration: none; color: inherit; }

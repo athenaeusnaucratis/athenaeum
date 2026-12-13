@@ -42,7 +42,7 @@ export default function BackLink() {
     <div className="backbar">
       <style>{`
         .backbar { padding: .9rem 5rem 0; position: relative; z-index: 5; }
-        .backbar-link { font-family: var(--mono); font-size: .62rem; letter-spacing: .14em; text-transform: uppercase;
+        .backbar-link { font-family: var(--mono); font-size: var(--text-min); letter-spacing: .14em; text-transform: uppercase;
           color: var(--muted); text-decoration: none; background: none; border: 0; padding: .3rem 0; cursor: pointer;
           transition: color .15s; }
         .backbar-link:hover { color: var(--coral); }

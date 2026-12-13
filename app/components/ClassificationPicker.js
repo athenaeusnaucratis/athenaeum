@@ -61,7 +61,7 @@ export default function ClassificationPicker({ bookId, initialClasses }) {
         .cls-picker-wrap { margin-top: 2.5rem; }
         .cls-section-label {
           font-family: var(--mono);
-          font-size: 0.6rem; font-weight: 400;
+          font-size: var(--text-min); font-weight: 400;
           letter-spacing: 0.14em; text-transform: uppercase;
           color: var(--muted); margin-bottom: 0.75rem;
         }
@@ -69,7 +69,7 @@ export default function ClassificationPicker({ bookId, initialClasses }) {
         .cls-chip {
           display: inline-flex; align-items: center; gap: 0.4rem;
           font-family: var(--mono);
-          font-size: 0.65rem; font-weight: 400;
+          font-size: var(--text-min); font-weight: 400;
           letter-spacing: 0.08em;
           padding: 0.35rem 0.8rem;
           border: 1px solid var(--rule);
@@ -77,7 +77,7 @@ export default function ClassificationPicker({ bookId, initialClasses }) {
           color: var(--muted);
         }
         .cls-chip.primary { border-color: var(--coral); color: var(--coral); }
-        .cls-chip .notation { color: var(--rule); font-size: 0.58rem; }
+        .cls-chip .notation { color: var(--rule); font-size: var(--text-min); }
         .cls-chip.primary .notation { color: var(--coral); opacity: 0.7; }
         .cls-chip .star {
           cursor: pointer; opacity: 0.35; transition: opacity 0.15s;
@@ -87,7 +87,7 @@ export default function ClassificationPicker({ bookId, initialClasses }) {
         .cls-chip.primary .star { opacity: 1; }
         .edit-cls-btn {
           font-family: var(--mono);
-          font-size: 0.6rem; font-weight: 300;
+          font-size: var(--text-min); font-weight: 300;
           letter-spacing: 0.1em; text-transform: uppercase;
           color: var(--muted); background: transparent;
           border: none; cursor: pointer; padding: 0;
@@ -110,11 +110,11 @@ export default function ClassificationPicker({ bookId, initialClasses }) {
         }
         .genre-row:first-child { border-top: none; }
         .genre-caret {
-          font-family: var(--mono); font-size: 0.65rem; color: var(--muted);
+          font-family: var(--mono); font-size: var(--text-min); color: var(--muted);
           width: 0.9rem; text-align: center;
         }
         .genre-notation {
-          font-family: var(--mono); font-size: 0.58rem; color: var(--rule);
+          font-family: var(--mono); font-size: var(--text-min); color: var(--rule);
           min-width: 3.2rem;
         }
         .genre-name {
@@ -123,7 +123,7 @@ export default function ClassificationPicker({ bookId, initialClasses }) {
         }
         .genre-name.selected { color: var(--coral); }
         .genre-toggle {
-          font-family: var(--mono); font-size: 0.55rem;
+          font-family: var(--mono); font-size: var(--text-min);
           letter-spacing: 0.1em; text-transform: uppercase;
           color: var(--muted); border: 1px solid var(--rule);
           background: transparent; padding: 0.25rem 0.6rem;
@@ -139,7 +139,7 @@ export default function ClassificationPicker({ bookId, initialClasses }) {
           cursor: pointer;
         }
         .sub-notation {
-          font-family: var(--mono); font-size: 0.55rem; color: var(--rule);
+          font-family: var(--mono); font-size: var(--text-min); color: var(--rule);
           min-width: 3rem;
         }
         .sub-name {
@@ -189,7 +189,7 @@ export default function ClassificationPicker({ bookId, initialClasses }) {
                   <span className="genre-caret">{gExpanded ? '▾' : '▸'}</span>
                   <span className={`genre-name${gActive ? ' selected' : ''}`}>
                     {g.name}
-                    {activeSubCount > 0 && <span style={{ color: 'var(--coral)', fontSize: '0.65rem', marginLeft: '0.5rem' }}>({activeSubCount})</span>}
+                    {activeSubCount > 0 && <span style={{ color: 'var(--coral)', fontSize: 'var(--text-min)', marginLeft: '0.5rem' }}>({activeSubCount})</span>}
                   </span>
                   <button className={`genre-toggle${gActive ? ' on' : ''}`} onClick={e => { e.stopPropagation(); toggle(g) }}>
                     {gActive ? '✓ Genre' : '+ Genre'}

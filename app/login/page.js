@@ -1,10 +1,11 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useId } from 'react'
 import { useRouter } from 'next/navigation'
 import { createSupabaseBrowserClient } from '@/lib/supabase-browser'
 
 export default function LoginPage() {
+  const uid = useId() // ties each label to its form control (htmlFor / id)
   const router = useRouter()
   const supabase = createSupabaseBrowserClient()
   const [email, setEmail] = useState('')
@@ -47,24 +48,24 @@ export default function LoginPage() {
         }
         .login-logo em { font-style: italic; color: var(--coral); }
         .login-tagline {
-          font-family: var(--mono); font-size: 0.58rem; color: var(--muted);
+          font-family: var(--mono); font-size: var(--text-min); color: var(--muted);
           letter-spacing: 0.18em; text-transform: uppercase;
           text-align: center; margin-bottom: 2.5rem;
         }
         .login-field { display: flex; flex-direction: column; gap: 0.3rem; margin-bottom: 1.2rem; }
         .login-field label {
-          font-family: var(--mono); font-size: 0.55rem; letter-spacing: 0.12em;
+          font-family: var(--mono); font-size: var(--text-min); letter-spacing: 0.12em;
           text-transform: uppercase; color: var(--muted);
         }
         .login-field input {
           font-family: var(--serif); font-size: 1rem; color: var(--ink);
           background: transparent; border: none; border-bottom: 1px solid var(--rule);
-          padding: 0.4rem 0; outline: none;
+          padding: 0.4rem 0;
           transition: border-color 0.15s;
         }
         .login-field input:focus { border-bottom-color: var(--coral); }
         .login-btn {
-          font-family: var(--mono); font-size: 0.65rem; letter-spacing: 0.1em;
+          font-family: var(--mono); font-size: var(--text-min); letter-spacing: 0.1em;
           text-transform: uppercase; color: var(--parchment); background: var(--coral);
           border: none; padding: 0.7rem 1.4rem; cursor: pointer; width: 100%;
           margin-top: 0.5rem; transition: background 0.15s;
@@ -72,7 +73,7 @@ export default function LoginPage() {
         .login-btn:hover { background: #c05530; }
         .login-btn:disabled { opacity: 0.5; cursor: default; }
         .login-error {
-          font-family: var(--mono); font-size: 0.65rem; color: var(--coral);
+          font-family: var(--mono); font-size: var(--text-min); color: var(--coral);
           margin-top: 1rem; text-align: center;
         }
       `}</style>
@@ -83,8 +84,9 @@ export default function LoginPage() {
 
         <form onSubmit={handleSubmit}>
           <div className="login-field">
-            <label>Email</label>
+            <label htmlFor={`${uid}-email`}>Email</label>
             <input
+              id={`${uid}-email`}
               type="email"
               value={email}
               onChange={e => setEmail(e.target.value)}
@@ -93,8 +95,9 @@ export default function LoginPage() {
             />
           </div>
           <div className="login-field">
-            <label>Password</label>
+            <label htmlFor={`${uid}-password`}>Password</label>
             <input
+              id={`${uid}-password`}
               type="password"
               value={password}
               onChange={e => setPassword(e.target.value)}

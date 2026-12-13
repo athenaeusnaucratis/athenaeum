@@ -45,7 +45,7 @@ export default async function ClassDetailPage({ params }) {
     <PageShell active="/genre">
       <style>{`
         .cd-crumb { padding: 1.4rem 5rem; border-bottom: 1px solid var(--rule); display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
-        .cd-crumb a, .cd-crumb span { font-family: var(--mono); font-size: 0.62rem; letter-spacing: 0.1em; text-transform: uppercase; text-decoration: none; }
+        .cd-crumb a, .cd-crumb span { font-family: var(--mono); font-size: var(--text-min); letter-spacing: 0.1em; text-transform: uppercase; text-decoration: none; }
         .cd-crumb a { color: var(--muted); transition: color 0.15s; }
         .cd-crumb a:hover { color: var(--ink); }
         .cd-crumb .sep { color: var(--rule); }
@@ -53,9 +53,9 @@ export default async function ClassDetailPage({ params }) {
 
         .cd-header { padding: 3rem 5rem 2.5rem; border-bottom: 1px solid var(--rule); animation: fadeUp 0.5s ease both; }
         .cd-title { font-family: var(--serif); font-size: clamp(2rem, 4vw, 3.4rem); font-weight: 300; font-style: italic; line-height: 1.05; color: var(--ink); }
-        .cd-level { font-family: var(--mono); font-size: 0.58rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-top: 0.6rem; }
+        .cd-level { font-family: var(--mono); font-size: var(--text-min); letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-top: 0.6rem; }
         .cd-desc { font-family: var(--serif); font-size: 1rem; font-style: italic; color: var(--muted); line-height: 1.55; margin-top: 1rem; max-width: 68ch; }
-        .cd-count { font-family: var(--mono); font-size: 0.65rem; color: var(--muted); letter-spacing: 0.08em; margin-top: 1.2rem; }
+        .cd-count { font-family: var(--mono); font-size: var(--text-min); color: var(--muted); letter-spacing: 0.08em; margin-top: 1.2rem; }
         .cd-count b { color: var(--ink); font-weight: 500; }
 
         .cd-book-row {
@@ -68,7 +68,7 @@ export default async function ClassDetailPage({ params }) {
         .cd-book-row:hover { background: var(--warm-mid); }
         .cd-book-title { font-family: var(--serif); font-size: 1.05rem; color: var(--ink); transition: color 0.15s; }
         .cd-book-row:hover .cd-book-title { color: var(--coral); }
-        .cd-book-author { font-family: var(--mono); font-size: 0.65rem; color: var(--muted); letter-spacing: 0.04em; padding: 0 2rem; }
+        .cd-book-author { font-family: var(--mono); font-size: var(--text-min); color: var(--muted); letter-spacing: 0.04em; padding: 0 2rem; }
         .cd-book-value { font-family: var(--mono); font-size: 0.7rem; color: var(--coral); letter-spacing: 0.06em; }
         .cd-book-value.none { color: var(--muted); }
 

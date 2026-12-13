@@ -36,7 +36,7 @@ export default async function LocationDetailPage({ params }) {
           animation: fadeUp 0.5s 0.05s ease both;
         }
         .breadcrumb a, .breadcrumb span {
-          font-family: var(--mono); font-size: 0.62rem; letter-spacing: 0.12em;
+          font-family: var(--mono); font-size: var(--text-min); letter-spacing: 0.12em;
           text-transform: uppercase; text-decoration: none;
         }
         .breadcrumb a { color: var(--muted); transition: color 0.15s; }
@@ -50,7 +50,7 @@ export default async function LocationDetailPage({ params }) {
           animation: fadeUp 0.6s 0.1s ease both;
         }
         .loc-eyebrow {
-          font-family: var(--mono); font-size: 0.62rem; letter-spacing: 0.2em;
+          font-family: var(--mono); font-size: var(--text-min); letter-spacing: 0.2em;
           text-transform: uppercase; color: var(--coral); margin-bottom: 0.8rem;
         }
         .loc-name-title {
@@ -62,7 +62,7 @@ export default async function LocationDetailPage({ params }) {
           color: var(--muted); letter-spacing: 0.1em; margin-top: 0.4rem;
         }
         .loc-book-count {
-          font-family: var(--mono); font-size: 0.65rem; color: var(--muted);
+          font-family: var(--mono); font-size: var(--text-min); color: var(--muted);
           letter-spacing: 0.1em; margin-top: 0.8rem;
         }
 
@@ -80,7 +80,7 @@ export default async function LocationDetailPage({ params }) {
         }
         .loc-book-row:hover .lb-title { color: var(--coral); }
         .lb-author {
-          font-family: var(--mono); font-size: 0.65rem; color: var(--muted);
+          font-family: var(--mono); font-size: var(--text-min); color: var(--muted);
           letter-spacing: 0.04em; padding: 0 2rem;
         }
         .lb-value {

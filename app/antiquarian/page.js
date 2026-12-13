@@ -20,12 +20,12 @@ export default async function AntiquarianPage() {
     <PageShell active="/antiquarian">
       <style>{`
         .antq-head { padding: 4.5rem 5rem 2.5rem; animation: fadeUp 0.6s 0.1s ease both; }
-        .antq-eyebrow { font-family: var(--mono); font-size: 0.65rem; letter-spacing: 0.22em; text-transform: uppercase;
+        .antq-eyebrow { font-family: var(--mono); font-size: var(--text-min); letter-spacing: 0.22em; text-transform: uppercase;
           color: var(--coral); margin-bottom: 1.5rem; }
         .antq-title { font-family: var(--serif); font-size: clamp(2.4rem, 5vw, 3.6rem); font-weight: 300; line-height: 1.05; color: var(--ink); }
         .antq-title em { font-style: italic; color: var(--coral); }
         .antq-sub { font-family: var(--serif); font-style: italic; color: var(--muted); font-size: 1.15rem; margin-top: 0.8rem; max-width: 52ch; }
-        .antq-meta { font-family: var(--mono); font-size: 0.62rem; letter-spacing: 0.12em; color: var(--muted); margin-top: 1.5rem; }
+        .antq-meta { font-family: var(--mono); font-size: var(--text-min); letter-spacing: 0.12em; color: var(--muted); margin-top: 1.5rem; }
         .antq-body { border-bottom: 1px solid var(--rule); animation: fadeUp 0.6s 0.25s ease both; }
         .antq-empty { padding: 0 5rem 5rem; font-family: var(--serif); font-style: italic; color: var(--muted); }
         @media (max-width: 900px) {

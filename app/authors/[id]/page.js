@@ -55,7 +55,7 @@ export default async function AuthorDetailPage({ params }) {
         }
         .breadcrumb a, .breadcrumb span {
           font-family: var(--mono);
-          font-size: 0.62rem;
+          font-size: var(--text-min);
           letter-spacing: 0.12em;
           text-transform: uppercase;
           text-decoration: none;
@@ -104,7 +104,7 @@ export default async function AuthorDetailPage({ params }) {
 
         .author-eyebrow {
           font-family: var(--mono);
-          font-size: 0.62rem;
+          font-size: var(--text-min);
           letter-spacing: 0.2em;
           text-transform: uppercase;
           color: var(--coral);
@@ -122,7 +122,7 @@ export default async function AuthorDetailPage({ params }) {
 
         .author-meta-line {
           font-family: var(--mono);
-          font-size: 0.65rem;
+          font-size: var(--text-min);
           color: var(--muted);
           letter-spacing: 0.08em;
           margin-top: 0.6rem;
@@ -168,7 +168,7 @@ export default async function AuthorDetailPage({ params }) {
 
         .author-books-count {
           font-family: var(--mono);
-          font-size: 0.62rem;
+          font-size: var(--text-min);
           color: var(--muted);
           letter-spacing: 0.1em;
         }
@@ -204,7 +204,7 @@ export default async function AuthorDetailPage({ params }) {
 
         .ab-year {
           font-family: var(--mono);
-          font-size: 0.68rem;
+          font-size: var(--text-min);
           color: var(--muted);
           letter-spacing: 0.06em;
           padding: 0 2rem;
@@ -235,15 +235,15 @@ export default async function AuthorDetailPage({ params }) {
 
         .meta-refresh { margin-top: 0; }
         .mr-label {
-          font-family: var(--mono); font-size: 0.6rem; font-weight: 400;
+          font-family: var(--mono); font-size: var(--text-min); font-weight: 400;
           letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted);
           margin-bottom: 0.75rem;
         }
         .mr-row { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
-        .mr-msg { font-family: var(--mono); font-size: 0.65rem; color: var(--muted); }
+        .mr-msg { font-family: var(--mono); font-size: var(--text-min); color: var(--muted); }
         .mr-err { color: var(--coral); }
         .vp-btn {
-          font-family: var(--mono); font-size: 0.6rem; font-weight: 300;
+          font-family: var(--mono); font-size: var(--text-min); font-weight: 300;
           letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted);
           background: transparent; border: 1px solid var(--rule); padding: 0.3rem 0.7rem;
           cursor: pointer; transition: all 0.15s ease;
@@ -254,7 +254,7 @@ export default async function AuthorDetailPage({ params }) {
         .delete-btn { color: var(--coral); border-color: var(--coral); }
         .delete-btn:hover { background: var(--coral); color: var(--parchment); }
         .delete-confirm { display: flex; align-items: center; gap: 0.8rem; flex-wrap: wrap; }
-        .delete-msg { font-family: var(--mono); font-size: 0.65rem; color: var(--coral); }
+        .delete-msg { font-family: var(--mono); font-size: var(--text-min); color: var(--coral); }
         .delete-yes { color: var(--coral); border-color: var(--coral); }
         .delete-yes:hover { background: var(--coral); color: var(--parchment); }
 
@@ -266,7 +266,7 @@ export default async function AuthorDetailPage({ params }) {
         /* ── EDITOR ── */
         .author-editor-panel { margin-top: 1rem; }
         .edit-btn {
-          font-family: var(--mono); font-size: 0.6rem; font-weight: 300;
+          font-family: var(--mono); font-size: var(--text-min); font-weight: 300;
           letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted);
           background: transparent; border: 1px solid var(--rule); padding: 0.3rem 0.7rem;
           cursor: pointer; transition: all 0.15s ease;
@@ -281,13 +281,13 @@ export default async function AuthorDetailPage({ params }) {
         .editor-field { display: flex; flex-direction: column; gap: 0.3rem; }
         .editor-field.full { grid-column: 1 / -1; }
         .editor-field label {
-          font-family: var(--mono); font-size: 0.55rem; font-weight: 400;
+          font-family: var(--mono); font-size: var(--text-min); font-weight: 400;
           letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted);
         }
         .editor-field input, .editor-field textarea {
           font-family: var(--serif); font-size: 1rem; color: var(--ink);
           background: transparent; border: none; border-bottom: 1px solid var(--rule);
-          padding: 0.3rem 0; outline: none; width: 100%;
+          padding: 0.3rem 0; width: 100%;
           transition: border-color 0.15s ease;
         }
         .editor-field textarea {
@@ -299,7 +299,7 @@ export default async function AuthorDetailPage({ params }) {
         }
         .editor-actions { display: flex; gap: 1rem; margin-top: 1.5rem; }
         .save-btn {
-          font-family: var(--mono); font-size: 0.65rem; font-weight: 400;
+          font-family: var(--mono); font-size: var(--text-min); font-weight: 400;
           letter-spacing: 0.08em; text-transform: uppercase; color: var(--parchment);
           background: var(--coral); border: none; padding: 0.6rem 1.2rem; cursor: pointer;
           transition: background 0.15s ease;
@@ -307,7 +307,7 @@ export default async function AuthorDetailPage({ params }) {
         .save-btn:hover { background: #c05530; }
         .save-btn:disabled { opacity: 0.4; cursor: default; }
         .cancel-btn {
-          font-family: var(--mono); font-size: 0.65rem; font-weight: 300;
+          font-family: var(--mono); font-size: var(--text-min); font-weight: 300;
           color: var(--muted); background: transparent; border: none; cursor: pointer; padding: 0;
         }
         .cancel-btn:hover { color: var(--ink); }

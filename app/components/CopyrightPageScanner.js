@@ -154,12 +154,12 @@ export default function CopyrightPageScanner({ book, publisher }) {
           margin-bottom: 0.7rem;
         }
         .cps-label {
-          font-family: var(--mono); font-size: 0.6rem;
+          font-family: var(--mono); font-size: var(--text-min);
           letter-spacing: 0.14em; text-transform: uppercase;
           color: var(--muted);
         }
         .cps-btn {
-          font-family: var(--mono); font-size: 0.6rem;
+          font-family: var(--mono); font-size: var(--text-min);
           letter-spacing: 0.1em; text-transform: uppercase;
           color: var(--muted); background: transparent;
           border: 1px solid var(--rule);
@@ -170,8 +170,8 @@ export default function CopyrightPageScanner({ book, publisher }) {
         .cps-btn.primary { color: var(--parchment); background: var(--coral); border-color: var(--coral); }
         .cps-btn.primary:hover { opacity: 0.85; color: var(--parchment); }
         .cps-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-        .cps-error { font-family: var(--mono); font-size: 0.65rem; color: #d64f4f; margin-top: 0.6rem; }
-        .cps-notice { font-family: var(--mono); font-size: 0.65rem; color: var(--coral); margin-top: 0.6rem; }
+        .cps-error { font-family: var(--mono); font-size: var(--text-min); color: #d64f4f; margin-top: 0.6rem; }
+        .cps-notice { font-family: var(--mono); font-size: var(--text-min); color: var(--coral); margin-top: 0.6rem; }
 
         .cps-panel {
           margin-top: 1rem;
@@ -185,12 +185,12 @@ export default function CopyrightPageScanner({ book, publisher }) {
           align-items: center; justify-content: space-between;
         }
         .cps-panel-head .lhs {
-          font-family: var(--mono); font-size: 0.58rem;
+          font-family: var(--mono); font-size: var(--text-min);
           letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted);
         }
         .cps-panel-head .rhs { display: flex; gap: 0.4rem; }
         .cps-mini {
-          font-family: var(--mono); font-size: 0.55rem;
+          font-family: var(--mono); font-size: var(--text-min);
           letter-spacing: 0.1em; text-transform: uppercase;
           color: var(--muted); background: transparent;
           border: 1px solid var(--rule); padding: 0.3rem 0.55rem;
@@ -208,7 +208,7 @@ export default function CopyrightPageScanner({ book, publisher }) {
         .cps-row.dim { opacity: 0.45; }
         .cps-row input[type="checkbox"] { accent-color: var(--coral); width: 16px; height: 16px; cursor: pointer; }
         .cps-row .k {
-          font-family: var(--mono); font-size: 0.58rem;
+          font-family: var(--mono); font-size: var(--text-min);
           letter-spacing: 0.1em; text-transform: uppercase;
           color: var(--muted);
         }
@@ -229,8 +229,8 @@ export default function CopyrightPageScanner({ book, publisher }) {
         @media (max-width: 640px) {
           .cps-row { grid-template-columns: auto 1fr; }
           .cps-row .v { grid-column: 2; }
-          .cps-row .v.set::before { content: 'CURRENT: '; font-family: var(--mono); font-size: 0.5rem; color: var(--rule); letter-spacing: 0.1em; margin-right: 0.3rem; }
-          .cps-row .v.new::before { content: 'SCANNED: '; font-family: var(--mono); font-size: 0.5rem; color: var(--rule); letter-spacing: 0.1em; margin-right: 0.3rem; }
+          .cps-row .v.set::before { content: 'CURRENT: '; font-family: var(--mono); font-size: var(--text-min); color: var(--rule); letter-spacing: 0.1em; margin-right: 0.3rem; }
+          .cps-row .v.new::before { content: 'SCANNED: '; font-family: var(--mono); font-size: var(--text-min); color: var(--rule); letter-spacing: 0.1em; margin-right: 0.3rem; }
         }
       `}</style>
 
