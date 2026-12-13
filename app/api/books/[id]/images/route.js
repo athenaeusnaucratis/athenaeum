@@ -1,6 +1,7 @@
 import { withRevalidate } from '@/lib/revalidate'
 import { supabase, supabaseAdmin } from '@/lib/supabase'
 import { uploadToCloudinary, deleteFromCloudinary } from '@/lib/cloudinary'
+import { storagePathKind } from '@/lib/book-files.mjs'
 
 const MAX_IMAGES = 4
 
@@ -111,16 +112,11 @@ async function _DELETE(request, { params }) {
   if (!img) return Response.json({ error: 'Image not found' }, { status: 404 })
 
   // Delete from storage
-  if (img.storage_path) {
-    if (img.storage_path.startsWith('supabase:')) {
-      // Legacy Supabase storage
-      const path = img.storage_path.replace('supabase:', '')
-      await supabaseAdmin.storage.from('covers').remove([path])
-    } else {
-      // Cloudinary
-      await deleteFromCloudinary(img.storage_path)
-    }
-  }
+  // Supabase paths are stored as "supabase:<path>" or bare "<book id>/<file>";
+  // anything outside this book's own folder is left alone.
+  const file = storagePathKind(img.storage_path, id)
+  if (file?.kind === 'supabase') await supabaseAdmin.storage.from('covers').remove([file.path])
+  else if (file?.kind === 'cloudinary') await deleteFromCloudinary(file.id)
 
   // Delete record
   await supabaseAdmin.from('book_images').delete().eq('id', image_id)

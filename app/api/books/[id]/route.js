@@ -7,9 +7,9 @@ import { cleanIsbn } from '@/lib/isbn.mjs'
 
 async function _DELETE(request, { params }) {
   const { id } = await params
-  const { error } = await deleteBook(id)
+  const { error, filesNotDeleted } = await deleteBook(id)
   if (error) return Response.json({ error: error.message }, { status: 500 })
-  return Response.json({ ok: true })
+  return Response.json({ ok: true, files_not_deleted: filesNotDeleted ?? [] })
 }
 
 // Resolve every name to an id before anything is written, so a failed lookup
