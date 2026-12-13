@@ -1,67 +1,65 @@
 import { supabase } from '@/lib/supabase'
+import { SITE as BASE } from '@/lib/seo.mjs'
 
-const BASE = 'https://www.athenaeum-deipnon.com'
+// lastModified is a real date, never the time of the request:
+// - a book: its updated_at
+// - an author, chef or publisher (these tables have no updated_at): the
+//   latest updated_at among their books, else the record's created_at
+// - an index page: the latest updated_at in the catalog
+// Authors and publishers with no books are left out; their pages are empty.
+
+const latest = (a, b) => (!a ? b : !b ? a : a > b ? a : b)
 
 export default async function sitemap() {
-  const now = new Date().toISOString()
+  let books = [], authors = [], chefs = [], publishers = [], bookAuthors = [], bookChefs = []
+  try {
+    const res = await Promise.all([
+      supabase.from('books').select('id, publisher_id, updated_at, created_at').limit(5000),
+      supabase.from('authors').select('id, created_at').limit(5000),
+      supabase.from('chefs').select('id, created_at').limit(2000),
+      supabase.from('publishers').select('id, created_at').limit(5000),
+      supabase.from('book_authors').select('book_id, author_id').limit(10000),
+      supabase.from('book_chefs').select('book_id, chef_id').limit(10000),
+    ])
+    ;[books, authors, chefs, publishers, bookAuthors, bookChefs] = res.map(r => r.data || [])
+  } catch {
+    // Database unreachable: the static routes below still go out, without dates.
+  }
+
+  const bookDate = new Map(books.map(b => [b.id, b.updated_at || b.created_at || null]))
+  const catalogDate = [...bookDate.values()].reduce(latest, null)
+
+  const authorDate = new Map()
+  for (const ba of bookAuthors) authorDate.set(ba.author_id, latest(authorDate.get(ba.author_id), bookDate.get(ba.book_id)))
+  const chefDate = new Map()
+  for (const bc of bookChefs) chefDate.set(bc.chef_id, latest(chefDate.get(bc.chef_id), bookDate.get(bc.book_id)))
+  const publisherDate = new Map()
+  for (const b of books) if (b.publisher_id) publisherDate.set(b.publisher_id, latest(publisherDate.get(b.publisher_id), bookDate.get(b.id)))
+
+  const entry = (url, lastModified, changeFrequency, priority) =>
+    lastModified ? { url, lastModified, changeFrequency, priority } : { url, changeFrequency, priority }
 
   const staticRoutes = [
-    { url: BASE, changeFrequency: 'daily', priority: 1.0, lastModified: now },
-    { url: `${BASE}/collection`, changeFrequency: 'daily', priority: 0.9, lastModified: now },
-    { url: `${BASE}/antiquarian`, changeFrequency: 'weekly', priority: 0.8, lastModified: now },
-    { url: `${BASE}/authors`, changeFrequency: 'weekly', priority: 0.8, lastModified: now },
-    { url: `${BASE}/chefs`, changeFrequency: 'weekly', priority: 0.8, lastModified: now },
-    { url: `${BASE}/publishers`, changeFrequency: 'weekly', priority: 0.7, lastModified: now },
-    { url: `${BASE}/genre`, changeFrequency: 'weekly', priority: 0.7, lastModified: now },
-    { url: `${BASE}/language`, changeFrequency: 'weekly', priority: 0.7, lastModified: now },
-    { url: `${BASE}/collections`, changeFrequency: 'weekly', priority: 0.7, lastModified: now },
-    { url: `${BASE}/about`, changeFrequency: 'monthly', priority: 0.4, lastModified: now },
+    entry(BASE, catalogDate, 'daily', 1.0),
+    entry(`${BASE}/collection`, catalogDate, 'daily', 0.9),
+    entry(`${BASE}/antiquarian`, catalogDate, 'weekly', 0.8),
+    entry(`${BASE}/authors`, catalogDate, 'weekly', 0.8),
+    entry(`${BASE}/chefs`, catalogDate, 'weekly', 0.8),
+    entry(`${BASE}/publishers`, catalogDate, 'weekly', 0.7),
+    entry(`${BASE}/genre`, catalogDate, 'weekly', 0.7),
+    entry(`${BASE}/language`, catalogDate, 'weekly', 0.7),
+    entry(`${BASE}/collections`, catalogDate, 'weekly', 0.7),
+    entry(`${BASE}/about`, null, 'monthly', 0.4),
   ]
 
-  const dynamicRoutes = []
-  try {
-    const [{ data: books }, { data: authors }, { data: chefs }, { data: publishers }] = await Promise.all([
-      supabase.from('books').select('id, updated_at, created_at').limit(5000),
-      supabase.from('authors').select('id').limit(2000),
-      supabase.from('chefs').select('id').limit(1000),
-      supabase.from('publishers').select('id').limit(2000),
-    ])
-
-    for (const b of books || []) {
-      dynamicRoutes.push({
-        url: `${BASE}/books/${b.id}`,
-        lastModified: b.updated_at || b.created_at || now,
-        changeFrequency: 'weekly',
-        priority: 0.6,
-      })
-    }
-    for (const a of authors || []) {
-      dynamicRoutes.push({
-        url: `${BASE}/authors/${a.id}`,
-        lastModified: now,
-        changeFrequency: 'monthly',
-        priority: 0.5,
-      })
-    }
-    for (const c of chefs || []) {
-      dynamicRoutes.push({
-        url: `${BASE}/chefs/${c.id}`,
-        lastModified: now,
-        changeFrequency: 'monthly',
-        priority: 0.5,
-      })
-    }
-    for (const p of publishers || []) {
-      dynamicRoutes.push({
-        url: `${BASE}/publishers/${p.id}`,
-        lastModified: now,
-        changeFrequency: 'monthly',
-        priority: 0.4,
-      })
-    }
-  } catch {
-    // Return static routes only if DB unreachable
-  }
+  const dynamicRoutes = [
+    ...books.map(b => entry(`${BASE}/books/${b.id}`, bookDate.get(b.id), 'weekly', 0.6)),
+    ...authors.filter(a => authorDate.has(a.id))
+      .map(a => entry(`${BASE}/authors/${a.id}`, authorDate.get(a.id) || a.created_at, 'monthly', 0.5)),
+    ...chefs.map(c => entry(`${BASE}/chefs/${c.id}`, chefDate.get(c.id) || c.created_at, 'monthly', 0.5)),
+    ...publishers.filter(p => publisherDate.has(p.id))
+      .map(p => entry(`${BASE}/publishers/${p.id}`, publisherDate.get(p.id) || p.created_at, 'monthly', 0.4)),
+  ]
 
   return [...staticRoutes, ...dynamicRoutes]
 }

@@ -15,7 +15,7 @@ export default function robots() {
         ],
       },
     ],
-    sitemap: 'https://www.athenaeum-deipnon.com/sitemap.xml',
-    host: 'https://www.athenaeum-deipnon.com',
+    sitemap: 'https://athenaeum-deipnon.com/sitemap.xml',
+    host: 'https://athenaeum-deipnon.com',
   }
 }
