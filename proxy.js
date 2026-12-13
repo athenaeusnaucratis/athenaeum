@@ -5,7 +5,7 @@ import { writeGate, needsSession } from '@/lib/write-gate.mjs'
 // No cron exemption: the only scheduled job (vercel.json) calls GET /api/ping,
 // a public read that returns below before any session check.
 
-export async function middleware(request) {
+export async function proxy(request) {
   // Public API reads need no session check. Skip the Supabase round-trip for them.
   // Owner-only reads (lib/write-gate.mjs OWNER_ONLY_READ_PATHS) fall through.
   const isApi = request.nextUrl.pathname.startsWith('/api/')
@@ -45,9 +45,10 @@ export async function middleware(request) {
   return response
 }
 
-// Public pages are cached and identical for everyone, so middleware runs only
+// Public pages are cached and identical for everyone, so the proxy runs only
 // where a session matters: API writes, owner-only pages, and sign-in/out.
 // Running it on every page added a Supabase round-trip to every view.
+// (Next 16 renamed middleware to proxy; the proxy always runs on Node.js.)
 // The browser Supabase client refreshes its own session token on public pages.
 export const config = {
   matcher: [
