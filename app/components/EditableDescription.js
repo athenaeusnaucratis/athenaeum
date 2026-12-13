@@ -3,6 +3,7 @@
 import { useState, useRef, useEffect } from 'react'
 import { useIsOwner } from '@/lib/use-owner'
 import Emphasized from '@/app/components/Emphasized'
+import { readJson, fetchJson } from '@/lib/read-json.mjs'
 
 export default function EditableDescription({ bookId, initialText, initialSource = null, canEdit: canEditProp }) {
   const isOwner = useIsOwner()
@@ -42,17 +43,18 @@ export default function EditableDescription({ bookId, initialText, initialSource
 
   async function handleSave() {
     setSaving(true)
-    const res = await fetch(`/api/books/${bookId}`, {
+    const { ok, json } = await fetchJson(`/api/books/${bookId}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ description: text.trim() || null, ai_draft: aiDraft }),
     })
     setSaving(false)
-    if (res.ok) {
-      const json = await res.json().catch(() => ({}))
+    if (ok) {
       if (json.description_source !== undefined) setSource(json.description_source)
       setAiDraft(null)
       setEditing(false)
+    } else {
+      alert(json.error || 'Save failed')
     }
   }
 
@@ -68,7 +70,7 @@ export default function EditableDescription({ bookId, initialText, initialSource
     setRefineError(null)
     try {
       const res = await fetch(`/api/books/${bookId}/describe`, { method: 'POST' })
-      const json = await res.json()
+      const json = await readJson(res)
       if (!res.ok || !json.description) {
         setRefineError(json.error || 'AI request failed')
       } else {

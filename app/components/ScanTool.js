@@ -1,6 +1,7 @@
 'use client'
 
 import { useRef, useState, useEffect, useCallback } from 'react'
+import { readJson } from '@/lib/read-json.mjs'
 
 /**
  * Perspective transform scanner — lets user drag 4 corners to deskew a photo.
@@ -281,7 +282,7 @@ export default function ScanTool({ imageSrc, onComplete, onCancel }) {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ image: dataUrl, width: dw, height: dh }),
         })
-        const data = await res.json()
+        const data = await readJson(res)
         if (data.corners?.length === 4) {
           // Scale corners back to full resolution
           const sx = w / dw, sy = h / dh
@@ -523,7 +524,7 @@ export default function ScanTool({ imageSrc, onComplete, onCancel }) {
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ image: dataUrl, width: dw, height: dh }),
               })
-              const data = await res.json()
+              const data = await readJson(res)
               if (data.corners?.length === 4) {
                 const sx = w / dw, sy = h / dh
                 setCorners(data.corners.map(c => ({ x: c.x * sx, y: c.y * sy })))

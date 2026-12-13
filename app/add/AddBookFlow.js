@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useId } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
+import { readJson } from '@/lib/read-json.mjs'
 
 const EMPTY_FORM = {
   title: '', subtitle: '', author: '', publisher: '',
@@ -125,7 +126,7 @@ export default function AddBookFlow() {
       const fd = new FormData()
       fd.append('file', file)
       const res = await fetch('/api/ocr', { method: 'POST', body: fd })
-      const data = await res.json()
+      const data = await readJson(res)
 
       if (!res.ok) {
         // OCR failed — go to form anyway, user can fill manually
@@ -169,7 +170,7 @@ export default function AddBookFlow() {
       const fd = new FormData()
       fd.append('file', coverFile)
       const res = await fetch('/api/ocr', { method: 'POST', body: fd })
-      const data = await res.json()
+      const data = await readJson(res)
 
       if (!res.ok) {
         setOcrWarning(data.error || 'OCR failed again.')
@@ -197,7 +198,7 @@ export default function AddBookFlow() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ...form, capture_method: captureMethod }),
       })
-      const json = await res.json()
+      const json = await readJson(res)
       if (res.status === 409 && json.duplicate_id) {
         setNewBookId(json.duplicate_id)
         setError(`Duplicate: ${json.error}`)

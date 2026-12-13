@@ -2,6 +2,7 @@
 
 import { useState, useId } from 'react'
 import { useRouter } from 'next/navigation'
+import { fetchJson } from '@/lib/read-json.mjs'
 
 export default function NewChefForm() {
   const uid = useId() // ties each label to its form control (htmlFor / id)
@@ -17,14 +18,13 @@ export default function NewChefForm() {
     e.preventDefault()
     if (!form.full_name.trim()) { setError('Name is required.'); return }
     setSaving(true)
-    const res = await fetch('/api/chefs', {
+    const { ok, json } = await fetchJson('/api/chefs', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(form),
     })
-    const json = await res.json()
     setSaving(false)
-    if (!res.ok) { setError(json.error || 'Save failed'); return }
+    if (!ok) { setError(json.error || 'Save failed'); return }
     router.push(`/chefs/${json.id}`)
     router.refresh()
   }

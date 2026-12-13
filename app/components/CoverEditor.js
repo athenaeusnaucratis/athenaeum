@@ -4,6 +4,7 @@ import { useRef, useState, useCallback, useEffect } from 'react'
 import { useIsOwner } from '@/lib/use-owner'
 import ScanTool from './ScanTool'
 import LiveScanTool from './LiveScanTool'
+import { readJson, fetchJson } from '@/lib/read-json.mjs'
 
 const MAX_IMAGES = 4
 
@@ -376,7 +377,7 @@ export default function CoverEditor({ bookId, initialUrl, bookTitle, canEdit: ca
           setPreviewUrl(null)
           setEditing(false)
         } else {
-          const err = await res.json()
+          const err = await readJson(res)
           alert(err.error || 'Upload failed')
         }
       }
@@ -396,14 +397,16 @@ export default function CoverEditor({ bookId, initialUrl, bookTitle, canEdit: ca
 
   async function handleDelete(imageId) {
     if (!confirm('Delete this photo?')) return
-    const res = await fetch(`/api/books/${bookId}/images`, {
+    const { ok, json } = await fetchJson(`/api/books/${bookId}/images`, {
       method: 'DELETE',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ image_id: imageId }),
     })
-    if (res.ok) {
+    if (ok) {
       setImages(prev => prev.filter(i => i.id !== imageId))
       if (activeIndex >= images.length - 1) setActiveIndex(Math.max(0, images.length - 2))
+    } else {
+      alert(json.error || 'The photo could not be deleted.')
     }
   }
 

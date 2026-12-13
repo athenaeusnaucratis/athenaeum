@@ -2,6 +2,7 @@
 
 import { useState, useId } from 'react'
 import { useRouter } from 'next/navigation'
+import { fetchJson } from '@/lib/read-json.mjs'
 
 export default function PublisherEditor({ publisher }) {
   const uid = useId() // ties each label to its form control (htmlFor / id)
@@ -22,17 +23,17 @@ export default function PublisherEditor({ publisher }) {
 
   async function save() {
     setSaving(true)
-    const res = await fetch(`/api/publishers/${publisher.id}`, {
+    const { ok, json } = await fetchJson(`/api/publishers/${publisher.id}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(form),
     })
     setSaving(false)
-    if (res.ok) {
+    if (ok) {
       setOpen(false)
       router.refresh()
     } else {
-      alert('Save failed')
+      alert(json.error || 'Save failed')
     }
   }
 
