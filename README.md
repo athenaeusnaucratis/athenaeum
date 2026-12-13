@@ -114,7 +114,7 @@ middleware.js                          Session refresh + owner-only write gate
 ## Setup
 
 ### Requirements
-- Node 20.9 or later (the minimum for Next.js 16)
+- Node 24 or later (`engines` in package.json; Vercel and CI run 24.x, and @zxing/library needs it)
 - A Supabase project
 - API keys for the services you want: Anthropic, Cloudinary, Google Vision, eBay, Google Books (optional)
 
