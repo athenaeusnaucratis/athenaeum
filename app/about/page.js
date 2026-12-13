@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { supabase } from '@/lib/supabase'
 import { cldThumb } from '@/lib/cloudinary-url.mjs'
 import { canonical } from '@/lib/seo.mjs'
+import { isOwnPhoto } from '@/lib/own-photo.mjs'
 
 export const revalidate = 3600
 
@@ -20,7 +21,7 @@ const SPECIMENS = [
   { id: 'db7b25db-e8ee-41b1-87cd-a3cda3e219e2', caption: 'Pasteur, 1873' },
   { id: 'df771d00-c9e1-44ce-b481-04d52574b103', caption: 'Escoffier, 1945' },
   { id: '46d81ad0-6433-423d-bf87-6c42447d4294', caption: 'Baghdad, 13th c.' },
-  { id: 'cbadc510-f293-4e0a-ab4f-c58078ae1984', caption: 'First Junior League, 1930' },
+  { id: 'cbadc510-f293-4e0a-ab4f-c58078ae1984', caption: 'Junior League, 1930' },
 ]
 // The two early editions of the Deipnosophistae, shown beside "The name".
 const NAMESAKES = [
@@ -30,12 +31,12 @@ const NAMESAKES = [
 const DECADE = /^\d{4}s$/
 const ANTIQUARIAN_LAST_YEAR = 1899
 
-// Primary classifications can pass PostgREST's 1000-row page, so read them in pages.
-async function primaryClasses() {
+// Classifications can pass PostgREST's 1000-row page, so read them in pages.
+async function bookClasses() {
   const rows = []
   for (let from = 0; ; from += 1000) {
-    const { data, error } = await supabase.from('book_classes').select('book_id, class_id')
-      .eq('is_primary', true).range(from, from + 999)
+    const { data, error } = await supabase.from('book_classes').select('book_id, class_id, is_primary')
+      .range(from, from + 999)
     if (error || !data) return rows
     rows.push(...data)
     if (data.length < 1000) return rows
@@ -43,12 +44,13 @@ async function primaryClasses() {
 }
 
 export default async function AboutPage() {
-  const [{ data: books }, { data: classes }, primaries, { data: collections }] = await Promise.all([
+  const [{ data: books }, { data: classes }, filings, { data: collections }] = await Promise.all([
     supabase.from('books').select('id, title, language, publication_year, cover_image_url, estimated_value_usd').limit(5000),
     supabase.from('classes').select('id, name, level, parent_id, sort_order').order('sort_order'),
-    primaryClasses(),
+    bookClasses(),
     supabase.from('collections').select('id, name'),
   ])
+  const primaries = filings.filter(r => r.is_primary)
   const all = books ?? []
   const byId = new Map(all.map(b => [b.id, b]))
   const languages = new Set(all.map(b => b.language).filter(Boolean)).size
@@ -91,6 +93,16 @@ export default async function AboutPage() {
   }
   const genres = (classes ?? []).filter(c => c.level === 'genre').map(g => ({ ...g, count: perGenre.get(g.id)?.size ?? 0 }))
   const subCount = (classes ?? []).filter(c => c.level === 'subcategory').length
+  // Same figures as the Categories page: a genre is in use when a book's main
+  // subcategory falls in it; a subcategory when any book is filed under it.
+  const genresInUse = genres.filter(g => g.count > 0).length
+  const filedUnder = new Set(filings.map(r => r.class_id))
+  const subsInUse = (classes ?? []).filter(c => c.level === 'subcategory' && filedUnder.has(c.id)).length
+
+  // Covers: photographs on the site's own storage, catalogue images, or none yet.
+  const photographed = all.filter(b => isOwnPhoto(b.cover_image_url)).length
+  const noCover = all.filter(b => !b.cover_image_url).length
+  const catalogueCovers = all.length - photographed - noCover
 
   const Cover = ({ book, caption }) => (
     <Link href={`/books/${book.id}`} className="spec" title={book.title}>
@@ -245,7 +257,7 @@ export default async function AboutPage() {
           { value: all.length, label: 'Books' },
           { value: languages, label: 'Languages' },
           ...(oldest ? [{ value: oldest, label: 'Oldest volume' }] : []),
-          { value: all.filter(b => b.cover_image_url).length, label: 'Covers photographed' },
+          { value: photographed, label: 'Covers photographed' },
         ]}
         images={covers}
       />
@@ -276,8 +288,8 @@ export default async function AboutPage() {
               <em> Études sur le vin</em> of 1873, a 1945 printing of
               <em> The Escoffier Cook Book</em>, a translation of the thirteenth-century
               <em> Baghdad Cookery Book</em>, and <em>The Junior League Recipe Book</em>,
-              privately printed in Los Angeles in 1930 — the first recorded Junior
-              League cookbook.
+              privately printed in Los Angeles in 1930 — one of the earliest cookbooks
+              published by the Junior League.
             </p>
             {specimens.length > 0 && (
               <div className="specs">
@@ -346,10 +358,12 @@ export default async function AboutPage() {
               wishlist; nothing is for sale.
             </p>
             <p>
-              The cover images are <strong>scans and photographs of the actual copies</strong>
-              on my shelves — not stock imagery pulled from publishers or retailers.
-              Where a cover has visible wear, that&rsquo;s the wear on my book. Where a
-              jacket is missing, mine is missing too.
+              Most cover images are <strong>scans and photographs of the actual copies</strong>
+              on my shelves: {photographed} of the {all.length} books so far. Where one of
+              those covers has visible wear, that&rsquo;s the wear on my book. Where a
+              jacket is missing, mine is missing too. {catalogueCovers > 0 && <>The
+              other {catalogueCovers} books show a catalogue image from Open Library or
+              Google Books until I photograph them{noCover > 0 ? `, and ${noCover} have no cover image yet` : ''}.</>}
             </p>
 
             <div className="tl" role="img" aria-label="Number of books by decade of publication">
@@ -391,17 +405,16 @@ export default async function AboutPage() {
             <p>
               <strong>Classification.</strong> Books are organised by the
               <strong> Qualitative Classification Model for Culinary Literature</strong>,
-              a framework from a separate project I&rsquo;m developing: nine genres
-              under culinary literature, divided into {subCount} subcategories. A
+              a framework from a separate project I&rsquo;m developing: {genres.length} genres
+              under culinary literature, divided into {subCount} subcategories, of which
+              {' '}{genresInUse} genres and {subsInUse} subcategories hold books so far. A
               book&rsquo;s subcategory follows its organizing principle — what the book
               is structured around — rather than its audience or purpose. Where a book
               genuinely sits at an intersection — a chef monograph that also documents a
               regional cuisine, say — it carries a second subcategory, with one marked
               as the primary. Most assignments were first proposed by
               <em> Anthropic&rsquo;s Claude</em> applying the framework&rsquo;s rules,
-              then reviewed by me. Regional cuisines live on a separate axis rather than
-              inside the tree, so a book can be both <em>Chef / Restaurant</em> and
-              <em> French</em>.
+              then reviewed by me.
             </p>
             <div className="tree">
               <div className="tree-root">Gastronomy</div>
@@ -428,11 +441,14 @@ export default async function AboutPage() {
                 sharply with a single new listing.
               </li>
               <li>
-                <strong>Book descriptions</strong>, when marked as AI-generated, are
-                written by <a className="inline" href="https://www.anthropic.com/claude" target="_blank" rel="noopener noreferrer">Anthropic&rsquo;s Claude</a> (currently the Sonnet family)
-                in response to the title, author, and publisher I supply.
-                They are syntheses, not scraped reviews, and may contain factual errors.
-                Treat them as summaries to prompt further reading, not as citations.
+                <strong>Book descriptions</strong> are mostly drafted by <a className="inline" href="https://www.anthropic.com/claude" target="_blank" rel="noopener noreferrer">Anthropic&rsquo;s Claude</a> (currently
+                the Sonnet family) from the title, author and publisher I supply, together
+                with any description Open Library and Google Books hold for the book. Where
+                a book had no description, a catalogue refresh sometimes filled one in
+                directly from Open Library, Google Books or the Library of Congress, and
+                that text is the publisher&rsquo;s or cataloguer&rsquo;s own. Descriptions are not yet
+                marked individually by how they were written. They may contain factual
+                errors: treat them as summaries to prompt further reading, not as citations.
               </li>
               <li>
                 <strong>OCR</strong> from cover photographs is performed with
@@ -440,9 +456,10 @@ export default async function AboutPage() {
                 metadata (title, author, publisher) is done by Claude.
               </li>
               <li>
-                <strong>Author and publisher pages</strong> aggregate what&rsquo;s in the
-                local database only — they don&rsquo;t pull from Wikipedia or any other
-                external biography source at render time.
+                <strong>Author and chef biographies</strong> are drafted by Claude from the
+                Wikipedia summary of the person, where one exists, and for authors also
+                from Open Library. Author, chef and publisher pages show only what is stored
+                here; nothing is fetched from Wikipedia when you open them.
               </li>
             </ul>
             <p>
@@ -455,18 +472,21 @@ export default async function AboutPage() {
             <div className="kicker">§ 5</div>
             <h2>Terms &amp; ownership</h2>
             <p>
-              The catalog itself — the choice of books, the metadata, the writing on
-              this page — is my own work and is offered here for reading. Please
+              The catalog itself — the choice of books, how they are described and
+              organised, the writing on this page — is my own work and is offered here
+              for reading; book descriptions are drafted as set out in §&nbsp;4, and some
+              quote the publisher. Please
               don&rsquo;t re-publish it wholesale or scrape it for commercial datasets;
               if you&rsquo;d like to reference a specific entry or use a description or
               cover image, ask me first.
             </p>
             <p>
               <strong>Copyrighted material.</strong> Book titles, author names, and
-              publisher names are used descriptively for cataloging purposes only. Cover
-              images shown are photographs of physical copies I own, presented in a
-              bibliographic context; copyright in the underlying jacket art remains with
-              the original publisher and designer. If you hold rights in a specific
+              publisher names are used descriptively for cataloging purposes only.
+              Photographed covers are of physical copies I own, and catalogue covers come
+              from Open Library or Google Books; both are shown in a bibliographic context,
+              and copyright in the underlying jacket art remains with the original
+              publisher and designer. If you hold rights in a specific
               image and would prefer it not appear here, write to me and I&rsquo;ll take
               it down.
             </p>
@@ -478,7 +498,10 @@ export default async function AboutPage() {
             <p>
               <strong>Privacy.</strong> The site sets no advertising cookies and
               collects no personal data from visitors. Page visits are counted
-              anonymously with Vercel Web Analytics, which uses no cookies. Sign-in is
+              anonymously with Vercel Web Analytics, which uses no cookies. Images load
+              from outside services, so your browser contacts them as you browse:
+              photographs from Cloudinary and Supabase Storage, catalogue covers from
+              Open Library and Google Books. Fonts are served by this site. Sign-in is
               restricted to me as the curator.
             </p>
           </section>

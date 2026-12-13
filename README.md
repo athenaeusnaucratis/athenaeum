@@ -1,10 +1,10 @@
 # Athenaeum Deipnon
 
-A personal cookbook library — cataloging, valuation, and browsing built for a growing collection of 2,000+ cookbooks, many of them out-of-print, non-English, or without ISBNs.
+A personal cookbook library — cataloging, valuation, and browsing for a collection of about 550 cookbooks (December 2026), many of them out-of-print, non-English, or without ISBNs.
 
-**Live:** [athenaeum-deipnon.com](https://www.athenaeum-deipnon.com)
+**Live:** [athenaeum-deipnon.com](https://athenaeum-deipnon.com)
 
-Public visitors can browse everything read-only. Editing is restricted to the admin account.
+Public visitors can browse the catalog read-only. Editing is restricted to the owner's account; shelf location and reading status are shown only to the owner.
 
 ---
 
@@ -23,17 +23,18 @@ Public visitors can browse everything read-only. Editing is restricted to the ad
 - Up to 4 photos per book, one designated cover
 
 **Discovery**
-- Books browsable by author, chef, language, category (tags), location (SF / PH), and named collections
+- Books browsable by author, chef, publisher, language, category (the classification tree in `classes`), named collections, and the antiquarian shelf (before 1900); by shelf location (SF / PH) for the owner only
 - Table view and grid view of the collection with search across title, subtitle, author, publisher, ISBN, language, condition, format
 - Sort by title, author, year, or estimated value
 
 **Metadata enrichment**
 - "Refresh from APIs" — pulls missing fields from Open Library → Google Books → Library of Congress → Claude (in that priority)
-- "Refine with AI" on any book description or author/chef bio — synthesizes clean cataloger-tone prose from Open Library, Wikipedia, Google Books, plus the collection's own book list as grounding
+- "Refine with AI" on any book description or author/chef bio — Claude writes cataloger-tone prose from the saved text plus Open Library and Google Books (books), or Wikipedia and Open Library (authors), or Wikipedia (chefs)
 - Language codes automatically normalized (`"en"` → `"English"`) across all entry paths
 
 **Valuation**
-- Auto lookup queries eBay sold prices, AbeBooks, Google Books, ISBNdb, and Claude AI estimation (currency-aware, with local-market context for non-English books)
+- Auto lookup queries eBay current listings (Browse API, so asking prices, not sales), AbeBooks, Google Books, ISBNdb, and Claude AI estimation (currency-aware, with local-market context for non-English books)
+- Books without an ISBN, and signed copies, are priced only from same-year (and signed) listings on AbeBooks and eBay
 - Quick-search links to eBay, AbeBooks, Amazon, Nadirkitap, Kitapyurdu, Amazon TR for manual price checking
 - Currency-aware manual entry (TRY, EUR, GBP, JPY, INR, KRW, etc.) with live USD conversion
 - Value history per book
@@ -44,9 +45,9 @@ Public visitors can browse everything read-only. Editing is restricted to the ad
 - Multi-author entry per book, with per-book chef and restaurant credits
 
 **Auth**
-- Supabase Auth (email + password), single admin account
-- Middleware locks all write API routes to authenticated users
-- All edit UI conditionally rendered based on session
+- Supabase Auth (email + password); sign-up is off, and the owner is the account named by `OWNER_USER_ID`
+- `middleware.js` refuses every non-GET API request unless it comes from the owner's account (401 signed out, 403 any other account)
+- Edit UI and private fields are shown only to the owner
 
 **PWA**
 - Installable to iOS home screen with app icon and manifest
@@ -75,28 +76,37 @@ Public visitors can browse everything read-only. Editing is restricted to the ad
 ```
 app/
 ├── page.js                            Home
+├── about/                             About the library
 ├── collection/                        Full book list (table + grid)
 ├── books/[id]/                        Book detail
-├── authors/, chefs/                   People listing + detail
-├── language/, location/, genre/       Browse-by facets
-├── collections/                       Named shelves
-├── add/                               Scan / photo / manual add flow
-├── login/                             Sign-in page
+├── antiquarian/                       Books printed before 1900
+├── authors/, chefs/, publishers/      Index + detail pages
+├── genre/, language/, collections/    Browse by category, language, named shelf
+├── location/                          Shelf location (owner only)
+├── add/, admin/                       Add flow and admin page (owner only)
+├── login/, auth/                      Sign-in and session callback
+├── components/                        Shared UI (editors, page bands, grids)
+├── sitemap.js, robots.js              Crawler files
 └── api/
-    ├── books/[id]/                    CRUD + metadata + describe + value
-    ├── authors/[id]/                  CRUD + metadata + describe + promote
-    ├── chefs/[id]/                    CRUD + describe
+    ├── books/[id]/                    Edit + images, cover, classes, collections, cuisines,
+    │                                  metadata, describe, value, private fields, read status
+    ├── books/, books/batch-value/     Add a book; value several at once
+    ├── authors/[id]/, authors/merge/, authors/cleanup/
+    ├── chefs/, chefs/[id]/            Create + edit + describe
+    ├── publishers/[id]/               Edit
+    ├── classes/, collections/, cuisines/
     ├── isbn/[isbn]/                   ISBN → metadata lookup
     ├── ocr/                           Cover photo → metadata
     ├── scan-detect/                   Claude Vision edge detection
     └── ping/                          Weekly cron keep-alive
 lib/
 ├── supabase.js, supabase-server.js, supabase-browser.js
-├── books.js                           Query functions, language + year normalizers
-├── pricing.js                         Multi-source price aggregator
-├── ebay.js                            eBay Browse API client
-└── cloudinary.js                      Signed upload/delete
-middleware.js                          Session refresh + write-route auth gate
+├── books.js                           Shared queries, language + year normalizers
+├── pricing.js, ebay.js                Price lookup (eBay Browse API, AbeBooks, Claude)
+├── cloudinary.js                      Signed upload/delete
+├── owner.mjs, use-owner.js            Who the owner is, server and browser
+└── *.mjs with *.test.mjs              Small rules, each with its own cases (node lib/x.test.mjs)
+middleware.js                          Session refresh + owner-only write gate
 ```
 
 ---
@@ -104,7 +114,7 @@ middleware.js                          Session refresh + write-route auth gate
 ## Setup
 
 ### Requirements
-- Node 20+
+- Node 20.9 or later (the minimum for Next.js 16)
 - A Supabase project
 - API keys for the services you want: Anthropic, Cloudinary, Google Vision, eBay, Google Books (optional)
 
@@ -128,29 +138,33 @@ GOOGLE_VISION_API_KEY=
 EBAY_CLIENT_ID=
 EBAY_CLIENT_SECRET=
 
+# The owner's Supabase user id; without it nobody can edit
+OWNER_USER_ID=
+
 # Optional
 ISBNDB_API_KEY=
-CRON_SECRET=
 ```
 
 Nothing else is required at runtime — every feature degrades gracefully when its key is missing (e.g. OCR falls back from Vision + Claude → Claude-only; pricing falls back from eBay → AbeBooks → Claude estimate).
 
 ### Database
 
-Schema is created through SQL migrations run in the Supabase Dashboard. Core tables:
+The schema lives in the Supabase project; the repository does not yet hold the migrations that create the core tables. The 16 tables in `public`:
 
-- `publishers` — name, country
+- `books` — title, subtitle, ISBN-13/10, publisher_id, year, edition, pages, format, language, country, condition, credits (photographer, designer, illustrator, translators, editor and others), cover_image_url, estimated_value_usd, description, signed copy fields; private to the owner: location (SF/PH), read_status
 - `authors` — full_name, sort_name, bio, photo_url, nationality, birth_year, notes
 - `chefs` — same shape as authors, plus specialties, death_year, restaurants
-- `restaurants` — name, city, country, cuisine, opened/closed years, description
-- `books` — title, subtitle, ISBN-13/10, publisher_id, year, pages, format, language, country, condition, location (SF/PH), photographer, designer, illustrator, cover_image_url, estimated_value_usd, description, read_status, capture_method, notes
-- `book_authors`, `book_chefs`, `book_restaurants` — many-to-many with order columns
-- `book_images` — up to 4 photos per book, one flagged `is_cover`
-- `value_history` — every price lookup with source and timestamp
-- `tags`, `book_tags` — categorization / genre
+- `publishers` — name, country, city, founded/defunct years, website
+- `publisher_redirects` — merged publisher ids, so old links reach the surviving publisher
+- `book_authors`, `book_chefs` — many-to-many with order columns
+- `classes`, `book_classes` — the classification tree (domain → field → genre → subcategory) and each book's subcategories, one marked primary
+- `cuisines`, `book_cuisines` — a separate cuisine axis (not yet used)
 - `collections`, `book_collections` — named shelves
+- `book_images` — the owner's photos of each copy, one flagged `is_cover`
+- `value_history` — every price lookup with source and timestamp
+- `book_source_prices` — the latest figure from each price source per book
 
-RLS is enabled with public SELECT on all catalog tables. Writes are gated by the Next.js middleware, not by RLS, since the app uses the service-role key server-side.
+Row-level security is on for all 16 tables, each with one read-only policy. Writes go through the API routes, which use the service-role key after `middleware.js` has checked that the request comes from the owner.
 
 ### Run
 
@@ -165,7 +179,7 @@ Deploy to Vercel with the env vars above set at project level.
 
 ## Design notes
 
-- All Supabase queries live in `lib/books.js` — never inline in pages
+- Shared queries live in `lib/books.js`; pages and API routes also query Supabase directly where a query is used once
 - Server components by default; `'use client'` only where interactivity requires it (barcode scanner, form editors, cover crop tool)
 - The metadata enrichment paths always merge with "fill blanks only" semantics — automatic refreshes never overwrite fields you've manually set
 - The BookEditor form re-syncs from the latest book data every time you open it, so background lookups (Auto Lookup, Refresh from APIs) can't be accidentally wiped by a stale save
