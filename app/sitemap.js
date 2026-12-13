@@ -21,8 +21,10 @@ export default async function sitemap() {
       supabase.from('book_authors').select('book_id, author_id').limit(10000),
       supabase.from('book_chefs').select('book_id, chef_id').limit(10000),
     ])
+    res.forEach((r, i) => { if (r.error) console.error('sitemap: query failed', i, r.error.message) })
     ;[books, authors, chefs, publishers, bookAuthors, bookChefs] = res.map(r => r.data || [])
-  } catch {
+  } catch (e) {
+    console.error('sitemap: database read failed', e?.message)
     // Database unreachable: the static routes below still go out, without dates.
   }
 

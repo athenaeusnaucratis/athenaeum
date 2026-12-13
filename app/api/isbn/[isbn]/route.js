@@ -47,7 +47,9 @@ export async function GET(request, { params }) {
         source: 'google_books',
       })
     }
-  } catch {}
+  } catch (e) {
+    console.error('Google Books ISBN lookup failed', clean, e?.message)
+  }
 
   // Fallback: Open Library
   try {
@@ -65,7 +67,9 @@ export async function GET(request, { params }) {
           const authorRes = await fetch(`https://openlibrary.org${ol.authors[0].key}.json`)
           const authorData = await authorRes.json()
           author = authorData.name ?? ''
-        } catch {}
+        } catch (e) {
+          console.error('Open Library author lookup failed', ol.authors[0].key, e?.message)
+        }
       }
 
       // Get cover URL
@@ -87,7 +91,9 @@ export async function GET(request, { params }) {
         source: 'open_library',
       })
     }
-  } catch {}
+  } catch (e) {
+    console.error('Open Library ISBN lookup failed', clean, e?.message)
+  }
 
   return Response.json({ error: 'Not found', scanned: clean }, { status: 404 })
 }

@@ -36,7 +36,9 @@ async function fetchOpenLibraryDescription(isbn, title) {
         }
       }
     }
-  } catch {}
+  } catch (e) {
+    console.error('Open Library description lookup failed', e?.message)
+  }
   return null
 }
 

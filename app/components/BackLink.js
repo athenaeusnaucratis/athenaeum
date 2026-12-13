@@ -26,12 +26,12 @@ export default function BackLink() {
 
   useEffect(() => {
     let trail = []
-    try { trail = JSON.parse(sessionStorage.getItem(KEY) || '[]') } catch {}
+    try { trail = JSON.parse(sessionStorage.getItem(KEY) || '[]') } catch { /* unreadable trail: start a new one */ }
     // Going back pops the page we left; anything else pushes the new page.
     if (trail.at(-2) === pathname) trail.pop()
     else if (trail.at(-1) !== pathname) trail.push(pathname)
     trail = trail.slice(-50)
-    try { sessionStorage.setItem(KEY, JSON.stringify(trail)) } catch {}
+    try { sessionStorage.setItem(KEY, JSON.stringify(trail)) } catch { /* storage blocked or full: the trail is not kept */ }
     listeners.forEach(fn => fn())
   }, [pathname])
 

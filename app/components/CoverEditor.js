@@ -296,8 +296,12 @@ export default function CoverEditor({ bookId, initialUrl, bookTitle, canEdit: ca
         if (res.ok) {
           const img = await res.json()
           setImages(prev => [...prev, img])
+        } else {
+          console.error('photo upload failed', file.name, res.status)
         }
-      } catch { /* skip failed, continue rest */ }
+      } catch (e) {
+        console.error('photo upload failed', file.name, e?.message) // continue with the rest
+      }
     }
     setUploading(false)
     if (skipped > 0) {
@@ -361,7 +365,9 @@ export default function CoverEditor({ bookId, initialUrl, bookTitle, canEdit: ca
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ image_id: editingExistingId }),
               })
-            } catch {}
+            } catch (e) {
+              console.error('old photo was not removed after re-crop', editingExistingId, e?.message)
+            }
             setImages(prev => [...prev.filter(i => i.id !== editingExistingId), img])
             setEditingExistingId(null)
           } else {
@@ -374,7 +380,10 @@ export default function CoverEditor({ bookId, initialUrl, bookTitle, canEdit: ca
           alert(err.error || 'Upload failed')
         }
       }
-    } catch {}
+    } catch (e) {
+      console.error('cropped photo save failed', e?.message)
+      alert('Upload failed')
+    }
     setUploading(false)
   }
 

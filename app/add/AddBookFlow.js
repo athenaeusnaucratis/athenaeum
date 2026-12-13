@@ -69,14 +69,14 @@ export default function AddBookFlow() {
   }, [stage])
 
   function stopScanner() {
-    try { scannerRef.current?.reset() } catch {}
+    try { scannerRef.current?.reset() } catch { /* scanner already stopped */ }
     try {
       const stream = videoRef.current?.srcObject
       if (stream) {
         stream.getTracks().forEach(track => track.stop())
         videoRef.current.srcObject = null
       }
-    } catch {}
+    } catch { /* camera already released */ }
   }
 
   async function lookUpIsbn(isbn) {
@@ -213,9 +213,11 @@ export default function AddBookFlow() {
         try {
           const fd = new FormData()
           fd.append('file', coverFile)
-          await fetch(`/api/books/${bookId}/cover`, { method: 'POST', body: fd })
-        } catch {
-          // Cover upload failure shouldn't block the book save
+          const res = await fetch(`/api/books/${bookId}/cover`, { method: 'POST', body: fd })
+          if (!res.ok) console.error('cover upload failed', bookId, res.status)
+        } catch (e) {
+          // A failed cover upload must not block the book save; the photo can be added later.
+          console.error('cover upload failed', bookId, e?.message)
         }
         setUploadingCover(false)
       }
