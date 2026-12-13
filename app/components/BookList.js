@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useMemo, useEffect, useRef, Suspense } from 'react'
+import { useState, useMemo, useEffect, useRef, Suspense, useId } from 'react'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { readListState, writeListState, pageWindow, LIST_DEFAULTS } from '@/lib/book-list-state.mjs'
@@ -24,6 +24,7 @@ function BookListFromURL({ books }) {
 }
 
 function BookListView({ books, initial }) {
+  const uid = useId() // ties each label to its form control (htmlFor / id)
   const [query, setQuery] = useState(initial.q)
   const [sortKey, setSortKey] = useState(initial.sort)
   const [sortDir, setSortDir] = useState(initial.dir)
@@ -167,7 +168,6 @@ function BookListView({ books, initial }) {
           font-weight: 300;
           letter-spacing: 0.04em;
           padding: 0.6rem 1rem 0.6rem 2.4rem;
-          outline: none;
           transition: border-color 0.2s;
         }
         .search-wrap input::placeholder { color: var(--muted); }
@@ -194,7 +194,6 @@ function BookListView({ books, initial }) {
           letter-spacing: 0.1em;
           text-transform: uppercase;
           padding: 0.6rem 2rem 0.6rem 1rem;
-          outline: none;
           cursor: pointer;
           transition: border-color 0.2s, color 0.2s;
           appearance: none;
@@ -209,7 +208,7 @@ function BookListView({ books, initial }) {
 
         .sort-label {
           font-family: var(--mono);
-          font-size: 0.62rem;
+          font-size: var(--text-min);
           color: var(--muted);
           letter-spacing: 0.12em;
           white-space: nowrap;
@@ -220,7 +219,7 @@ function BookListView({ books, initial }) {
 
         .search-count {
           font-family: var(--mono);
-          font-size: 0.62rem;
+          font-size: var(--text-min);
           color: var(--muted);
           letter-spacing: 0.1em;
         }
@@ -322,7 +321,7 @@ function BookListView({ books, initial }) {
 
         .book-card-author {
           font-family: var(--mono);
-          font-size: 0.6rem;
+          font-size: var(--text-min);
           color: var(--muted);
           letter-spacing: 0.06em;
           margin-top: -0.5rem;
@@ -341,14 +340,14 @@ function BookListView({ books, initial }) {
 
         .book-card-year {
           font-family: var(--mono);
-          font-size: 0.6rem;
+          font-size: var(--text-min);
           color: var(--muted);
           letter-spacing: 0.06em;
         }
 
         .book-card-value {
           font-family: var(--mono);
-          font-size: 0.62rem;
+          font-size: var(--text-min);
           color: var(--coral);
           letter-spacing: 0.06em;
         }
@@ -370,7 +369,7 @@ function BookListView({ books, initial }) {
 
         .books-table th {
           font-family: var(--mono);
-          font-size: 0.6rem;
+          font-size: var(--text-min);
           font-weight: 400;
           letter-spacing: 0.18em;
           text-transform: uppercase;
@@ -428,7 +427,7 @@ function BookListView({ books, initial }) {
         }
         .td-author {
           font-family: var(--mono);
-          font-size: 0.65rem;
+          font-size: var(--text-min);
           color: var(--muted);
           letter-spacing: 0.04em;
         }
@@ -447,7 +446,7 @@ function BookListView({ books, initial }) {
           white-space: nowrap;
         }
         .td-value.none { color: var(--muted); }
-        .ai-mark { display: block; font-family: var(--mono); font-size: 0.5rem; letter-spacing: 0.12em;
+        .ai-mark { display: block; font-family: var(--mono); font-size: var(--text-min); letter-spacing: 0.12em;
           text-transform: uppercase; color: var(--muted); margin-top: 0.15rem; }
 
         .no-results {
@@ -469,7 +468,7 @@ function BookListView({ books, initial }) {
 
         .pagination-info {
           font-family: var(--mono);
-          font-size: 0.62rem;
+          font-size: var(--text-min);
           color: var(--muted);
           letter-spacing: 0.1em;
         }
@@ -482,7 +481,7 @@ function BookListView({ books, initial }) {
 
         .page-btn {
           font-family: var(--mono);
-          font-size: 0.68rem;
+          font-size: var(--text-min);
           letter-spacing: 0.06em;
           background: none;
           border: 1px solid var(--rule);
@@ -515,7 +514,7 @@ function BookListView({ books, initial }) {
 
         .filter-item label {
           font-family: var(--mono);
-          font-size: 0.55rem;
+          font-size: var(--text-min);
           font-weight: 400;
           letter-spacing: 0.15em;
           text-transform: uppercase;
@@ -530,14 +529,13 @@ function BookListView({ books, initial }) {
           background: var(--parchment);
           border: 1px solid var(--rule);
           padding: 0.4rem 0.6rem;
-          outline: none;
           min-width: 120px;
         }
         .filter-item select:focus { border-color: var(--coral); }
 
         .clear-filters {
           font-family: var(--mono);
-          font-size: 0.6rem;
+          font-size: var(--text-min);
           font-weight: 300;
           letter-spacing: 0.1em;
           text-transform: uppercase;
@@ -638,22 +636,22 @@ function BookListView({ books, initial }) {
       {showFilters && (
         <div className="filter-bar">
           <div className="filter-item">
-            <label>Language</label>
-            <select value={filterLang} onChange={handleFilterChange(setFilterLang)}>
+            <label htmlFor={`${uid}-lang`}>Language</label>
+            <select id={`${uid}-lang`} value={filterLang} onChange={handleFilterChange(setFilterLang)}>
               <option value="">All</option>
               {languages.map(l => <option key={l} value={l}>{l}</option>)}
             </select>
           </div>
           <div className="filter-item">
-            <label>Condition</label>
-            <select value={filterCondition} onChange={handleFilterChange(setFilterCondition)}>
+            <label htmlFor={`${uid}-condition`}>Condition</label>
+            <select id={`${uid}-condition`} value={filterCondition} onChange={handleFilterChange(setFilterCondition)}>
               <option value="">All</option>
               {conditions.map(c => <option key={c} value={c}>{c.replace(/_/g, ' ')}</option>)}
             </select>
           </div>
           <div className="filter-item">
-            <label>Format</label>
-            <select value={filterFormat} onChange={handleFilterChange(setFilterFormat)}>
+            <label htmlFor={`${uid}-format`}>Format</label>
+            <select id={`${uid}-format`} value={filterFormat} onChange={handleFilterChange(setFilterFormat)}>
               <option value="">All</option>
               {formats.map(f => <option key={f} value={f}>{f}</option>)}
             </select>

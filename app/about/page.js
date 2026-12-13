@@ -118,7 +118,7 @@ export default async function AboutPage() {
         .about-toc { position: sticky; top: 64px; align-self: start; display: flex; flex-direction: column; gap: .9rem;
           padding: 3.5rem 1.5rem 3rem 5rem; }
         .about-toc a {
-          font-family: var(--mono); font-size: 0.62rem;
+          font-family: var(--mono); font-size: var(--text-min);
           letter-spacing: 0.12em; text-transform: uppercase;
           color: var(--muted); text-decoration: none;
           transition: color 0.15s;
@@ -139,7 +139,7 @@ export default async function AboutPage() {
           color: var(--ink); margin: 0 0 1rem;
         }
         .about-section .kicker {
-          font-family: var(--mono); font-size: 0.6rem;
+          font-family: var(--mono); font-size: var(--text-min);
           letter-spacing: 0.14em; text-transform: uppercase;
           color: var(--coral); margin-bottom: 0.5rem;
         }
@@ -169,7 +169,7 @@ export default async function AboutPage() {
         .spec-cover { aspect-ratio: 2 / 3; border-radius: 2px; background: var(--warm-mid) center / cover no-repeat;
           box-shadow: 0 10px 22px rgba(0,0,0,.45); transition: transform .2s; }
         .spec:hover .spec-cover { transform: translateY(-4px); }
-        .spec-caption { font-family: var(--mono); font-size: .58rem; letter-spacing: .08em; color: var(--muted);
+        .spec-caption { font-family: var(--mono); font-size: var(--text-min); letter-spacing: .08em; color: var(--muted);
           margin-top: .55rem; line-height: 1.4; transition: color .15s; }
         .spec:hover .spec-caption { color: var(--coral); }
 
@@ -179,7 +179,7 @@ export default async function AboutPage() {
         .name-grid .spec { flex-basis: 128px; }
         .quote { margin: 1.6rem 0 1.2rem; padding: .2rem 0 .2rem 1.4rem; border-left: 1px solid var(--coral); max-width: 64ch; }
         .quote p { font-style: italic; color: var(--ink); margin: 0 0 .6rem; }
-        .quote cite { font-family: var(--mono); font-style: normal; font-size: .6rem; letter-spacing: .1em; color: var(--muted); }
+        .quote cite { font-family: var(--mono); font-style: normal; font-size: var(--text-min); letter-spacing: .1em; color: var(--muted); }
 
         /* Shelves through time */
         .tl { margin: 2rem 0 .6rem; overflow-x: auto; padding-bottom: .4rem; scrollbar-width: thin;
@@ -187,7 +187,7 @@ export default async function AboutPage() {
         .tl-row { display: flex; align-items: flex-end; gap: 6px; height: 170px; min-width: max-content; }
         .tl-col { width: 44px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
           height: 100%; text-decoration: none; color: inherit; }
-        .tl-count { font-family: var(--mono); font-size: .58rem; color: var(--muted); margin-bottom: .3rem; transition: color .15s; }
+        .tl-count { font-family: var(--mono); font-size: var(--text-min); color: var(--muted); margin-bottom: .3rem; transition: color .15s; }
         .tl-bar { width: 100%; background: var(--coral); opacity: .55; border-radius: 1px 1px 0 0; transition: opacity .15s; }
         .tl-col.antique .tl-bar { background: #b9ad98; }
         a.tl-col:hover .tl-bar { opacity: 1; }
@@ -195,15 +195,15 @@ export default async function AboutPage() {
         .tl-gap { width: 26px; align-self: flex-end; text-align: center; font-family: var(--serif); color: var(--rule);
           padding-bottom: .1rem; }
         .tl-axis { display: flex; gap: 6px; min-width: max-content; border-top: 1px solid var(--rule); padding-top: .45rem; }
-        .tl-axis span { width: 44px; text-align: center; font-family: var(--mono); font-size: .55rem; letter-spacing: .04em;
+        .tl-axis span { width: 44px; text-align: center; font-family: var(--mono); font-size: var(--text-min); letter-spacing: .04em;
           color: var(--muted); }
         .tl-axis span.gap { width: 26px; }
-        .tl-note { font-family: var(--mono); font-size: .6rem; letter-spacing: .08em; color: var(--muted); }
+        .tl-note { font-family: var(--mono); font-size: var(--text-min); letter-spacing: .08em; color: var(--muted); }
 
         /* Classification tree */
         .tree { margin: 1.4rem 0 1.8rem; font-family: var(--serif); }
         .tree-root { font-size: 1.05rem; color: var(--ink); }
-        .tree-root small { font-family: var(--mono); font-size: .58rem; letter-spacing: .12em; text-transform: uppercase;
+        .tree-root small { font-family: var(--mono); font-size: var(--text-min); letter-spacing: .12em; text-transform: uppercase;
           color: var(--muted); margin-left: .6rem; }
         .tree-level { margin-left: .55rem; padding-left: 1.2rem; border-left: 1px solid var(--rule); }
         .tree-level > .tree-root { padding-top: .7rem; }
@@ -212,7 +212,7 @@ export default async function AboutPage() {
         .tree-genres li::before { content: ''; position: absolute; left: -1.2rem; top: 1rem; width: .9rem; border-top: 1px solid var(--rule); }
         .tree-genres a { color: var(--ink); text-decoration: none; font-size: 1rem; transition: color .15s; }
         .tree-genres a:hover { color: var(--coral); }
-        .tree-genres span { font-family: var(--mono); font-size: .6rem; color: var(--muted); margin-left: .5rem; }
+        .tree-genres span { font-family: var(--mono); font-size: var(--text-min); color: var(--muted); margin-left: .5rem; }
         .tree-genres li.empty a { color: var(--muted); }
 
         .contact-card {
@@ -222,7 +222,7 @@ export default async function AboutPage() {
           background: var(--warm-mid);
         }
         .contact-label {
-          font-family: var(--mono); font-size: 0.58rem;
+          font-family: var(--mono); font-size: var(--text-min);
           letter-spacing: 0.14em; text-transform: uppercase;
           color: var(--muted); margin-bottom: 0.5rem;
         }

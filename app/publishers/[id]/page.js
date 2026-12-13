@@ -76,7 +76,7 @@ export default async function PublisherDetailPage({ params }) {
           padding: 1.4rem 5rem; border-bottom: 1px solid var(--rule);
         }
         .breadcrumb a, .breadcrumb span {
-          font-family: var(--mono); font-size: 0.62rem; letter-spacing: 0.12em;
+          font-family: var(--mono); font-size: var(--text-min); letter-spacing: 0.12em;
           text-transform: uppercase; text-decoration: none;
         }
         .breadcrumb a { color: var(--muted); transition: color 0.15s; }
@@ -90,7 +90,7 @@ export default async function PublisherDetailPage({ params }) {
           animation: fadeUp 0.5s ease both;
         }
         .pub-eyebrow {
-          font-family: var(--mono); font-size: 0.62rem; letter-spacing: 0.2em;
+          font-family: var(--mono); font-size: var(--text-min); letter-spacing: 0.2em;
           text-transform: uppercase; color: var(--coral); margin-bottom: 0.8rem;
         }
         .pub-name-title {
@@ -135,10 +135,10 @@ export default async function PublisherDetailPage({ params }) {
         }
         .book-row:hover .br-title { color: var(--coral); }
         .br-author {
-          font-family: var(--mono); font-size: 0.6rem; color: var(--muted);
+          font-family: var(--mono); font-size: var(--text-min); color: var(--muted);
           letter-spacing: 0.04em;
         }
-        .br-year { font-family: var(--mono); font-size: 0.65rem; color: var(--muted); }
+        .br-year { font-family: var(--mono); font-size: var(--text-min); color: var(--muted); }
         .br-value { font-family: var(--mono); font-size: 0.7rem; color: var(--coral); }
         .br-value.none { color: var(--muted); }
 

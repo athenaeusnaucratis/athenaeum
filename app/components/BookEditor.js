@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef, useState } from 'react'
+import { useRef, useState, useId } from 'react'
 import { useRouter } from 'next/navigation'
 import { usePrivateBook, privateBookChanged } from '@/lib/use-private-book'
 
@@ -35,6 +35,7 @@ const FIELDS = [
 ]
 
 export default function BookEditor({ book, authors, publisher, chefs, restaurants }) {
+  const uid = useId() // ties each label to its form control (htmlFor / id)
   const router = useRouter()
   const [editing, setEditing] = useState(false)
   // location is private: it is not in `book`, it comes from the owner-only route.
@@ -223,7 +224,7 @@ export default function BookEditor({ book, authors, publisher, chefs, restaurant
         }
         .author-row-remove:hover { color: var(--coral); }
         .author-add-btn {
-          font-family: var(--mono); font-size: 0.6rem; letter-spacing: 0.08em;
+          font-family: var(--mono); font-size: var(--text-min); letter-spacing: 0.08em;
           text-transform: uppercase; color: var(--muted);
           background: transparent; border: 1px dashed var(--rule);
           padding: 0.4rem 0.7rem; cursor: pointer; margin-top: 0.3rem;
@@ -235,9 +236,10 @@ export default function BookEditor({ book, authors, publisher, chefs, restaurant
       <div className="editor-grid">
         {FIELDS.map(f => (
           <div key={f.key} className={`editor-field${f.full ? ' full' : ''}`}>
-            <label>{f.label}{f.required ? ' *' : ''}</label>
+            <label htmlFor={`${uid}-${f.key}`}>{f.label}{f.required ? ' *' : ''}</label>
             {f.select ? (
               <select
+                id={`${uid}-${f.key}`}
                 value={form[f.key]}
                 disabled={f.key === 'location' && !locationKnown}
                 title={f.key === 'location' && !locationKnown ?'Location had not loaded when editing began; close and reopen Edit to change it.' : undefined}
@@ -249,12 +251,14 @@ export default function BookEditor({ book, authors, publisher, chefs, restaurant
               </select>
             ) : f.textarea ? (
               <textarea
+                id={`${uid}-${f.key}`}
                 value={form[f.key]}
                 onChange={e => setForm(p => ({ ...p, [f.key]: e.target.value }))}
                 rows={3}
               />
             ) : (
               <input
+                id={`${uid}-${f.key}`}
                 type={f.type ?? 'text'}
                 value={form[f.key]}
                 onChange={e => setForm(p => ({ ...p, [f.key]: e.target.value }))}
@@ -263,11 +267,13 @@ export default function BookEditor({ book, authors, publisher, chefs, restaurant
           </div>
         ))}
         <div className="editor-field full">
-          <label>Author{authorList.filter(Boolean).length > 1 ? 's' : ''}</label>
+          <label htmlFor={`${uid}-author-0`}>Author{authorList.filter(Boolean).length > 1 ? 's' : ''}</label>
           {authorList.map((a, i) => (
             <div key={i} className="author-row">
               <input
                 type="text"
+                id={`${uid}-author-${i}`}
+                aria-label={i === 0 ? undefined : `Co-author ${i + 1}`}
                 value={a}
                 onChange={e => updateAuthor(i, e.target.value)}
                 placeholder={i === 0 ? 'Primary author' : `Co-author ${i + 1}`}
@@ -280,11 +286,13 @@ export default function BookEditor({ book, authors, publisher, chefs, restaurant
           <button type="button" className="author-add-btn" onClick={addAuthor}>+ Add co-author</button>
         </div>
         <div className="editor-field full">
-          <label>Chef{chefList.filter(Boolean).length > 1 ? 's' : ''}</label>
+          <label htmlFor={`${uid}-chef-0`}>Chef{chefList.filter(Boolean).length > 1 ? 's' : ''}</label>
           {chefList.map((a, i) => (
             <div key={i} className="author-row">
               <input
                 type="text"
+                id={`${uid}-chef-${i}`}
+                aria-label={i === 0 ? undefined : `Chef ${i + 1}`}
                 value={a}
                 onChange={e => updateChef(i, e.target.value)}
                 placeholder={i === 0 ? 'Chef name' : `Chef ${i + 1}`}
@@ -297,11 +305,13 @@ export default function BookEditor({ book, authors, publisher, chefs, restaurant
           <button type="button" className="author-add-btn" onClick={addChef}>+ Add chef</button>
         </div>
         <div className="editor-field full">
-          <label>Translator{translatorList.filter(Boolean).length > 1 ? 's' : ''}</label>
+          <label htmlFor={`${uid}-translator-0`}>Translator{translatorList.filter(Boolean).length > 1 ? 's' : ''}</label>
           {translatorList.map((a, i) => (
             <div key={i} className="author-row">
               <input
                 type="text"
+                id={`${uid}-translator-${i}`}
+                aria-label={i === 0 ? undefined : `Translator ${i + 1}`}
                 value={a}
                 onChange={e => updateTranslator(i, e.target.value)}
                 placeholder={i === 0 ? 'Translator name' : `Translator ${i + 1}`}
@@ -314,8 +324,9 @@ export default function BookEditor({ book, authors, publisher, chefs, restaurant
           <button type="button" className="author-add-btn" onClick={addTranslator}>+ Add translator</button>
         </div>
         <div className="editor-field">
-          <label>Publisher</label>
+          <label htmlFor={`${uid}-publisher`}>Publisher</label>
           <input
+            id={`${uid}-publisher`}
             type="text"
             value={form.publisher}
             onChange={e => setForm(p => ({ ...p, publisher: e.target.value }))}
@@ -343,13 +354,13 @@ export default function BookEditor({ book, authors, publisher, chefs, restaurant
         </div>
       </div>
       <div className="editor-field full">
-        <label>Cover Photo</label>
+        <label htmlFor={`${uid}-cover`}>Cover Photo</label>
         <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
           <button type="button" className="save-btn" onClick={() => coverInputRef.current?.click()} disabled={uploadingCover}>
             {uploadingCover ? 'Uploading…' : 'Upload Cover'}
           </button>
-          <input ref={coverInputRef} type="file" accept="image/*" capture="environment" style={{ display: 'none' }} onChange={handleCoverUpload} />
-          {form.cover_image_url && <span style={{ fontFamily: 'DM Mono', fontSize: '0.6rem', color: '#9c8e7e' }}>✓ Cover set</span>}
+          <input id={`${uid}-cover`} ref={coverInputRef} type="file" accept="image/*" capture="environment" style={{ display: 'none' }} onChange={handleCoverUpload} />
+          {form.cover_image_url && <span style={{ fontFamily: 'DM Mono', fontSize: 'var(--text-min)', color: '#9c8e7e' }}>✓ Cover set</span>}
         </div>
       </div>
       <div className="editor-actions">

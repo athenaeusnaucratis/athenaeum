@@ -45,7 +45,7 @@ export default function PageBand({ eyebrow, title, subtitle, meta, stats = [], i
 
         .band-text { position: relative; z-index: 2; display: flex; flex-direction: column; justify-content: center;
           padding: 4rem 3rem 3.5rem 5rem; text-shadow: 0 1px 14px rgba(0,0,0,.9); animation: fadeUp .7s .1s ease both; }
-        .band-eyebrow { font-family: var(--mono); font-size: .65rem; letter-spacing: .22em; text-transform: uppercase;
+        .band-eyebrow { font-family: var(--mono); font-size: var(--text-min); letter-spacing: .22em; text-transform: uppercase;
           color: #ec8a63; margin-bottom: 1.4rem; }
         .band-title { font-family: var(--serif); font-size: clamp(2.8rem, 5vw, 4.4rem); font-weight: 300; line-height: 1;
           color: var(--ink); }
@@ -53,7 +53,7 @@ export default function PageBand({ eyebrow, title, subtitle, meta, stats = [], i
         .band-sub { font-family: var(--serif); font-style: italic; font-weight: 300; font-size: clamp(1.1rem, 1.8vw, 1.4rem);
           color: #b9ad98; margin-top: .7rem; max-width: 48ch; }
         .band-rule { width: 48px; height: 1px; background: var(--coral); margin: 1.6rem 0 1.1rem; }
-        .band-meta { font-family: var(--mono); font-size: .65rem; letter-spacing: .1em; color: #b9ad98; }
+        .band-meta { font-family: var(--mono); font-size: var(--text-min); letter-spacing: .1em; color: #b9ad98; }
 
         .band-stats { position: relative; z-index: 2; display: grid; grid-template-columns: 1fr 1fr; align-self: stretch;
           animation: fadeUp .7s .2s ease both; }
@@ -62,7 +62,7 @@ export default function PageBand({ eyebrow, title, subtitle, meta, stats = [], i
         .band-stat:nth-child(n+3) { border-bottom: none; }
         .band-stat-value { font-family: var(--serif); font-weight: 300; font-size: clamp(2.2rem, 3.6vw, 3.2rem); line-height: 1;
           color: var(--ink); text-shadow: 0 2px 20px rgba(0,0,0,.85); margin-bottom: .5rem; }
-        .band-stat-label { font-family: var(--sans); font-size: .62rem; letter-spacing: .18em; text-transform: uppercase; color: #b9ad98; }
+        .band-stat-label { font-family: var(--sans); font-size: var(--text-min); letter-spacing: .18em; text-transform: uppercase; color: #b9ad98; }
 
         @media (max-width: 1024px) {
           .band { grid-template-columns: 1fr; min-height: 0; }

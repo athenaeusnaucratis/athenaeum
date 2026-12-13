@@ -494,11 +494,11 @@ export default function LiveScanTool({ onComplete, onCancel }) {
           gap: 1rem; width: 100%;
         }
         .ls-header {
-          font-family: var(--mono); font-size: 0.6rem; letter-spacing: 0.14em;
+          font-family: var(--mono); font-size: var(--text-min); letter-spacing: 0.14em;
           text-transform: uppercase; color: var(--coral); text-align: center;
         }
         .ls-hint {
-          font-family: var(--mono); font-size: 0.58rem; color: var(--muted);
+          font-family: var(--mono); font-size: var(--text-min); color: var(--muted);
           text-align: center; line-height: 1.5;
         }
         .ls-stage {
@@ -522,7 +522,7 @@ export default function LiveScanTool({ onComplete, onCancel }) {
           display: flex; gap: 0.6rem; flex-wrap: wrap; justify-content: center;
         }
         .ls-loading {
-          font-family: var(--mono); font-size: 0.65rem; color: var(--muted);
+          font-family: var(--mono); font-size: var(--text-min); color: var(--muted);
           padding: 3rem 1rem; text-align: center;
         }
       `}</style>

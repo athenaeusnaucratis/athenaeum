@@ -383,11 +383,11 @@ export default function ScanTool({ imageSrc, onComplete, onCancel }) {
           gap: 1rem; width: 100%;
         }
         .scan-header {
-          font-family: var(--mono); font-size: 0.6rem; letter-spacing: 0.14em;
+          font-family: var(--mono); font-size: var(--text-min); letter-spacing: 0.14em;
           text-transform: uppercase; color: var(--coral); text-align: center;
         }
         .scan-hint {
-          font-family: var(--mono); font-size: 0.55rem; color: var(--muted);
+          font-family: var(--mono); font-size: var(--text-min); color: var(--muted);
           text-align: center; line-height: 1.5;
         }
         .scan-container {
@@ -409,14 +409,14 @@ export default function ScanTool({ imageSrc, onComplete, onCancel }) {
         }
         .scan-corner:active { cursor: grabbing; }
         .scan-corner-label {
-          font-family: var(--mono); font-size: 9px; fill: #fff;
+          font-family: var(--mono); font-size: var(--text-min); fill: #fff;
           pointer-events: none;
         }
         .scan-actions {
           display: flex; gap: 0.6rem; flex-wrap: wrap; justify-content: center;
         }
         .scan-processing {
-          font-family: var(--mono); font-size: 0.6rem; color: var(--coral);
+          font-family: var(--mono); font-size: var(--text-min); color: var(--coral);
           text-align: center;
         }
       `}</style>

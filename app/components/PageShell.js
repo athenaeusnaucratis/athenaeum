@@ -82,7 +82,7 @@ export default function PageShell({ active, children }) {
 
         .page-eyebrow {
           font-family: var(--mono);
-          font-size: 0.62rem;
+          font-size: var(--text-min);
           letter-spacing: 0.2em;
           text-transform: uppercase;
           color: var(--coral);
@@ -115,7 +115,7 @@ export default function PageShell({ active, children }) {
 
         .page-header-stat-label {
           font-family: var(--mono);
-          font-size: 0.58rem;
+          font-size: var(--text-min);
           letter-spacing: 0.15em;
           text-transform: uppercase;
           color: var(--muted);
@@ -135,7 +135,7 @@ export default function PageShell({ active, children }) {
 
         .section-label {
           font-family: var(--mono);
-          font-size: 0.6rem;
+          font-size: var(--text-min);
           font-weight: 400;
           letter-spacing: 0.15em;
           text-transform: uppercase;
@@ -163,7 +163,7 @@ export default function PageShell({ active, children }) {
           .page-content { padding: 0 1.25rem 3rem; }
           .page-title { font-size: 2rem; }
           /* Keep +ADD visible on mobile, but tighter */
-          .nav-add { padding: 0.35rem 0.7rem; font-size: 0.62rem; letter-spacing: 0.06em; }
+          .nav-add { padding: 0.35rem 0.7rem; font-size: var(--text-min); letter-spacing: 0.06em; }
         }
       `}</style>
 

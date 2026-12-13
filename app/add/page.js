@@ -18,7 +18,7 @@ export default async function AddBookPage() {
 
         .add-eyebrow {
           font-family: var(--mono);
-          font-size: 0.62rem;
+          font-size: var(--text-min);
           letter-spacing: 0.2em;
           text-transform: uppercase;
           color: var(--coral);
@@ -36,7 +36,7 @@ export default async function AddBookPage() {
 
         .add-subtitle {
           font-family: var(--mono);
-          font-size: 0.65rem;
+          font-size: var(--text-min);
           color: var(--muted);
           letter-spacing: 0.1em;
           margin-top: 0.8rem;
@@ -70,7 +70,7 @@ export default async function AddBookPage() {
 
         .flow-warning {
           font-family: var(--mono);
-          font-size: 0.68rem;
+          font-size: var(--text-min);
           color: var(--muted);
           font-style: italic;
         }
@@ -139,7 +139,7 @@ export default async function AddBookPage() {
 
         .field label {
           font-family: var(--mono);
-          font-size: 0.6rem;
+          font-size: var(--text-min);
           font-weight: 400;
           letter-spacing: 0.12em;
           text-transform: uppercase;
@@ -154,7 +154,6 @@ export default async function AddBookPage() {
           border: none;
           border-bottom: 1px solid var(--rule);
           padding: 0.4rem 0;
-          outline: none;
           transition: border-color 0.2s ease;
           width: 100%;
         }
@@ -192,7 +191,7 @@ export default async function AddBookPage() {
         /* ── BUTTONS ── */
         .btn-primary {
           font-family: var(--mono);
-          font-size: 0.65rem;
+          font-size: var(--text-min);
           font-weight: 400;
           letter-spacing: 0.1em;
           text-transform: uppercase;
@@ -209,7 +208,7 @@ export default async function AddBookPage() {
 
         .btn-secondary {
           font-family: var(--mono);
-          font-size: 0.65rem;
+          font-size: var(--text-min);
           font-weight: 400;
           letter-spacing: 0.1em;
           text-transform: uppercase;
@@ -224,7 +223,7 @@ export default async function AddBookPage() {
 
         .btn-ghost {
           font-family: var(--mono);
-          font-size: 0.62rem;
+          font-size: var(--text-min);
           font-weight: 300;
           letter-spacing: 0.06em;
           color: var(--muted);

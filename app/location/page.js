@@ -90,7 +90,7 @@ export default async function LocationPage() {
         .loc-card:hover .loc-arrow { color: var(--coral); transform: translateX(4px); }
 
         .unassigned-note {
-          font-family: var(--mono); font-size: 0.65rem; color: var(--muted);
+          font-family: var(--mono); font-size: var(--text-min); color: var(--muted);
           padding: 1.5rem 5rem; letter-spacing: 0.06em;
         }
         .empty-state {
@@ -109,7 +109,7 @@ export default async function LocationPage() {
           <div className="page-eyebrow">Browse by</div>
           <h1 className="page-title" style={{ fontStyle: 'italic' }}>Location</h1>
           <div style={{
-            fontFamily: 'var(--mono)', fontSize: '0.65rem',
+            fontFamily: 'var(--mono)', fontSize: 'var(--text-min)',
             color: 'var(--muted)', letterSpacing: '0.1em', marginTop: '0.8rem',
           }}>
             {locations.length} locations · {totalBooks} books assigned

@@ -14,7 +14,7 @@ export default function Footer() {
           gap: 1rem;
           flex-wrap: wrap;
           font-family: var(--mono);
-          font-size: 0.6rem;
+          font-size: var(--text-min);
           letter-spacing: 0.12em;
           text-transform: uppercase;
           color: var(--muted);

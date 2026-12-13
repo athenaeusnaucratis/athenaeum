@@ -1,7 +1,7 @@
 'use client'
 
 import { fileAs } from '@/lib/author-sort.mjs'
-import { useState } from 'react'
+import { useState, useId } from 'react'
 import { useRouter } from 'next/navigation'
 
 const FIELDS = [
@@ -15,6 +15,7 @@ const FIELDS = [
 ]
 
 export default function AuthorEditor({ author }) {
+  const uid = useId() // ties each label to its form control (htmlFor / id)
   const router = useRouter()
   const [editing, setEditing] = useState(false)
   const [form, setForm] = useState({
@@ -73,15 +74,17 @@ export default function AuthorEditor({ author }) {
       <div className="editor-grid">
         {FIELDS.map(f => (
           <div key={f.key} className={`editor-field${f.full ? ' full' : ''}`}>
-            <label>{f.label}{f.required ? ' *' : ''}</label>
+            <label htmlFor={`${uid}-${f.key}`}>{f.label}{f.required ? ' *' : ''}</label>
             {f.textarea ? (
               <textarea
+                id={`${uid}-${f.key}`}
                 value={form[f.key]}
                 onChange={e => setForm(p => ({ ...p, [f.key]: e.target.value }))}
                 rows={f.key === 'bio' ? 5 : 3}
               />
             ) : (
               <input
+                id={`${uid}-${f.key}`}
                 type={f.type ?? 'text'}
                 value={form[f.key]}
                 onChange={e => setForm(p => ({ ...p, [f.key]: e.target.value }))}

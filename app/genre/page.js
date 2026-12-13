@@ -86,14 +86,14 @@ export default async function CategoryPage() {
     <PageShell active="/genre">
       <style>{`
         .shelves { padding: 1rem 0 3rem; }
-        .shelves-note { font-family: var(--mono); font-size: .6rem; letter-spacing: .1em; color: var(--muted);
+        .shelves-note { font-family: var(--mono); font-size: var(--text-min); letter-spacing: .1em; color: var(--muted);
           padding: 1.6rem 5rem 0; }
         ${SHELF_CSS}
 
         .shelf-subs { display: flex; flex-wrap: wrap; gap: .5rem 1.6rem; margin-top: 1.4rem; padding-top: 1.1rem;
           border-top: 1px solid var(--rule); }
         .shelf-sub { font-family: var(--serif); font-size: .92rem; color: var(--ink); text-decoration: none; transition: color .15s; }
-        .shelf-sub span { font-family: var(--mono); font-size: .6rem; color: var(--muted); margin-left: .35rem; }
+        .shelf-sub span { font-family: var(--mono); font-size: var(--text-min); color: var(--muted); margin-left: .35rem; }
         .shelf-sub:hover { color: var(--coral); }
 
         .shelves-empty { padding: 1.8rem 5rem 0; font-family: var(--serif); font-style: italic; font-size: .95rem; color: var(--muted); }

@@ -49,13 +49,13 @@ export default function CuisinePicker({ bookId, initialCuisines }) {
         .cui-picker-wrap { margin-top: 2rem; }
         .cui-section-label {
           font-family: var(--mono);
-          font-size: 0.6rem; letter-spacing: 0.14em;
+          font-size: var(--text-min); letter-spacing: 0.14em;
           text-transform: uppercase; color: var(--muted);
           margin-bottom: 0.75rem;
         }
         .cui-active { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.75rem; }
         .cui-chip {
-          font-family: var(--mono); font-size: 0.65rem;
+          font-family: var(--mono); font-size: var(--text-min);
           letter-spacing: 0.08em;
           padding: 0.35rem 0.8rem;
           border: 1px solid var(--coral);
@@ -63,7 +63,7 @@ export default function CuisinePicker({ bookId, initialCuisines }) {
           background: transparent;
         }
         .edit-cui-btn {
-          font-family: var(--mono); font-size: 0.6rem; font-weight: 300;
+          font-family: var(--mono); font-size: var(--text-min); font-weight: 300;
           letter-spacing: 0.1em; text-transform: uppercase;
           color: var(--muted); background: transparent;
           border: none; cursor: pointer; padding: 0;
@@ -76,7 +76,7 @@ export default function CuisinePicker({ bookId, initialCuisines }) {
         }
         .cui-list { display: flex; flex-wrap: wrap; gap: 0.4rem; }
         .cui-opt {
-          font-family: var(--mono); font-size: 0.6rem;
+          font-family: var(--mono); font-size: var(--text-min);
           padding: 0.3rem 0.7rem;
           border: 1px solid var(--rule);
           background: transparent; color: var(--muted);
@@ -92,11 +92,11 @@ export default function CuisinePicker({ bookId, initialCuisines }) {
           font-family: var(--mono); font-size: 0.7rem;
           color: var(--ink); background: transparent; border: none;
           border-bottom: 1px solid var(--rule);
-          padding: 0.3rem 0; outline: none; width: 160px;
+          padding: 0.3rem 0; width: 160px;
         }
         .cui-new-form input:focus { border-bottom-color: var(--coral); }
         .cui-new-form button {
-          font-family: var(--mono); font-size: 0.6rem;
+          font-family: var(--mono); font-size: var(--text-min);
           letter-spacing: 0.1em; text-transform: uppercase;
           color: var(--ink); background: var(--coral); border: none;
           padding: 0.4rem 0.8rem; cursor: pointer;

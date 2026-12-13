@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useId } from 'react'
 import { useRouter } from 'next/navigation'
 
 const FIELDS = [
@@ -16,6 +16,7 @@ const FIELDS = [
 ]
 
 export default function ChefEditor({ chef }) {
+  const uid = useId() // ties each label to its form control (htmlFor / id)
   const router = useRouter()
   const [editing, setEditing] = useState(false)
   const [form, setForm] = useState({
@@ -54,7 +55,7 @@ export default function ChefEditor({ chef }) {
   if (!editing) {
     return (
       <button onClick={() => setEditing(true)} style={{
-        fontFamily: 'var(--mono)', fontSize: '0.65rem', letterSpacing: '0.08em',
+        fontFamily: 'var(--mono)', fontSize: 'var(--text-min)', letterSpacing: '0.08em',
         textTransform: 'uppercase', color: 'var(--muted)', background: 'transparent',
         border: '1px solid var(--rule)', padding: '0.45rem 0.9rem', cursor: 'pointer',
       }}>
@@ -73,13 +74,13 @@ export default function ChefEditor({ chef }) {
         .ce-field { display: flex; flex-direction: column; gap: 0.3rem; }
         .ce-field.full { grid-column: 1 / -1; }
         .ce-field label {
-          font-family: var(--mono); font-size: 0.55rem;
+          font-family: var(--mono); font-size: var(--text-min);
           letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted);
         }
         .ce-field input, .ce-field textarea {
           font-family: var(--serif); font-size: 1rem; color: var(--ink);
           background: transparent; border: none; border-bottom: 1px solid var(--rule);
-          padding: 0.3rem 0; outline: none; width: 100%;
+          padding: 0.3rem 0; width: 100%;
         }
         .ce-field textarea { border: 1px solid var(--rule); padding: 0.5rem; resize: vertical; min-height: 80px; }
         .ce-field input:focus, .ce-field textarea:focus { border-color: var(--coral); }
@@ -88,23 +89,23 @@ export default function ChefEditor({ chef }) {
       <div className="ce-grid">
         {FIELDS.map(f => (
           <div key={f.key} className={`ce-field${f.full ? ' full' : ''}`}>
-            <label>{f.label}{f.required ? ' *' : ''}</label>
+            <label htmlFor={`${uid}-${f.key}`}>{f.label}{f.required ? ' *' : ''}</label>
             {f.textarea ? (
-              <textarea value={form[f.key]} onChange={e => setForm(p => ({ ...p, [f.key]: e.target.value }))} rows={3} />
+              <textarea id={`${uid}-${f.key}`} value={form[f.key]} onChange={e => setForm(p => ({ ...p, [f.key]: e.target.value }))} rows={3} />
             ) : (
-              <input type={f.type || 'text'} value={form[f.key]} onChange={e => setForm(p => ({ ...p, [f.key]: e.target.value }))} />
+              <input id={`${uid}-${f.key}`} type={f.type || 'text'} value={form[f.key]} onChange={e => setForm(p => ({ ...p, [f.key]: e.target.value }))} />
             )}
           </div>
         ))}
       </div>
       <div style={{ display: 'flex', gap: '1rem', marginTop: '1.5rem' }}>
         <button onClick={handleSave} disabled={saving} style={{
-          fontFamily: 'var(--mono)', fontSize: '0.65rem', letterSpacing: '0.08em',
+          fontFamily: 'var(--mono)', fontSize: 'var(--text-min)', letterSpacing: '0.08em',
           textTransform: 'uppercase', color: 'var(--parchment)', background: 'var(--coral)',
           border: 'none', padding: '0.6rem 1.2rem', cursor: 'pointer',
         }}>{saving ? 'Saving…' : 'Save'}</button>
         <button onClick={() => setEditing(false)} style={{
-          fontFamily: 'var(--mono)', fontSize: '0.65rem', color: 'var(--muted)',
+          fontFamily: 'var(--mono)', fontSize: 'var(--text-min)', color: 'var(--muted)',
           background: 'transparent', border: 'none', cursor: 'pointer',
         }}>Cancel</button>
       </div>

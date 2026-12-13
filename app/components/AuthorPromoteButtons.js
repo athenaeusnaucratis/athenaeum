@@ -39,7 +39,7 @@ export default function AuthorPromoteButtons({ authorId }) {
           onClick={promoteToChef}
           disabled={busy}
           style={{
-            fontFamily: 'var(--mono)', fontSize: '0.6rem', letterSpacing: '0.08em',
+            fontFamily: 'var(--mono)', fontSize: 'var(--text-min)', letterSpacing: '0.08em',
             textTransform: 'uppercase', color: 'var(--muted)', background: 'transparent',
             border: '1px solid var(--rule)', padding: '0.4rem 0.8rem', cursor: 'pointer',
           }}
@@ -48,7 +48,7 @@ export default function AuthorPromoteButtons({ authorId }) {
         </button>
       </div>
       {message && (
-        <p style={{ fontFamily: 'var(--mono)', fontSize: '0.65rem', color: 'var(--coral)', marginTop: '0.6rem' }}>
+        <p style={{ fontFamily: 'var(--mono)', fontSize: 'var(--text-min)', color: 'var(--coral)', marginTop: '0.6rem' }}>
           {message}
         </p>
       )}
