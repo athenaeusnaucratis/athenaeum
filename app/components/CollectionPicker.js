@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { fetchJson } from '@/lib/read-json.mjs'
 
 export default function CollectionPicker({ bookId, initialCollections }) {
   const [all, setAll] = useState([])
@@ -10,18 +11,19 @@ export default function CollectionPicker({ bookId, initialCollections }) {
 
   useEffect(() => {
     if (showPicker && all.length === 0) {
-      fetch('/api/collections').then(r => r.json()).then(setAll)
+      fetchJson('/api/collections').then(({ ok, json }) => { if (ok && Array.isArray(json)) setAll(json) })
     }
   }, [showPicker])
 
   async function toggle(col) {
     const isActive = active.some(c => c.id === col.id)
     const method = isActive ? 'DELETE' : 'POST'
-    await fetch(`/api/books/${bookId}/collections`, {
+    const { ok, json } = await fetchJson(`/api/books/${bookId}/collections`, {
       method,
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ collection_id: col.id }),
     })
+    if (!ok) { alert(json.error || 'The collection could not be changed.'); return }
     if (isActive) {
       setActive(prev => prev.filter(c => c.id !== col.id))
     } else {
@@ -32,13 +34,12 @@ export default function CollectionPicker({ bookId, initialCollections }) {
   async function handleCreate(e) {
     e.preventDefault()
     if (!newName.trim()) return
-    const res = await fetch('/api/collections', {
+    const { ok, json: col } = await fetchJson('/api/collections', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ name: newName.trim() }),
     })
-    if (!res.ok) return
-    const col = await res.json()
+    if (!ok) { alert(col.error || 'The collection could not be created.'); return }
     setAll(prev => [...prev, col].sort((a, b) => a.name.localeCompare(b.name)))
     setNewName('')
     await toggle(col)

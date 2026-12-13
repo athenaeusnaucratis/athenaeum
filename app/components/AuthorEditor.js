@@ -3,6 +3,7 @@
 import { fileAs } from '@/lib/author-sort.mjs'
 import { useState, useId } from 'react'
 import { useRouter } from 'next/navigation'
+import { fetchJson } from '@/lib/read-json.mjs'
 
 const FIELDS = [
   { key: 'full_name', label: 'Full Name', required: true },
@@ -45,14 +46,13 @@ export default function AuthorEditor({ author }) {
       notes: form.notes.trim() || null,
     }
 
-    const res = await fetch(`/api/authors/${author.id}`, {
+    const { ok, json } = await fetchJson(`/api/authors/${author.id}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
     })
     setSaving(false)
-    if (!res.ok) {
-      const json = await res.json()
+    if (!ok) {
       setError(json.error ?? 'Failed to save.')
       return
     }

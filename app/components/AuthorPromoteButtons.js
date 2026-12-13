@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { readJson } from '@/lib/read-json.mjs'
 
 export default function AuthorPromoteButtons({ authorId }) {
   const router = useRouter()
@@ -17,7 +18,7 @@ export default function AuthorPromoteButtons({ authorId }) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ target: 'chef' }),
       })
-      const json = await res.json()
+      const json = await readJson(res)
       if (!res.ok) {
         setMessage(json.error || 'Failed')
         setBusy(false)

@@ -3,8 +3,10 @@ import { supabase, supabaseAdmin } from '@/lib/supabase'
 import { uploadToCloudinary, deleteFromCloudinary } from '@/lib/cloudinary'
 import { storagePathKind } from '@/lib/book-files.mjs'
 import { errorResponse } from '@/lib/api-error.mjs'
+import { coverAfterDelete } from '@/lib/cover-after-delete.mjs'
 
 const MAX_IMAGES = 4
+const WHERE = '/api/books/[id]/images'
 
 // Reads use the public client: book_images has a public read policy, and the
 // service-role key is not set on Preview deployments.
@@ -28,11 +30,12 @@ async function _POST(request, { params }) {
   if (!file) return Response.json({ error: 'No file provided' }, { status: 400 })
 
   // Check current image count
-  const { data: existing } = await supabaseAdmin
+  const { data: existing, error: existingError } = await supabaseAdmin
     .from('book_images')
     .select('id')
     .eq('book_id', id)
 
+  if (existingError) return errorResponse(WHERE, existingError)
   if ((existing?.length ?? 0) >= MAX_IMAGES) {
     return Response.json({ error: `Maximum ${MAX_IMAGES} images allowed` }, { status: 400 })
   }
@@ -86,11 +89,14 @@ async function _POST(request, { params }) {
   if (insertErr) return errorResponse('/api/books/[id]/images', insertErr)
 
   // If this is the first image (cover), also update the book's cover_image_url
+  // The photo is saved either way; a failed pointer update is logged, not sent
+  // back as a failed upload.
   if (isCover) {
-    await supabaseAdmin
+    const { error: coverError } = await supabaseAdmin
       .from('books')
       .update({ cover_image_url: imageUrl })
       .eq('id', id)
+    if (coverError) console.error(`${WHERE} POST: photo saved, cover pointer not updated`, coverError.message)
   }
 
   return Response.json(img, { status: 201 })
@@ -102,53 +108,58 @@ async function _DELETE(request, { params }) {
 
   if (!image_id) return Response.json({ error: 'image_id required' }, { status: 400 })
 
-  // Get the image record
-  const { data: img } = await supabaseAdmin
+  const { data: img, error: imgError } = await supabaseAdmin
     .from('book_images')
     .select('*')
     .eq('id', image_id)
     .eq('book_id', id)
-    .single()
-
+    .maybeSingle()
+  if (imgError) return errorResponse(WHERE, imgError)
   if (!img) return Response.json({ error: 'Image not found' }, { status: 404 })
 
-  // Delete from storage
-  // Supabase paths are stored as "supabase:<path>" or bare "<book id>/<file>";
-  // anything outside this book's own folder is left alone.
-  const file = storagePathKind(img.storage_path, id)
-  if (file?.kind === 'supabase') await supabaseAdmin.storage.from('covers').remove([file.path])
-  else if (file?.kind === 'cloudinary') await deleteFromCloudinary(file.id)
+  const { data: book, error: bookError } = await supabaseAdmin
+    .from('books')
+    .select('cover_image_url')
+    .eq('id', id)
+    .maybeSingle()
+  if (bookError) return errorResponse(WHERE, bookError)
 
-  // Delete record
-  await supabaseAdmin.from('book_images').delete().eq('id', image_id)
+  // The row goes first: a failed file delete then leaves an unused file, never
+  // a page pointing at a missing image.
+  const { error: deleteError } = await supabaseAdmin.from('book_images').delete().eq('id', image_id)
+  if (deleteError) return errorResponse(WHERE, deleteError)
 
-  // If this was the cover, promote the next image
-  if (img.is_cover) {
-    const { data: remaining } = await supabaseAdmin
-      .from('book_images')
-      .select('*')
-      .eq('book_id', id)
-      .order('sort_order')
-      .limit(1)
+  // Repair only what pointed at this photo (lib/cover-after-delete.mjs). A
+  // cropped cover from "Upload Cover" stays.
+  const { data: remaining, error: remainingError } = await supabaseAdmin
+    .from('book_images')
+    .select('id, image_url, is_cover, sort_order')
+    .eq('book_id', id)
+  if (remainingError) return errorResponse(WHERE, remainingError)
 
-    if (remaining?.[0]) {
-      await supabaseAdmin
-        .from('book_images')
-        .update({ is_cover: true })
-        .eq('id', remaining[0].id)
-      await supabaseAdmin
-        .from('books')
-        .update({ cover_image_url: remaining[0].image_url })
-        .eq('id', id)
-    } else {
-      await supabaseAdmin
-        .from('books')
-        .update({ cover_image_url: null })
-        .eq('id', id)
-    }
+  const next = coverAfterDelete({ coverUrl: book?.cover_image_url ?? null, deleted: img, remaining })
+  if (next.promoteId) {
+    const { error } = await supabaseAdmin.from('book_images').update({ is_cover: true }).eq('id', next.promoteId)
+    if (error) return errorResponse(WHERE, error)
+  }
+  if (book && next.coverUrl !== book.cover_image_url) {
+    const { error } = await supabaseAdmin.from('books').update({ cover_image_url: next.coverUrl }).eq('id', id)
+    if (error) return errorResponse(WHERE, error)
   }
 
-  return Response.json({ ok: true })
+  // Then the file. Supabase paths are stored as "supabase:<path>" or bare
+  // "<book id>/<file>"; anything outside this book's own folder is left alone.
+  const file = storagePathKind(img.storage_path, id)
+  let fileDeleted = true
+  if (file?.kind === 'supabase') {
+    const { error } = await supabaseAdmin.storage.from('covers').remove([file.path])
+    if (error) { fileDeleted = false; console.error(`${WHERE} DELETE: row deleted, storage file kept`, file.path, error.message) }
+  } else if (file?.kind === 'cloudinary') {
+    const r = await deleteFromCloudinary(file.id).catch(e => ({ ok: false, result: e.message }))
+    if (!r.ok) { fileDeleted = false; console.error(`${WHERE} DELETE: row deleted, Cloudinary file kept`, file.id, r.result) }
+  }
+
+  return Response.json({ ok: true, cover_image_url: next.coverUrl, fileDeleted })
 }
 
 export const POST = withRevalidate(_POST)

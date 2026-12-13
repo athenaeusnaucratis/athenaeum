@@ -2,6 +2,7 @@
 
 import { useState, useRef } from 'react'
 import { useRouter } from 'next/navigation'
+import { readJson } from '@/lib/read-json.mjs'
 
 // Fields shown in the preview panel, in the same order as the meta grid on the book page
 const FIELD_ORDER = [
@@ -82,7 +83,7 @@ export default function CopyrightPageScanner({ book, publisher }) {
         method: 'POST',
         body: fd,
       })
-      const json = await res.json()
+      const json = await readJson(res)
       if (!res.ok) throw new Error(json.error || 'Scan failed')
       setExtracted(json.extracted)
       // Default: check fields that are empty on the book AND non-empty in the scan

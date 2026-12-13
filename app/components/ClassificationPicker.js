@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { fetchJson } from '@/lib/read-json.mjs'
 
 export default function ClassificationPicker({ bookId, initialClasses }) {
   const [tree, setTree] = useState([])
@@ -10,7 +11,7 @@ export default function ClassificationPicker({ bookId, initialClasses }) {
 
   useEffect(() => {
     if (showPicker && tree.length === 0) {
-      fetch('/api/classes').then(r => r.json()).then(setTree)
+      fetchJson('/api/classes').then(({ ok, json }) => { if (ok && Array.isArray(json)) setTree(json) })
     }
   }, [showPicker, tree.length])
 
@@ -20,18 +21,19 @@ export default function ClassificationPicker({ bookId, initialClasses }) {
   async function toggle(cls) {
     const active_ = isActive(cls.id)
     const method = active_ ? 'DELETE' : 'POST'
-    await fetch(`/api/books/${bookId}/classes`, {
+    const { ok, json } = await fetchJson(`/api/books/${bookId}/classes`, {
       method,
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ class_id: cls.id }),
     })
+    if (!ok) { alert(json.error || 'The class could not be changed.'); return }
     if (active_) {
       setActive(prev => prev.filter(c => c.id !== cls.id))
     } else {
       setActive(prev => [...prev, { ...cls, is_primary: prev.length === 0 }])
       // Server sets primary=false by default; if this is the first class, make it primary.
       if (active.length === 0) {
-        await fetch(`/api/books/${bookId}/classes`, {
+        await fetchJson(`/api/books/${bookId}/classes`, {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ class_id: cls.id }),
@@ -41,11 +43,12 @@ export default function ClassificationPicker({ bookId, initialClasses }) {
   }
 
   async function markPrimary(cls) {
-    await fetch(`/api/books/${bookId}/classes`, {
+    const { ok, json } = await fetchJson(`/api/books/${bookId}/classes`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ class_id: cls.id }),
     })
+    if (!ok) { alert(json.error || 'The primary class could not be changed.'); return }
     setActive(prev => prev.map(c => ({ ...c, is_primary: c.id === cls.id })))
   }
 

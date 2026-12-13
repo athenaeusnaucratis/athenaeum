@@ -3,6 +3,7 @@
 import { useRef, useState, useId } from 'react'
 import { useRouter } from 'next/navigation'
 import { usePrivateBook, privateBookChanged } from '@/lib/use-private-book'
+import { fetchJson } from '@/lib/read-json.mjs'
 
 const FIELDS = [
   { key: 'title', label: 'Title', full: true, required: true },
@@ -126,10 +127,9 @@ export default function BookEditor({ book, authors, publisher, chefs, restaurant
     setError(null)
     const fd = new FormData()
     fd.append('file', file)
-    const res = await fetch(`/api/books/${book.id}/cover`, { method: 'POST', body: fd })
-    const json = await res.json()
+    const { ok, json } = await fetchJson(`/api/books/${book.id}/cover`, { method: 'POST', body: fd })
     setUploadingCover(false)
-    if (!res.ok) { setError(json.error ?? 'Upload failed'); return }
+    if (!ok) { setError(json.error ?? 'Upload failed'); return }
     setForm(p => ({ ...p, cover_image_url: json.cover_image_url }))
     router.refresh()
   }
@@ -150,14 +150,13 @@ export default function BookEditor({ book, authors, publisher, chefs, restaurant
     }
     if (!locationKnown) delete payload.location
 
-    const res = await fetch(`/api/books/${book.id}`, {
+    const { ok, json } = await fetchJson(`/api/books/${book.id}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
     })
-    const json = await res.json()
     setSaving(false)
-    if (!res.ok) { setError(json.error ?? 'Failed to save.'); return }
+    if (!ok) { setError(json.error ?? 'Failed to save.'); return }
     setEditing(false)
     privateBookChanged(book.id)
     router.refresh()

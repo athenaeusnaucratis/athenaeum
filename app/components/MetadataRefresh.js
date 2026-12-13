@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { readJson } from '@/lib/read-json.mjs'
 
 export default function MetadataRefresh({ bookId, authorId }) {
   const router = useRouter()
@@ -17,7 +18,7 @@ export default function MetadataRefresh({ bookId, authorId }) {
     setResult(null)
     try {
       const res = await fetch(endpoint, { method: 'POST' })
-      const data = await res.json()
+      const data = await readJson(res)
       if (!res.ok) throw new Error(data.error ?? 'Failed')
       setResult(data)
       setStatus('done')

@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { fetchJson } from '@/lib/read-json.mjs'
 
 export default function DeleteBook({ bookId }) {
   const router = useRouter()
@@ -10,12 +11,13 @@ export default function DeleteBook({ bookId }) {
 
   async function handleDelete() {
     setDeleting(true)
-    const res = await fetch(`/api/books/${bookId}`, { method: 'DELETE' })
-    if (res.ok) {
+    const { ok, json } = await fetchJson(`/api/books/${bookId}`, { method: 'DELETE' })
+    if (ok) {
       router.push('/collection')
     } else {
       setDeleting(false)
       setConfirming(false)
+      alert(json.error || 'The book could not be deleted.')
     }
   }
 

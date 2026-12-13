@@ -2,6 +2,7 @@
 
 import { useState, useId } from 'react'
 import { useRouter } from 'next/navigation'
+import { fetchJson } from '@/lib/read-json.mjs'
 
 const FIELDS = [
   { key: 'full_name', label: 'Full name', required: true },
@@ -37,14 +38,13 @@ export default function ChefEditor({ chef }) {
     if (!form.full_name.trim()) { setError('Name is required.'); return }
     setSaving(true)
     setError(null)
-    const res = await fetch(`/api/chefs/${chef.id}`, {
+    const { ok, json } = await fetchJson(`/api/chefs/${chef.id}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(form),
     })
     setSaving(false)
-    if (!res.ok) {
-      const json = await res.json()
+    if (!ok) {
       setError(json.error || 'Save failed')
       return
     }

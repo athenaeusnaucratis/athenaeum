@@ -3,6 +3,7 @@ import { useIsOwner } from '@/lib/use-owner'
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { fetchJson } from '@/lib/read-json.mjs'
 
 const CURRENCIES = [
   { code: 'USD', symbol: '$', rate: 1 },
@@ -84,8 +85,8 @@ export default function ValuePanel({ bookId, currentValue, lastChecked, bookTitl
   const searchLinks = buildSearchLinks(bookTitle, isbn)
 
   async function loadHistory() {
-    const res = await fetch(`/api/books/${bookId}/value`)
-    const data = await res.json()
+    const { ok, json: data } = await fetchJson(`/api/books/${bookId}/value`)
+    if (!ok || !Array.isArray(data)) { setMessage(data.error ?? 'The price history could not be loaded.'); return }
     setHistory(data)
     setShowHistory(true)
   }
@@ -93,13 +94,13 @@ export default function ValuePanel({ bookId, currentValue, lastChecked, bookTitl
   async function handleLookup() {
     setLooking(true)
     setMessage(null)
-    const res = await fetch(`/api/books/${bookId}/value`, {
+    const { ok, json: data } = await fetchJson(`/api/books/${bookId}/value`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ action: 'lookup' }),
     })
-    const data = await res.json()
     setLooking(false)
+    if (!ok) { setMessage(data.error ?? 'The price lookup failed.'); return }
     if (data.value) {
       // Sync per-source rows from the response (server also persisted them)
       if (Array.isArray(data.sources)) {
@@ -134,13 +135,12 @@ export default function ValuePanel({ bookId, currentValue, lastChecked, bookTitl
     const usd = getUsdValue()
     const cur = CURRENCIES.find(c => c.code === currency)
     const source = currency === 'USD' ? 'manual' : `manual (${cur.symbol}${manualValue} ${currency})`
-    const res = await fetch(`/api/books/${bookId}/value`, {
+    const { ok, json: body } = await fetchJson(`/api/books/${bookId}/value`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ value: usd.toFixed(2), source }),
     })
-    if (!res.ok) {
-      const body = await res.json().catch(() => ({}))
+    if (!ok) {
       setMessage(body.error || 'The price could not be saved')
       return
     }

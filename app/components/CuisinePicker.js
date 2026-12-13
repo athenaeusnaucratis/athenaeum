@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { fetchJson } from '@/lib/read-json.mjs'
 
 export default function CuisinePicker({ bookId, initialCuisines }) {
   const [all, setAll] = useState([])
@@ -10,7 +11,7 @@ export default function CuisinePicker({ bookId, initialCuisines }) {
 
   useEffect(() => {
     if (showPicker && all.length === 0) {
-      fetch('/api/cuisines').then(r => r.json()).then(setAll)
+      fetchJson('/api/cuisines').then(({ ok, json }) => { if (ok && Array.isArray(json)) setAll(json) })
     }
   }, [showPicker, all.length])
 
@@ -19,11 +20,12 @@ export default function CuisinePicker({ bookId, initialCuisines }) {
   async function toggle(cuisine) {
     const on = isActive(cuisine.id)
     const method = on ? 'DELETE' : 'POST'
-    await fetch(`/api/books/${bookId}/cuisines`, {
+    const { ok, json } = await fetchJson(`/api/books/${bookId}/cuisines`, {
       method,
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ cuisine_id: cuisine.id }),
     })
+    if (!ok) { alert(json.error || 'The cuisine could not be changed.'); return }
     if (on) setActive(prev => prev.filter(c => c.id !== cuisine.id))
     else setActive(prev => [...prev, cuisine])
   }
@@ -31,13 +33,12 @@ export default function CuisinePicker({ bookId, initialCuisines }) {
   async function handleCreate(e) {
     e.preventDefault()
     if (!newName.trim()) return
-    const res = await fetch('/api/cuisines', {
+    const { ok, json: cuisine } = await fetchJson('/api/cuisines', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ name: newName.trim() }),
     })
-    if (!res.ok) return
-    const cuisine = await res.json()
+    if (!ok) { alert(cuisine.error || 'The cuisine could not be created.'); return }
     setAll(prev => [...prev, cuisine].sort((a, b) => a.name.localeCompare(b.name)))
     setNewName('')
     await toggle(cuisine)

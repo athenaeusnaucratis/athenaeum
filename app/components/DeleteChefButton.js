@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { fetchJson } from '@/lib/read-json.mjs'
 
 export default function DeleteChefButton({ chefId, chefName }) {
   const router = useRouter()
@@ -10,9 +11,10 @@ export default function DeleteChefButton({ chefId, chefName }) {
 
   async function handleDelete() {
     setDeleting(true)
-    const res = await fetch(`/api/chefs/${chefId}`, { method: 'DELETE' })
+    const { ok, json } = await fetchJson(`/api/chefs/${chefId}`, { method: 'DELETE' })
     setDeleting(false)
-    if (res.ok) router.push('/chefs')
+    if (ok) router.push('/chefs')
+    else alert(json.error || 'The chef could not be deleted.')
   }
 
   if (!confirming) {

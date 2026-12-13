@@ -4,6 +4,7 @@ import { useState, useRef, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { useIsOwner } from '@/lib/use-owner'
 import Emphasized from '@/app/components/Emphasized'
+import { readJson, fetchJson } from '@/lib/read-json.mjs'
 
 export default function EditableBio({ authorId, initialText, canEdit: canEditProp, apiBase = 'authors', bodyKey = 'bio' }) {
   const isOwner = useIsOwner()
@@ -36,15 +37,17 @@ export default function EditableBio({ authorId, initialText, canEdit: canEditPro
 
   async function handleSave() {
     setSaving(true)
-    const res = await fetch(`/api/${apiBase}/${authorId}`, {
+    const { ok, json } = await fetchJson(`/api/${apiBase}/${authorId}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ [bodyKey]: text.trim() || null }),
     })
     setSaving(false)
-    if (res.ok) {
+    if (ok) {
       setEditing(false)
       router.refresh()
+    } else {
+      alert(json.error || 'Save failed')
     }
   }
 
@@ -59,7 +62,7 @@ export default function EditableBio({ authorId, initialText, canEdit: canEditPro
     setRefineError(null)
     try {
       const res = await fetch(`/api/${apiBase}/${authorId}/describe`, { method: 'POST' })
-      const json = await res.json()
+      const json = await readJson(res)
       const returned = json[bodyKey]
       if (!res.ok || !returned) {
         setRefineError(json.error || 'AI request failed')
