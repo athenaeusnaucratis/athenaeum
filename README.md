@@ -46,7 +46,7 @@ Public visitors can browse the catalog read-only. Editing is restricted to the o
 
 **Auth**
 - Supabase Auth (email + password); sign-up is off, and the owner is the account named by `OWNER_USER_ID`
-- `middleware.js` refuses every non-GET API request unless it comes from the owner's account (401 signed out, 403 any other account)
+- `middleware.js` refuses every non-GET API request, and the ISBN lookup (`/api/isbn/`), unless it comes from the owner's account (401 signed out, 403 any other account); the rule is `lib/write-gate.mjs`
 - Edit UI and private fields are shown only to the owner
 
 **PWA**

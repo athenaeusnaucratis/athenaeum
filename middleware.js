@@ -1,14 +1,15 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse } from 'next/server'
-import { writeGate } from '@/lib/write-gate.mjs'
+import { writeGate, needsSession } from '@/lib/write-gate.mjs'
 
 // No cron exemption: the only scheduled job (vercel.json) calls GET /api/ping,
-// and GET requests return above before any write check.
+// a public read that returns below before any session check.
 
 export async function middleware(request) {
-  // API reads need no session check. Skip the Supabase round-trip for them.
+  // Public API reads need no session check. Skip the Supabase round-trip for them.
+  // Owner-only reads (lib/write-gate.mjs OWNER_ONLY_READ_PATHS) fall through.
   const isApi = request.nextUrl.pathname.startsWith('/api/')
-  if (isApi && (request.method === 'GET' || request.method === 'HEAD')) {
+  if (isApi && !needsSession({ method: request.method, pathname: request.nextUrl.pathname })) {
     return NextResponse.next({ request })
   }
 
@@ -36,7 +37,7 @@ export async function middleware(request) {
   // Refresh session cookies on every request
   const { data: { user } } = await supabase.auth.getUser()
 
-  // Lock non-GET API routes (writes) to the owner's account only (lib/write-gate.mjs)
+  // API writes and owner-only reads: the owner's account only (lib/write-gate.mjs)
   const refused = writeGate({ method: request.method, pathname: request.nextUrl.pathname, user })
   if (refused === 401) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   if (refused === 403) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
