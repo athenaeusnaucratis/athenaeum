@@ -85,6 +85,7 @@ export default function AddBookFlow() {
     const clean = isbn.replace(/[^0-9Xx]/g, '')
     try {
       const res = await fetch(`/api/isbn/${clean}`)
+      if (res.status === 401 || res.status === 403) throw new Error(`Scanned "${clean}" — sign in again to look it up.`)
       if (!res.ok) throw new Error(`Scanned "${clean}" — not found in Google Books or Open Library.`)
       const data = await res.json()
       setForm({ ...EMPTY_FORM, ...data })

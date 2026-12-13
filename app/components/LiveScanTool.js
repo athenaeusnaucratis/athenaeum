@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState, useCallback } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Pure-JS edge-based book detection.
@@ -256,139 +256,19 @@ export default function LiveScanTool({ onComplete, onCancel }) {
   const [previewBlob, setPreviewBlob] = useState(null)
   const [displayQuad, setDisplayQuad] = useState(null)
   const [videoBox, setVideoBox] = useState({ w: 0, h: 0, dw: 0, dh: 0 })
+  const [stableCount, setStableCount] = useState(0) // drives the stability meter
 
   useEffect(() => { phaseRef.current = phase }, [phase])
 
-  // ── Start camera ────────────────────────────────────────────────────────
-  useEffect(() => {
-    let cancelled = false
-    async function init() {
-      try {
-        // Request a wide aspect. Some browsers honour aspectRatio hints,
-        // others just give what the sensor supports; we ask big.
-        const stream = await navigator.mediaDevices.getUserMedia({
-          video: {
-            facingMode: { ideal: 'environment' },
-            width: { ideal: 1440 },
-            height: { ideal: 1440 },
-            aspectRatio: { ideal: 1 },
-          },
-          audio: false,
-        })
-        if (cancelled) { stream.getTracks().forEach(t => t.stop()); return }
-        streamRef.current = stream
-        setPhase('live')
-      } catch (e) {
-        if (cancelled) return
-        setErrorMsg(e.message || 'Camera failed to start')
-        setPhase('error')
-      }
-    }
-    init()
-    return () => {
-      cancelled = true
-      cleanup()
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
-
-  // Attach stream to the <video> element once it mounts (only exists in 'live' phase)
-  useEffect(() => {
-    if (phase !== 'live' && phase !== 'processing') return
-    const v = videoRef.current
-    if (!v || !streamRef.current) return
-    if (v.srcObject !== streamRef.current) {
-      v.srcObject = streamRef.current
-      v.play().catch(() => {})
-    }
-  }, [phase])
-
-  // Start the detection loop once we're in the 'live' phase and the video has dimensions
-  useEffect(() => {
-    if (phase !== 'live') return
-    loopStoppedRef.current = false
-    let lastDisplayQuad = null
-    const detCanvas = document.createElement('canvas')
-
-    const tick = () => {
-      if (loopStoppedRef.current) return
-      const phaseNow = phaseRef.current
-      if (capturingRef.current || phaseNow !== 'live') {
-        timerRef.current = setTimeout(tick, LOOP_INTERVAL_MS)
-        return
-      }
-      const video = videoRef.current
-      if (!video || video.readyState < 2 || video.videoWidth === 0) {
-        timerRef.current = setTimeout(tick, LOOP_INTERVAL_MS)
-        return
-      }
-
-      const vw = video.videoWidth, vh = video.videoHeight
-      const scale = DETECTION_WIDTH / vw
-      const dw = DETECTION_WIDTH, dh = Math.round(vh * scale)
-      detCanvas.width = dw; detCanvas.height = dh
-      const ctx = detCanvas.getContext('2d')
-      ctx.drawImage(video, 0, 0, dw, dh)
-
-      let quad = null
-      try { quad = detectBookQuad(detCanvas) } catch {}
-
-      const containerW = overlayRef.current?.clientWidth || dw
-      const containerH = overlayRef.current?.clientHeight || dh
-      if (videoBox.w !== vw || videoBox.h !== vh || videoBox.dw !== containerW || videoBox.dh !== containerH) {
-        setVideoBox({ w: vw, h: vh, dw: containerW, dh: containerH })
-      }
-
-      if (quad) {
-        const upscaled = quad.map(p => ({ x: p.x / scale, y: p.y / scale }))
-        const delta = quadDelta(lastQuadRef.current, upscaled)
-        if (delta < STABILITY_THRESHOLD_PX) stableCountRef.current += 1
-        else stableCountRef.current = 0
-        lastQuadRef.current = upscaled
-
-        const sx = containerW / dw, sy = containerH / dh
-        const disp = quad.map(p => ({ x: p.x * sx, y: p.y * sy }))
-        const shifted = !lastDisplayQuad || disp.some((p, i) =>
-          Math.abs(p.x - lastDisplayQuad[i].x) > 2 || Math.abs(p.y - lastDisplayQuad[i].y) > 2
-        )
-        if (shifted) {
-          lastDisplayQuad = disp
-          setDisplayQuad(disp)
-        }
-
-        if (stableCountRef.current >= STABILITY_FRAMES) {
-          capturingRef.current = true
-          capture(upscaled)
-          return
-        }
-      } else {
-        stableCountRef.current = 0
-        lastQuadRef.current = null
-        if (lastDisplayQuad !== null) {
-          lastDisplayQuad = null
-          setDisplayQuad(null)
-        }
-      }
-
-      timerRef.current = setTimeout(tick, LOOP_INTERVAL_MS)
-    }
-    timerRef.current = setTimeout(tick, LOOP_INTERVAL_MS)
-
-    return () => {
-      loopStoppedRef.current = true
-      if (timerRef.current) { clearTimeout(timerRef.current); timerRef.current = null }
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [phase])
-
-  const cleanup = useCallback(() => {
+  // Stops the detection loop and the camera. Touches refs only.
+  function cleanup() {
     loopStoppedRef.current = true
     if (timerRef.current) { clearTimeout(timerRef.current); timerRef.current = null }
     if (streamRef.current) {
       streamRef.current.getTracks().forEach(t => t.stop())
       streamRef.current = null
     }
-  }, [])
+  }
 
   async function capture(quadInVideoCoords) {
     setPhase('processing')
@@ -440,6 +320,128 @@ export default function LiveScanTool({ onComplete, onCancel }) {
     }
   }
 
+  // ── Start camera ────────────────────────────────────────────────────────
+  useEffect(() => {
+    let cancelled = false
+    async function init() {
+      try {
+        // Request a wide aspect. Some browsers honour aspectRatio hints,
+        // others just give what the sensor supports; we ask big.
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: {
+            facingMode: { ideal: 'environment' },
+            width: { ideal: 1440 },
+            height: { ideal: 1440 },
+            aspectRatio: { ideal: 1 },
+          },
+          audio: false,
+        })
+        if (cancelled) { stream.getTracks().forEach(t => t.stop()); return }
+        streamRef.current = stream
+        setPhase('live')
+      } catch (e) {
+        if (cancelled) return
+        setErrorMsg(e.message || 'Camera failed to start')
+        setPhase('error')
+      }
+    }
+    init()
+    return () => {
+      cancelled = true
+      cleanup()
+    }
+  }, [])
+
+  // Attach stream to the <video> element once it mounts (only exists in 'live' phase)
+  useEffect(() => {
+    if (phase !== 'live' && phase !== 'processing') return
+    const v = videoRef.current
+    if (!v || !streamRef.current) return
+    if (v.srcObject !== streamRef.current) {
+      v.srcObject = streamRef.current
+      v.play().catch(() => {})
+    }
+  }, [phase])
+
+  // Start the detection loop once we're in the 'live' phase and the video has dimensions
+  useEffect(() => {
+    if (phase !== 'live') return
+    loopStoppedRef.current = false
+    let lastDisplayQuad = null
+    const detCanvas = document.createElement('canvas')
+
+    const tick = () => {
+      if (loopStoppedRef.current) return
+      const phaseNow = phaseRef.current
+      if (capturingRef.current || phaseNow !== 'live') {
+        timerRef.current = setTimeout(tick, LOOP_INTERVAL_MS)
+        return
+      }
+      const video = videoRef.current
+      if (!video || video.readyState < 2 || video.videoWidth === 0) {
+        timerRef.current = setTimeout(tick, LOOP_INTERVAL_MS)
+        return
+      }
+
+      const vw = video.videoWidth, vh = video.videoHeight
+      const scale = DETECTION_WIDTH / vw
+      const dw = DETECTION_WIDTH, dh = Math.round(vh * scale)
+      detCanvas.width = dw; detCanvas.height = dh
+      const ctx = detCanvas.getContext('2d')
+      ctx.drawImage(video, 0, 0, dw, dh)
+
+      let quad = null
+      try { quad = detectBookQuad(detCanvas) } catch {}
+
+      const containerW = overlayRef.current?.clientWidth || dw
+      const containerH = overlayRef.current?.clientHeight || dh
+      // Compare with the latest box, not the one this loop started with.
+      setVideoBox(prev => (prev.w === vw && prev.h === vh && prev.dw === containerW && prev.dh === containerH)
+        ? prev : { w: vw, h: vh, dw: containerW, dh: containerH })
+
+      if (quad) {
+        const upscaled = quad.map(p => ({ x: p.x / scale, y: p.y / scale }))
+        const delta = quadDelta(lastQuadRef.current, upscaled)
+        if (delta < STABILITY_THRESHOLD_PX) stableCountRef.current += 1
+        else stableCountRef.current = 0
+        setStableCount(stableCountRef.current)
+        lastQuadRef.current = upscaled
+
+        const sx = containerW / dw, sy = containerH / dh
+        const disp = quad.map(p => ({ x: p.x * sx, y: p.y * sy }))
+        const shifted = !lastDisplayQuad || disp.some((p, i) =>
+          Math.abs(p.x - lastDisplayQuad[i].x) > 2 || Math.abs(p.y - lastDisplayQuad[i].y) > 2
+        )
+        if (shifted) {
+          lastDisplayQuad = disp
+          setDisplayQuad(disp)
+        }
+
+        if (stableCountRef.current >= STABILITY_FRAMES) {
+          capturingRef.current = true
+          capture(upscaled)
+          return
+        }
+      } else {
+        stableCountRef.current = 0
+        setStableCount(0)
+        lastQuadRef.current = null
+        if (lastDisplayQuad !== null) {
+          lastDisplayQuad = null
+          setDisplayQuad(null)
+        }
+      }
+
+      timerRef.current = setTimeout(tick, LOOP_INTERVAL_MS)
+    }
+    timerRef.current = setTimeout(tick, LOOP_INTERVAL_MS)
+
+    return () => {
+      loopStoppedRef.current = true
+      if (timerRef.current) { clearTimeout(timerRef.current); timerRef.current = null }
+    }
+  }, [phase])
+
   function handleManualCapture() {
     if (!videoRef.current) return
     const quad = lastQuadRef.current
@@ -463,6 +465,7 @@ export default function LiveScanTool({ onComplete, onCancel }) {
     setPreviewUrl(null); setPreviewBlob(null)
     capturingRef.current = false
     stableCountRef.current = 0
+    setStableCount(0)
     lastQuadRef.current = null
     setDisplayQuad(null)
     setPhase('live')
@@ -481,7 +484,7 @@ export default function LiveScanTool({ onComplete, onCancel }) {
     onCancel()
   }
 
-  const stabilityPct = Math.min(1, stableCountRef.current / STABILITY_FRAMES)
+  const stabilityPct = Math.min(1, stableCount / STABILITY_FRAMES)
 
   return (
     <div className="livescan">

@@ -88,24 +88,17 @@ async function _PATCH(request, { params }) {
     chefIds = r.ids
   }
 
+  // Each list is replaced in one database transaction (set_book_authors,
+  // set_book_chefs in db/migrations/20261212130000_book_link_functions.sql):
+  // a failure leaves the book's old authors or chefs in place.
   if (authorIds) {
-    const { error: delError } = await supabaseAdmin.from('book_authors').delete().eq('book_id', id)
-    if (delError) return Response.json({ error: delError.message }, { status: 500 })
-    if (authorIds.length) {
-      const { error: insError } = await supabaseAdmin.from('book_authors')
-        .insert(authorIds.map((author_id, i) => ({ book_id: id, author_id, author_order: i + 1 })))
-      if (insError) return Response.json({ error: insError.message }, { status: 500 })
-    }
+    const { error } = await supabaseAdmin.rpc('set_book_authors', { p_book_id: id, p_author_ids: authorIds })
+    if (error) return Response.json({ error: error.message }, { status: error.code === 'P0002' ? 404 : 500 })
   }
 
   if (chefIds) {
-    const { error: delError } = await supabaseAdmin.from('book_chefs').delete().eq('book_id', id)
-    if (delError) return Response.json({ error: delError.message }, { status: 500 })
-    if (chefIds.length) {
-      const { error: insError } = await supabaseAdmin.from('book_chefs')
-        .insert(chefIds.map((chef_id, i) => ({ book_id: id, chef_id, chef_order: i + 1 })))
-      if (insError) return Response.json({ error: insError.message }, { status: 500 })
-    }
+    const { error } = await supabaseAdmin.rpc('set_book_chefs', { p_book_id: id, p_chef_ids: chefIds })
+    if (error) return Response.json({ error: error.message }, { status: error.code === 'P0002' ? 404 : 500 })
   }
 
   // Only update fields explicitly present in the payload. Fields set to '' are treated
