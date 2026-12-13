@@ -9,29 +9,22 @@ export default function LoginPage() {
   const supabase = createSupabaseBrowserClient()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [mode, setMode] = useState('signin') // 'signin' | 'signup'
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
-  const [message, setMessage] = useState(null)
 
+  // Sign-in only. There is one account, the owner's; new sign-ups are turned
+  // off in Supabase and the site no longer offers them.
   async function handleSubmit(e) {
     e.preventDefault()
     setLoading(true)
     setError(null)
-    setMessage(null)
 
-    if (mode === 'signup') {
-      const { error } = await supabase.auth.signUp({ email, password })
-      if (error) setError(error.message)
-      else setMessage('Account created. Check your email if confirmation is required, then sign in.')
+    const { error } = await supabase.auth.signInWithPassword({ email, password })
+    if (error) {
+      setError(error.message)
     } else {
-      const { error } = await supabase.auth.signInWithPassword({ email, password })
-      if (error) {
-        setError(error.message)
-      } else {
-        router.push('/')
-        router.refresh()
-      }
+      router.push('/')
+      router.refresh()
     }
     setLoading(false)
   }
@@ -78,25 +71,15 @@ export default function LoginPage() {
         }
         .login-btn:hover { background: #c05530; }
         .login-btn:disabled { opacity: 0.5; cursor: default; }
-        .login-toggle {
-          font-family: var(--mono); font-size: 0.6rem; color: var(--muted);
-          background: transparent; border: none; cursor: pointer;
-          margin-top: 1.4rem; width: 100%; text-align: center;
-        }
-        .login-toggle:hover { color: var(--coral); }
         .login-error {
           font-family: var(--mono); font-size: 0.65rem; color: var(--coral);
-          margin-top: 1rem; text-align: center;
-        }
-        .login-msg {
-          font-family: var(--mono); font-size: 0.65rem; color: var(--muted);
           margin-top: 1rem; text-align: center;
         }
       `}</style>
 
       <div className="login-card">
         <div className="login-logo">Athenaeum <em>Deipnon</em></div>
-        <div className="login-tagline">{mode === 'signup' ? 'Create account' : 'Sign in'}</div>
+        <div className="login-tagline">Sign in</div>
 
         <form onSubmit={handleSubmit}>
           <div className="login-field">
@@ -116,25 +99,17 @@ export default function LoginPage() {
               value={password}
               onChange={e => setPassword(e.target.value)}
               required
-              autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
+              autoComplete="current-password"
               minLength={6}
             />
           </div>
 
           <button type="submit" className="login-btn" disabled={loading}>
-            {loading ? '…' : mode === 'signup' ? 'Create Account' : 'Sign In'}
+            {loading ? '…' : 'Sign In'}
           </button>
         </form>
 
         {error && <div className="login-error">{error}</div>}
-        {message && <div className="login-msg">{message}</div>}
-
-        <button
-          className="login-toggle"
-          onClick={() => { setMode(m => m === 'signin' ? 'signup' : 'signin'); setError(null); setMessage(null) }}
-        >
-          {mode === 'signup' ? '← Back to sign in' : 'Need to create the admin account?'}
-        </button>
       </div>
     </div>
   )

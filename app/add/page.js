@@ -1,11 +1,12 @@
 import AddBookFlow from './AddBookFlow'
 import PageShell from '@/app/components/PageShell'
 import { getSession } from '@/lib/supabase-server'
+import { isOwner } from '@/lib/owner.mjs'
 import { redirect } from 'next/navigation'
 
 export default async function AddBookPage() {
   const user = await getSession()
-  if (!user) redirect('/login')
+  if (!isOwner(user)) redirect('/login')
   return (
     <PageShell active="/add">
       <style>{`

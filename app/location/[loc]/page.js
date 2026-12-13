@@ -3,6 +3,7 @@ import PageShell from '@/app/components/PageShell'
 import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
 import { getSession } from '@/lib/supabase-server'
+import { isOwner } from '@/lib/owner.mjs'
 
 export const dynamic = 'force-dynamic'
 
@@ -14,7 +15,7 @@ const LOCATION_LABEL = {
 export default async function LocationDetailPage({ params }) {
   const { loc } = await params
   const user = await getSession()
-  if (!user) redirect('/login')
+  if (!isOwner(user)) redirect('/login')
   const code = decodeURIComponent(loc)
   const label = LOCATION_LABEL[code] || code
 

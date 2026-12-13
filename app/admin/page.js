@@ -2,6 +2,7 @@ import { supabase } from '@/lib/supabase'
 import PageShell from '@/app/components/PageShell'
 import Link from 'next/link'
 import { getSession } from '@/lib/supabase-server'
+import { isOwner } from '@/lib/owner.mjs'
 import { redirect } from 'next/navigation'
 
 export const dynamic = 'force-dynamic'
@@ -18,7 +19,7 @@ function fmtUsd(n) {
 
 export default async function AdminPage() {
   const user = await getSession()
-  if (!user) redirect('/login')
+  if (!isOwner(user)) redirect('/login')
 
   const { data: books } = await supabase
     .from('books')
