@@ -6,7 +6,7 @@ export async function GET() {
   // Minimal query keeps Supabase active and verifies DB connectivity
   const { count, error } = await supabase
     .from('books')
-    .select('*', { count: 'exact', head: true })
+    .select('id', { count: 'exact', head: true }) // not '*': the public key may read only listed columns of books
 
   if (error) {
     return Response.json({ ok: false, error: error.message }, { status: 500 })

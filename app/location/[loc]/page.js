@@ -1,4 +1,4 @@
-import { supabase } from '@/lib/supabase'
+import { supabaseAdmin } from '@/lib/supabase' // owner-only page: reads private columns
 import PageShell from '@/app/components/PageShell'
 import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
@@ -19,7 +19,7 @@ export default async function LocationDetailPage({ params }) {
   const code = decodeURIComponent(loc)
   const label = LOCATION_LABEL[code] || code
 
-  const { data: books } = await supabase
+  const { data: books } = await supabaseAdmin
     .from('books')
     .select('id, title, estimated_value_usd, cover_image_url, authors:book_authors(authors(id, full_name))')
     .eq('location', code)

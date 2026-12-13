@@ -15,6 +15,7 @@ import CopyrightPageScanner from '@/app/components/CopyrightPageScanner'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import OwnerOnly from '@/app/components/OwnerOnly'
+import PrivateLocation from '@/app/components/PrivateLocation'
 
 export const revalidate = 3600
 
@@ -840,16 +841,7 @@ export default async function BookPage({ params }) {
                 <div className="meta-val">{book.editor}</div>
               </div>
             )}
-            {book.location && (
-              <OwnerOnly>
-                <div className="meta-cell">
-                  <div className="meta-key">Location</div>
-                  <div className="meta-val">
-                    <Link href={`/location/${encodeURIComponent(book.location)}`} className="author-name-link">{book.location}</Link>
-                  </div>
-                </div>
-              </OwnerOnly>
-            )}
+            <PrivateLocation bookId={id} />
             {book.text_by && (
               <div className="meta-cell">
                 <div className="meta-key">Text</div>
@@ -914,7 +906,7 @@ export default async function BookPage({ params }) {
             <ValuePanel bookId={id} currentValue={book.estimated_value_usd} lastChecked={book.value_last_checked} bookTitle={book.title} isbn={book.isbn_13 || book.isbn_10} language={book.language} initialSources={sourcePrices} />
             <OwnerOnly>
               <>
-                <ReadStatusPicker bookId={id} initialStatus={book.read_status} />
+                <ReadStatusPicker bookId={id} />
                 <MetadataRefresh bookId={id} />
                 <CopyrightPageScanner book={book} publisher={publisher} />
                 <CollectionPicker bookId={id} initialCollections={bookCollections} />
