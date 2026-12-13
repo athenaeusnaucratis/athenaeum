@@ -89,7 +89,7 @@ async function _PATCH(request, { params }) {
   }
 
   // Each list is replaced in one database transaction (set_book_authors,
-  // set_book_chefs in supabase/migrations/20261212130000_book_link_functions.sql):
+  // set_book_chefs in db/migrations/20261212130000_book_link_functions.sql):
   // a failure leaves the book's old authors or chefs in place.
   if (authorIds) {
     const { error } = await supabaseAdmin.rpc('set_book_authors', { p_book_id: id, p_author_ids: authorIds })

@@ -1,5 +1,5 @@
 -- Cases for set_book_authors, set_book_chefs and merge_authors
--- (supabase/migrations/20261212130000_book_link_functions.sql).
+-- (db/migrations/20261212130000_book_link_functions.sql).
 -- Run against the DEVELOPMENT project only. It writes rows with fixed ids
 -- (…f0xx), removes them again at the end, and returns one row per case:
 --   n, grp (must pass / must fail / unsure), name, ok, detail.

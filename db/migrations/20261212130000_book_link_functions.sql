@@ -4,7 +4,7 @@
 -- failure after the delete left a book with no authors or chefs.
 --
 -- Called with the service role only (app/api/books/[id]/route.js,
--- app/api/authors/merge/route.js). Cases: supabase/tests/book_links.test.sql.
+-- app/api/authors/merge/route.js). Cases: db/tests/book_links.test.sql.
 -- Errors: P0002 = book or author not found, 22004 = null id or list,
 -- 22023 = an author merged into itself. Anything else (an unknown author or
 -- chef id, say) is the database's own error, and the call changes nothing.

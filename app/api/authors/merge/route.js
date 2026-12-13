@@ -2,7 +2,7 @@ import { withRevalidate } from '@/lib/revalidate'
 import { supabaseAdmin } from '@/lib/supabase'
 
 // Merge author remove_id into keep_id in one database transaction
-// (merge_authors in supabase/migrations/20261212130000_book_link_functions.sql):
+// (merge_authors in db/migrations/20261212130000_book_link_functions.sql):
 // every book link moves to keep_id, keeping its role and place, or is dropped
 // where the book already has keep_id; then remove_id is deleted. If any step
 // fails, nothing changes.
