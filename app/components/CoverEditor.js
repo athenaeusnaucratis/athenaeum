@@ -246,6 +246,7 @@ export default function CoverEditor({ bookId, initialUrl, bookTitle, canEdit: ca
   const cameraRef = useRef(null)
   const uploadRef = useRef(null)
   const scanCameraRef = useRef(null)
+  const scanUploadRef = useRef(null)
 
   useEffect(() => {
     fetch(`/api/books/${bookId}/images`)
@@ -543,7 +544,7 @@ export default function CoverEditor({ bookId, initialUrl, bookTitle, canEdit: ca
         }
         .ce-add-thumb:hover { border-color: var(--coral); color: var(--coral); }
 
-        .ce-add-buttons { display: flex; gap: 0.5rem; justify-content: center; }
+        .ce-add-buttons { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; }
 
         /* ── EDIT CONTROLS ── */
         .edit-controls {
@@ -605,6 +606,7 @@ export default function CoverEditor({ bookId, initialUrl, bookTitle, canEdit: ca
       <input ref={cameraRef} type="file" accept="image/*" capture="environment" style={{ display: 'none' }} onChange={handleFileSelect} />
       <input ref={uploadRef} type="file" accept="image/*" multiple style={{ display: 'none' }} onChange={handleFileSelect} />
       <input ref={scanCameraRef} type="file" accept="image/*" capture="environment" style={{ display: 'none' }} onChange={handleScanFileSelect} />
+      <input ref={scanUploadRef} type="file" accept="image/*" style={{ display: 'none' }} onChange={handleScanFileSelect} />
 
       {liveScanning ? (
         <LiveScanTool
@@ -694,6 +696,7 @@ export default function CoverEditor({ bookId, initialUrl, bookTitle, canEdit: ca
               <button className="ce-btn ce-btn-secondary" onClick={() => cameraRef.current?.click()}>Take Photo</button>
               <button className="ce-btn ce-btn-secondary" onClick={() => uploadRef.current?.click()}>Upload Photo</button>
               <button className="ce-btn ce-btn-secondary" onClick={() => scanCameraRef.current?.click()}>Scan (Photo)</button>
+              <button className="ce-btn ce-btn-secondary" onClick={() => scanUploadRef.current?.click()}>Scan (Upload)</button>
             </div>
           )}
 
