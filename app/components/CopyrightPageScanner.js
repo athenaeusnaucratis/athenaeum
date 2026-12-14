@@ -51,6 +51,7 @@ function CreditLines({ credits }) {
 export default function CopyrightPageScanner({ book, publisher }) {
   const router = useRouter()
   const fileRef = useRef(null)
+  const uploadRef = useRef(null)
   const [scanning, setScanning] = useState(false)
   const [applying, setApplying] = useState(false)
   const [extracted, setExtracted] = useState(null)
@@ -83,9 +84,10 @@ export default function CopyrightPageScanner({ book, publisher }) {
   }
   const currentCredits = Array.isArray(book.credits) ? book.credits : []
 
-  function openPicker() {
+  // source: 'camera' opens the phone camera; 'upload' opens the photo library or files.
+  function openPicker(source) {
     setError(null); setNotice(null); setExtracted(null); setSelected({})
-    fileRef.current?.click()
+    ;(source === 'upload' ? uploadRef : fileRef).current?.click()
   }
 
   async function handleFile(e) {
@@ -111,11 +113,12 @@ export default function CopyrightPageScanner({ book, publisher }) {
       }
       if (scannedCredits(json.extracted).length && !currentCredits.length) initSel.credits = true
       setSelected(initSel)
-      if (fileRef.current) fileRef.current.value = ''
     } catch (err) {
       setError(err.message)
     } finally {
       setScanning(false)
+      // Clear the input so choosing the same photo again still triggers a scan.
+      e.target.value = ''
     }
   }
 
@@ -263,14 +266,24 @@ export default function CopyrightPageScanner({ book, publisher }) {
 
       <div className="cps-header">
         <span className="cps-label">Copyright Page Scan</span>
-        <button className="cps-btn" onClick={openPicker} disabled={scanning || applying}>
+        <button className="cps-btn" onClick={() => openPicker('camera')} disabled={scanning || applying}>
           {scanning ? 'Scanning…' : extracted ? 'Rescan' : 'Scan Copyright Page'}
+        </button>
+        <button className="cps-btn" onClick={() => openPicker('upload')} disabled={scanning || applying}>
+          Upload Photo
         </button>
         <input
           ref={fileRef}
           type="file"
           accept="image/jpeg,image/png,image/webp"
           capture="environment"
+          style={{ display: 'none' }}
+          onChange={handleFile}
+        />
+        <input
+          ref={uploadRef}
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
           style={{ display: 'none' }}
           onChange={handleFile}
         />
