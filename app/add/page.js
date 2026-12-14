@@ -159,6 +159,41 @@ export default async function AddBookPage() {
         }
 
         .field input:focus { border-bottom-color: var(--coral); }
+
+        .field select {
+          font-family: var(--serif);
+          font-size: 1rem;
+          color: var(--ink);
+          background: transparent;
+          border: none;
+          border-bottom: 1px solid var(--rule);
+          padding: 0.4rem 0;
+          width: 100%;
+        }
+        .field select:focus { border-bottom-color: var(--coral); }
+
+        .more-fields > summary {
+          cursor: pointer;
+          font-family: var(--mono);
+          font-size: var(--text-min);
+          letter-spacing: 0.12em;
+          text-transform: uppercase;
+          color: var(--muted);
+          margin-bottom: 1.5rem;
+        }
+        .more-fields .field:first-child { grid-column: auto; }
+
+        .credit-lines { margin-top: 1.5rem; }
+        .credit-lines-head {
+          display: flex; gap: 1rem; align-items: baseline;
+          font-family: var(--mono);
+          font-size: var(--text-min);
+          letter-spacing: 0.12em;
+          text-transform: uppercase;
+          color: var(--muted);
+        }
+        .credit-lines ul { margin: 0.5rem 0 0; padding-left: 1rem; }
+        .credit-lines li { font-family: var(--serif); font-size: 0.9rem; line-height: 1.5; color: var(--ink); }
         .field input::placeholder { color: var(--rule); }
 
         .cover-preview {

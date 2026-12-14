@@ -6,6 +6,9 @@ import { copyrightPrompt } from '@/lib/copyright-scan.mjs'
 
 // OCR + Claude extraction from a scanned copyright page.
 // No external catalog lookups — extracts strictly what's on the scan.
+// Used by the book page (CopyrightPageScanner) and the Add Book form. Nothing is
+// saved here; the caller saves what the owner ticks. Owner-only: every API write
+// needs the owner's session (proxy.js, lib/write-gate.mjs).
 
 export async function POST(request) {
   const VISION_KEY = process.env.GOOGLE_VISION_API_KEY
@@ -95,7 +98,7 @@ export async function POST(request) {
     const aiText = aiRes.content[0]?.text || ''
     const jsonMatch = aiText.match(/\{[\s\S]*\}/)
     if (!jsonMatch) {
-      return errorResponse('/api/books/[id]/scan-copyright-page: unreadable model output', { message: aiText }, { message: 'Could not read the details from the scan' })
+      return errorResponse('/api/scan-copyright-page: unreadable model output', { message: aiText }, { message: 'Could not read the details from the scan' })
     }
 
     const extracted = JSON.parse(jsonMatch[0])
@@ -143,6 +146,6 @@ export async function POST(request) {
     })
   } catch (e) {
     console.error('Copyright-page scan error:', e.message)
-    return errorResponse('/api/books/[id]/scan-copyright-page', e, { message: 'Scan failed', reason: true })
+    return errorResponse('/api/scan-copyright-page', e, { message: 'Scan failed', reason: true })
   }
 }

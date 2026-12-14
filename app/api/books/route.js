@@ -3,6 +3,7 @@ import { insertBook } from '@/lib/books'
 import { supabase } from '@/lib/supabase'
 import { cleanIsbn } from '@/lib/isbn.mjs'
 import { errorResponse } from '@/lib/api-error.mjs'
+import { cleanCredits } from '@/lib/credits.mjs'
 
 async function _POST(request) {
   const fields = await request.json()
@@ -16,6 +17,14 @@ async function _POST(request) {
   if (bad) return Response.json({ error: bad }, { status: 400 })
   fields.isbn_13 = isbn13.value
   fields.isbn_10 = isbn10.value
+
+  // The full credits list, from a copyright-page scan on the Add form: checked
+  // and tidied as PATCH does (lib/credits.mjs), or refused.
+  if (fields.credits !== undefined) {
+    const r = cleanCredits(fields.credits ?? [])
+    if (r.error) return Response.json({ error: r.error }, { status: 400 })
+    fields.credits = r.value
+  }
 
   // Check for duplicate ISBN. limit(1), not maybeSingle(): maybeSingle returns
   // an error when two rows already share the ISBN, and the check then passed.

@@ -1,15 +1,28 @@
 'use client'
 
-import { useEffect, useRef, useState, useId } from 'react'
+import { Fragment, useEffect, useRef, useState, useId } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { readJson } from '@/lib/read-json.mjs'
+import { EMPTY_FORM, formWithScan } from '@/lib/add-form.mjs'
+import { EDITIONS, PRINTINGS } from '@/lib/edition.mjs'
+import CopyrightPageScanner from '@/app/components/CopyrightPageScanner'
 
-const EMPTY_FORM = {
-  title: '', subtitle: '', author: '', publisher: '',
-  publication_year: '', page_count: '', language: '',
-  cover_image_url: '', isbn_13: '', isbn_10: '',
-}
+// Filled from the copyright page; shown folded under the main fields.
+const MORE_FIELDS = [
+  ['country_of_origin', 'Country'],
+  ['original_language', 'Original Language'],
+  ['editor', 'Editor'],
+  ['text_by', 'Text'],
+  ['translators', 'Translators'],
+  ['photographer', 'Photographer'],
+  ['cover_photographer', 'Cover Photo'],
+  ['food_stylist', 'Food Stylist'],
+  ['designer', 'Designer'],
+  ['cover_designer', 'Cover Design'],
+  ['art_director', 'Art Director'],
+  ['illustrator', 'Illustrator'],
+]
 
 export default function AddBookFlow() {
   const uid = useId() // ties each label to its form control (htmlFor / id)
@@ -231,6 +244,23 @@ export default function AddBookFlow() {
     }
   }
 
+  function listField(key, label, values) {
+    return (
+      <div className="field">
+        <label htmlFor={`${uid}-${key}`}>{label}</label>
+        <select
+          id={`${uid}-${key}`}
+          value={form[key]}
+          onChange={e => setForm(f => ({ ...f, [key]: e.target.value }))}
+        >
+          {['', ...values].map(v => <option key={v} value={v}>{v || '—'}</option>)}
+        </select>
+      </div>
+    )
+  }
+
+  const moreFilled = MORE_FIELDS.filter(([k]) => form[k]).length + (form.credits.length ? 1 : 0)
+
   function field(key, label, opts = {}) {
     return (
       <div className="field">
@@ -345,18 +375,47 @@ export default function AddBookFlow() {
         />
       </div>
 
+      {/* Read the copyright page: the fields ticked in its review fill this form. */}
+      <CopyrightPageScanner
+        book={form}
+        publisher={form.publisher}
+        onApply={chosen => setForm(f => formWithScan(f, chosen))}
+      />
+
       <div className="form-grid">
         {field('title', 'Title *', { required: true })}
         {field('subtitle', 'Subtitle')}
         {field('author', 'Author')}
         {field('publisher', 'Publisher')}
         {field('publication_year', 'Year', { type: 'number', placeholder: 'YYYY' })}
+        {listField('edition', 'Edition', EDITIONS)}
+        {listField('printing_number', 'Printing', PRINTINGS)}
         {field('page_count', 'Pages', { type: 'number' })}
         {field('language', 'Language', { placeholder: 'en' })}
         {field('isbn_13', 'ISBN-13')}
         {field('isbn_10', 'ISBN-10')}
         {field('cover_image_url', 'Cover Image URL')}
       </div>
+
+      <details className="more-fields">
+        <summary>Credits and origin{moreFilled ? ` · ${moreFilled} filled` : ''}</summary>
+        <div className="form-grid">
+          {MORE_FIELDS.map(([k, label]) => <Fragment key={k}>{field(k, label)}</Fragment>)}
+        </div>
+        {form.credits.length > 0 && (
+          <div className="credit-lines">
+            <p className="credit-lines-head">
+              Full credits ({form.credits.length})
+              <button type="button" className="btn-ghost" onClick={() => setForm(f => ({ ...f, credits: [] }))}>Remove</button>
+            </p>
+            <ul>
+              {form.credits.map((c, i) => (
+                <li key={i}>{c.group ? `${c.group} · ` : ''}{c.role}: {c.name}</li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </details>
 
       <div className="form-actions">
         <button type="submit" className="btn-primary">

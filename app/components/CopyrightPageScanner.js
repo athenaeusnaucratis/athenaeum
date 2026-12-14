@@ -3,31 +3,10 @@
 import { useState, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { readJson } from '@/lib/read-json.mjs'
+import { SCAN_FIELD_LABELS } from '@/lib/copyright-scan.mjs'
 
 // Fields shown in the preview panel, in the same order as the meta grid on the book page
-const FIELD_ORDER = [
-  ['title', 'Title'],
-  ['subtitle', 'Subtitle'],
-  ['isbn_13', 'ISBN-13'],
-  ['isbn_10', 'ISBN-10'],
-  ['publisher', 'Publisher'],
-  ['country_of_origin', 'Country'],
-  ['publication_year', 'Year'],
-  ['edition', 'Edition'],
-  ['printing_number', 'Printing'],
-  ['language', 'Language'],
-  ['original_language', 'Original Language'],
-  ['editor', 'Editor'],
-  ['text_by', 'Text'],
-  ['translators', 'Translators'],
-  ['photographer', 'Photographer'],
-  ['cover_photographer', 'Cover Photo'],
-  ['food_stylist', 'Food Stylist'],
-  ['designer', 'Designer'],
-  ['cover_designer', 'Cover Design'],
-  ['art_director', 'Art Director'],
-  ['illustrator', 'Illustrator'],
-]
+const FIELD_ORDER = SCAN_FIELD_LABELS
 
 function isEmpty(v) {
   return v == null || v === '' || v === '—'
@@ -48,7 +27,10 @@ function CreditLines({ credits }) {
   )
 }
 
-export default function CopyrightPageScanner({ book, publisher }) {
+// book: what is there now (a saved book, or the Add form's values).
+// onApply: when given (the Add form), the ticked fields go to it instead of
+// being saved to a book.
+export default function CopyrightPageScanner({ book, publisher, onApply }) {
   const router = useRouter()
   const fileRef = useRef(null)
   const uploadRef = useRef(null)
@@ -97,7 +79,7 @@ export default function CopyrightPageScanner({ book, publisher }) {
     try {
       const fd = new FormData()
       fd.append('file', file)
-      const res = await fetch(`/api/books/${book.id}/scan-copyright-page`, {
+      const res = await fetch('/api/scan-copyright-page', {
         method: 'POST',
         body: fd,
       })
@@ -152,6 +134,14 @@ export default function CopyrightPageScanner({ book, publisher }) {
       setError('Select at least one field to apply.')
       return
     }
+    const n = Object.keys(payload).length
+    const appliedNote = `Applied ${n} field${n === 1 ? '' : 's'}.`
+    if (onApply) {
+      onApply(payload)
+      setNotice(appliedNote + ' Check them below, then save the book.')
+      setExtracted(null); setSelected({})
+      return
+    }
     setApplying(true); setError(null)
     try {
       const res = await fetch(`/api/books/${book.id}`, {
@@ -161,7 +151,7 @@ export default function CopyrightPageScanner({ book, publisher }) {
       })
       const json = await res.json().catch(() => ({}))
       if (!res.ok) throw new Error(json.error || 'Save failed')
-      setNotice(`Applied ${Object.keys(payload).length} field${Object.keys(payload).length === 1 ? '' : 's'}.`)
+      setNotice(appliedNote)
       setExtracted(null); setSelected({})
       router.refresh()
     } catch (err) {
@@ -266,10 +256,10 @@ export default function CopyrightPageScanner({ book, publisher }) {
 
       <div className="cps-header">
         <span className="cps-label">Copyright Page Scan</span>
-        <button className="cps-btn" onClick={() => openPicker('camera')} disabled={scanning || applying}>
+        <button type="button" className="cps-btn" onClick={() => openPicker('camera')} disabled={scanning || applying}>
           {scanning ? 'Scanning…' : extracted ? 'Rescan' : 'Scan Copyright Page'}
         </button>
-        <button className="cps-btn" onClick={() => openPicker('upload')} disabled={scanning || applying}>
+        <button type="button" className="cps-btn" onClick={() => openPicker('upload')} disabled={scanning || applying}>
           Upload Photo
         </button>
         <input
@@ -297,9 +287,9 @@ export default function CopyrightPageScanner({ book, publisher }) {
           <div className="cps-panel-head">
             <span className="lhs">Review · check fields to apply</span>
             <span className="rhs">
-              <button className="cps-mini" onClick={() => selectAll('empties')}>Empties</button>
-              <button className="cps-mini" onClick={() => selectAll('all')}>All</button>
-              <button className="cps-mini" onClick={() => selectAll('none')}>None</button>
+              <button type="button" className="cps-mini" onClick={() => selectAll('empties')}>Empties</button>
+              <button type="button" className="cps-mini" onClick={() => selectAll('all')}>All</button>
+              <button type="button" className="cps-mini" onClick={() => selectAll('none')}>None</button>
             </span>
           </div>
 
@@ -344,10 +334,10 @@ export default function CopyrightPageScanner({ book, publisher }) {
           })()}
 
           <div className="cps-panel-actions">
-            <button className="cps-btn" onClick={() => { setExtracted(null); setSelected({}) }} disabled={applying}>
+            <button type="button" className="cps-btn" onClick={() => { setExtracted(null); setSelected({}) }} disabled={applying}>
               Cancel
             </button>
-            <button className="cps-btn primary" onClick={apply} disabled={applying || Object.values(selected).every(v => !v)}>
+            <button type="button" className="cps-btn primary" onClick={apply} disabled={applying || Object.values(selected).every(v => !v)}>
               {applying ? 'Applying…' : `Apply ${Object.values(selected).filter(Boolean).length} field${Object.values(selected).filter(Boolean).length === 1 ? '' : 's'}`}
             </button>
           </div>
