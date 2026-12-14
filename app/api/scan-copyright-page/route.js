@@ -3,6 +3,8 @@ import { errorResponse } from '@/lib/api-error.mjs'
 import { normalizeEdition, normalizePrinting } from '@/lib/edition.mjs'
 import { cleanCredits, rolesFromCredits } from '@/lib/credits.mjs'
 import { copyrightPrompt } from '@/lib/copyright-scan.mjs'
+import { scannedIsbns } from '@/lib/isbn.mjs'
+import { authorsFromScan, pagesFromScan, dimensionsFromScan } from '@/lib/scan-values.mjs'
 
 // OCR + Claude extraction from a scanned copyright page.
 // No external catalog lookups — extracts strictly what's on the scan.
@@ -111,19 +113,23 @@ export async function POST(request) {
     const role = k => (roles ? roles[k] ?? null : extracted[k] || null)
 
     // Normalize types
-    const rawIsbn13 = (extracted.isbn_13 || '').replace(/[^0-9Xx]/g, '')
-    const rawIsbn10 = (extracted.isbn_10 || '').replace(/[^0-9Xx]/g, '')
+    // ISBN-13 only with a right check digit, else worked out from the ISBN-10 (lib/isbn.mjs).
+    const isbns = scannedIsbns({ isbn_13: extracted.isbn_13, isbn_10: extracted.isbn_10 })
     const clean = {
       title: extracted.title || null,
       subtitle: extracted.subtitle || null,
-      isbn_13: rawIsbn13.length === 13 ? rawIsbn13 : null,
-      isbn_10: rawIsbn10.length === 10 ? rawIsbn10 : null,
+      // Several authors as one text, separated by ";" (lib/author-names.mjs).
+      author: authorsFromScan(extracted.authors),
+      isbn_13: isbns.isbn_13,
+      isbn_10: isbns.isbn_10,
       publisher: extracted.publisher || null,
       country_of_origin: extracted.country_of_origin || null,
       publication_year: parseYear(extracted.publication_year),
       // Read onto the fixed lists (lib/edition.mjs); a statement naming nothing on them is left out.
       edition: normalizeEdition(extracted.edition),
       printing_number: normalizePrinting(extracted.printing_number),
+      page_count: pagesFromScan(extracted.page_count),
+      dimensions: dimensionsFromScan(extracted.dimensions),
       language: normalizeLanguage(extracted.language),
       original_language: normalizeLanguage(extracted.original_language),
       editor: role('editor'),

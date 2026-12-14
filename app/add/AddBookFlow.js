@@ -10,6 +10,7 @@ import CopyrightPageScanner from '@/app/components/CopyrightPageScanner'
 
 // Filled from the copyright page; shown folded under the main fields.
 const MORE_FIELDS = [
+  ['dimensions', 'Dimensions'],
   ['country_of_origin', 'Country'],
   ['original_language', 'Original Language'],
   ['editor', 'Editor'],
@@ -385,7 +386,7 @@ export default function AddBookFlow() {
       <div className="form-grid">
         {field('title', 'Title *', { required: true })}
         {field('subtitle', 'Subtitle')}
-        {field('author', 'Author')}
+        {field('author', 'Author(s)', { placeholder: 'Several: separate with ;' })}
         {field('publisher', 'Publisher')}
         {field('publication_year', 'Year', { type: 'number', placeholder: 'YYYY' })}
         {listField('edition', 'Edition', EDITIONS)}
