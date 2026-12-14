@@ -1,5 +1,6 @@
 import { normalizeLanguage, parseYear } from '@/lib/books'
 import { errorResponse } from '@/lib/api-error.mjs'
+import { normalizeEdition } from '@/lib/edition.mjs'
 
 // Enrich OCR result by looking up the book on Google Books, then Open Library
 async function enrichFromCatalogs(title, author) {
@@ -270,7 +271,7 @@ ${RICH_SCHEMA}`
           author: extracted.author || '',
           publisher: extracted.publisher || '',
           publication_year: parseYear(extracted.publication_year),
-          edition: extracted.edition || '',
+          edition: normalizeEdition(extracted.edition) ?? '', // fixed list, lib/edition.mjs
           isbn_13: rawIsbn.length === 13 ? rawIsbn : null,
           isbn_10: rawIsbn.length === 10 ? rawIsbn : null,
           language: normalizeLanguage(extracted.language),

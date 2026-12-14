@@ -864,6 +864,12 @@ export default async function BookPage({ params }) {
               <div className="meta-key">Format</div>
               <div className="meta-val">{book.format ?? '—'}</div>
             </div>
+            {book.edition && (
+              <div className="meta-cell">
+                <div className="meta-key">Edition</div>
+                <div className="meta-val">{book.edition}</div>
+              </div>
+            )}
             {book.printing_number && (
               <div className="meta-cell">
                 <div className="meta-key">Printing</div>

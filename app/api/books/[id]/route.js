@@ -6,6 +6,7 @@ import { fileAs } from '@/lib/author-sort.mjs'
 import { cleanIsbn } from '@/lib/isbn.mjs'
 import { nextDescriptionSource } from '@/lib/description-source.mjs'
 import { errorResponse } from '@/lib/api-error.mjs'
+import { normalizeEdition, normalizePrinting } from '@/lib/edition.mjs'
 
 async function _DELETE(request, { params }) {
   const { id } = await params
@@ -31,6 +32,15 @@ async function resolveAll(table, names) {
 async function _PATCH(request, { params }) {
   const { id } = await params
   const fields = await request.json()
+
+  // Edition and printing are on fixed lists (lib/edition.mjs). A value is read onto
+  // its list ("First Edition" → "1st"); one that names nothing on it is refused.
+  for (const [key, normalize, label] of [['edition', normalizeEdition, 'Edition'], ['printing_number', normalizePrinting, 'Printing']]) {
+    if (fields[key] === undefined || fields[key] === null || fields[key] === '') continue
+    const value = normalize(fields[key])
+    if (!value) return Response.json({ error: `${label} "${fields[key]}" is not on the list.` }, { status: 400 })
+    fields[key] = value
+  }
 
   // ISBNs: clean any that were sent, refuse a malformed one, and refuse one
   // that another book already has. Only a changed value is checked, so the

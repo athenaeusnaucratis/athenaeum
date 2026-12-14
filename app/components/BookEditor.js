@@ -5,12 +5,14 @@ import { useRouter } from 'next/navigation'
 import { usePrivateBook, privateBookChanged } from '@/lib/use-private-book'
 import { fetchJson } from '@/lib/read-json.mjs'
 import { changedFields } from '@/lib/changed-fields.mjs'
+import { EDITIONS, PRINTINGS } from '@/lib/edition.mjs'
 
 const FIELDS = [
   { key: 'title', label: 'Title', full: true, required: true },
   { key: 'subtitle', label: 'Subtitle', full: true },
   { key: 'publication_year', label: 'Year', type: 'number' },
-  { key: 'printing_number', label: 'Printing', select: ['', '1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th', '9th', '10th', 'First Edition', 'Limited Edition', 'Reprint', 'Facsimile', 'Revised'] },
+  { key: 'edition', label: 'Edition', select: ['', ...EDITIONS] },
+  { key: 'printing_number', label: 'Printing', select: ['', ...PRINTINGS] },
   { key: 'page_count', label: 'Pages', type: 'number' },
   { key: 'format', label: 'Format', select: ['', 'Hardcover', 'Paperback', 'Spiral-bound', 'Board Book', 'Ring-bound', 'Leather-bound', 'Loose Leaf', 'Mass Market', 'Trade Paperback'] },
   { key: 'language', label: 'Language', select: ['', 'English', 'French', 'German', 'Spanish', 'Italian', 'Portuguese', 'Dutch', 'Russian', 'Chinese', 'Japanese', 'Korean', 'Arabic', 'Turkish', 'Persian', 'Hebrew', 'Greek', 'Latin', 'Swedish', 'Norwegian', 'Danish', 'Finnish', 'Polish', 'Czech', 'Hungarian', 'Romanian', 'Thai', 'Vietnamese', 'Indonesian', 'Hindi', 'Other'] },
@@ -64,6 +66,7 @@ export default function BookEditor({ book, authors, publisher, chefs, restaurant
     title: book.title ?? '',
     subtitle: book.subtitle ?? '',
     publication_year: book.publication_year ?? '',
+    edition: book.edition ?? '',
     printing_number: book.printing_number ?? '',
     page_count: book.page_count ?? '',
     format: book.format ?? '',
@@ -175,6 +178,7 @@ export default function BookEditor({ book, authors, publisher, chefs, restaurant
       title: book.title ?? '',
       subtitle: book.subtitle ?? '',
       publication_year: book.publication_year ?? '',
+      edition: book.edition ?? '',
       printing_number: book.printing_number ?? '',
       page_count: book.page_count ?? '',
       format: book.format ?? '',

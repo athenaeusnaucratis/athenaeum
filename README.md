@@ -148,7 +148,7 @@ Nothing else is required at runtime — every feature degrades gracefully when i
 
 The schema is in `db/migrations/`. `20261212120000_baseline.sql` recreates the whole `public` schema (tables, keys, indexes, row-level security, policies, grants, the `covers` bucket) on an empty Supabase project; each later change is its own file, applied to the development project first and then to production. The 16 tables in `public`:
 
-- `books` — title, subtitle, ISBN-13/10, publisher_id, year, edition, pages, format, language, country, condition, credits (photographer, designer, illustrator, translators, editor and others), cover_image_url, estimated_value_usd, description and description_source (`ai`, `manual`, `catalogue`; null before December 2026), signed copy fields; private to the owner: location (SF/PH), read_status
+- `books` — title, subtitle, ISBN-13/10, publisher_id, year, edition and printing_number (each on a fixed list, `lib/edition.mjs`), pages, format, language, country, condition, credits (photographer, designer, illustrator, translators, editor and others), cover_image_url, estimated_value_usd, description and description_source (`ai`, `manual`, `catalogue`; null before December 2026), signed copy fields; private to the owner: location (SF/PH), read_status
 - `authors` — full_name, sort_name, bio, photo_url, nationality, birth_year, notes
 - `chefs` — same shape as authors, plus specialties, death_year, restaurants
 - `publishers` — name, country, city, founded/defunct years, website
