@@ -33,6 +33,21 @@ function isEmpty(v) {
   return v == null || v === '' || v === '—'
 }
 
+const scannedCredits = extracted => (Array.isArray(extracted?.credits) ? extracted.credits : [])
+
+function CreditLines({ credits }) {
+  return (
+    <details className="cps-credits">
+      <summary>{credits.length} line{credits.length === 1 ? '' : 's'}</summary>
+      <ul>
+        {credits.map((c, i) => (
+          <li key={i}>{c.group ? `${c.group} · ` : ''}<b>{c.role}</b>: {c.name}</li>
+        ))}
+      </ul>
+    </details>
+  )
+}
+
 export default function CopyrightPageScanner({ book, publisher }) {
   const router = useRouter()
   const fileRef = useRef(null)
@@ -66,6 +81,7 @@ export default function CopyrightPageScanner({ book, publisher }) {
     art_director: book.art_director,
     illustrator: book.illustrator,
   }
+  const currentCredits = Array.isArray(book.credits) ? book.credits : []
 
   function openPicker() {
     setError(null); setNotice(null); setExtracted(null); setSelected({})
@@ -93,6 +109,7 @@ export default function CopyrightPageScanner({ book, publisher }) {
           initSel[k] = true
         }
       }
+      if (scannedCredits(json.extracted).length && !currentCredits.length) initSel.credits = true
       setSelected(initSel)
       if (fileRef.current) fileRef.current.value = ''
     } catch (err) {
@@ -114,6 +131,9 @@ export default function CopyrightPageScanner({ book, publisher }) {
       else if (mode === 'empties') next[k] = isEmpty(current[k])
       else if (mode === 'none') next[k] = false
     }
+    if (scannedCredits(extracted).length) {
+      next.credits = mode === 'all' || (mode === 'empties' && !currentCredits.length)
+    }
     setSelected(next)
   }
 
@@ -123,6 +143,8 @@ export default function CopyrightPageScanner({ book, publisher }) {
     for (const [k] of FIELD_ORDER) {
       if (selected[k] && !isEmpty(extracted[k])) payload[k] = extracted[k]
     }
+    // The full credits list replaces the book's list as a whole.
+    if (selected.credits && scannedCredits(extracted).length) payload.credits = extracted.credits
     if (Object.keys(payload).length === 0) {
       setError('Select at least one field to apply.')
       return
@@ -221,6 +243,10 @@ export default function CopyrightPageScanner({ book, publisher }) {
         .cps-row .v.new { color: var(--coral); }
         .cps-row .v.empty::before { content: '—'; color: var(--rule); }
 
+        .cps-credits summary { cursor: pointer; }
+        .cps-credits ul { margin: 0.4rem 0 0; padding-left: 1rem; }
+        .cps-credits li { font-size: 0.85rem; line-height: 1.5; }
+
         .cps-panel-actions {
           padding: 0.9rem 1.25rem;
           border-top: 1px solid var(--rule);
@@ -282,6 +308,27 @@ export default function CopyrightPageScanner({ book, publisher }) {
               </div>
             )
           })}
+
+          {(() => {
+            const scanned = scannedCredits(extracted)
+            return (
+              <div className={`cps-row${scanned.length ? '' : ' dim'}`}>
+                <input
+                  type="checkbox"
+                  checked={!!selected.credits}
+                  disabled={!scanned.length}
+                  onChange={() => toggle('credits')}
+                />
+                <span className="k">Full credits</span>
+                <span className={`v ${currentCredits.length ? 'set' : 'empty'}`}>
+                  {currentCredits.length ? <CreditLines credits={currentCredits} /> : ''}
+                </span>
+                <span className={`v ${scanned.length ? 'new' : 'empty'}`}>
+                  {scanned.length ? <CreditLines credits={scanned} /> : ''}
+                </span>
+              </div>
+            )
+          })()}
 
           <div className="cps-panel-actions">
             <button className="cps-btn" onClick={() => { setExtracted(null); setSelected({}) }} disabled={applying}>

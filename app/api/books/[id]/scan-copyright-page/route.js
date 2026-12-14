@@ -1,33 +1,11 @@
 import { normalizeLanguage, parseYear } from '@/lib/books'
 import { errorResponse } from '@/lib/api-error.mjs'
 import { normalizeEdition, normalizePrinting } from '@/lib/edition.mjs'
+import { cleanCredits, rolesFromCredits } from '@/lib/credits.mjs'
+import { copyrightPrompt } from '@/lib/copyright-scan.mjs'
 
 // OCR + Claude extraction from a scanned copyright page.
 // No external catalog lookups — extracts strictly what's on the scan.
-
-const COPYRIGHT_SCHEMA = `{
-  "title": null,
-  "subtitle": null,
-  "isbn_13": null,
-  "isbn_10": null,
-  "publisher": null,
-  "country_of_origin": null,
-  "publication_year": null,
-  "edition": null,
-  "printing_number": null,
-  "language": null,
-  "original_language": null,
-  "editor": null,
-  "text_by": null,
-  "translators": null,
-  "photographer": null,
-  "cover_photographer": null,
-  "food_stylist": null,
-  "designer": null,
-  "cover_designer": null,
-  "art_director": null,
-  "illustrator": null
-}`
 
 export async function POST(request) {
   const VISION_KEY = process.env.GOOGLE_VISION_API_KEY
@@ -96,32 +74,7 @@ export async function POST(request) {
     const Anthropic = (await import('@anthropic-ai/sdk')).default
     const client = new Anthropic({ apiKey: ANTHROPIC_KEY })
 
-    const prompt = `You are extracting bibliographic metadata from a scanned copyright page of a cookbook.
-
-${ocrText ? `OCR TEXT FROM THE PAGE:\n${ocrText}\n\n` : 'No OCR text is available; read the image directly.\n\n'}Copyright pages typically contain: ISBN(s), publisher name and address, publication year, edition/printing statements, copyright holder, and credits for editor, designer, photographer, translator, food stylist, art director, illustrator.
-
-Rules — READ CAREFULLY:
-- Extract ONLY what is written on the page. Do NOT guess, invent, or fill in from your general knowledge.
-- If a field is not present on the page, leave it null (or empty string).
-- ISBN: strip hyphens and non-digits. 13-digit → isbn_13; 10-digit → isbn_10. If multiple are listed (hardcover, paperback, e-book), take the primary printed edition's ISBN.
-- publication_year: the copyright year (©2019 → 2019). If a copyright range like "© 2015, 2019", use the latest. 4-digit integer.
-- edition: "First Edition", "Revised Edition", "10th Anniversary Edition", "Second Edition", etc. Only if explicitly stated.
-- printing_number: the printing statement ("2nd printing" → "2nd"; "First edition, third printing" → "3rd"; a bare row of numbers "10 9 8 7 6 5" means the printing is the lowest number shown, so "5"). Keep as short text.
-- publisher: the imprint / publishing house name only (e.g. "Ten Speed Press"). Do not include city or LLC/Ltd suffix if separable.
-- country_of_origin: the country where the book was **published** — NOT where it was physically printed. This is the country of the publishing house, not the manufacturing location. Priority order for extraction:
-  1. **Publisher's address / place of establishment**. If the publisher line reads "Ten Speed Press, Berkeley, California" → "United States"; "Éditions Robert Laffont, Paris" → "France"; "Phaidon Press Limited, London" → "United Kingdom"; "Yapı Kredi Yayınları, İstanbul" → "Turkey"; "Shibata Publishing, Tokyo" → "Japan".
-  2. **The copyright holder's country**, if the copyright line names one explicitly ("Copyright © 2019 by Ten Speed Press, an imprint of the Crown Publishing Group, a division of Penguin Random House LLC, New York" → "United States").
-  3. **"Country of publication"** in CIP data (e.g. Library of Congress CIP often names the publication country).
-- **IGNORE "Printed in X" lines when X is a manufacturing hub that does not match the publisher's country.** Books published in the US, UK, France, Germany, etc. are commonly *printed* in China, South Korea, Malaysia, Singapore, or Vietnam for cost reasons — this is the manufacturing location, not the country of publication. Only fall back to "Printed in X" if there is genuinely no other country signal on the page AND X is plausibly the publisher's own country (e.g. "Printed in France" for a French publisher, "Printed in the United States" for an American publisher).
-- Return the full country name in English ("United States", "United Kingdom", "France", "Turkey", "Germany", "Italy", "Japan"). Leave null if the page shows no country signal you can attribute to the publisher.
-- language: full English name of the book's primary language.
-- original_language: if this is a translation, the language of the original. Otherwise null.
-- translators: full name(s) of translator(s), comma-separated if more than one.
-- Contributor role fields (editor, text_by, photographer, cover_photographer, food_stylist, designer, cover_designer, art_director, illustrator): full name if explicitly credited on the page. Common credit phrasings — "Edited by", "Text by", "Photographs by", "Cover photograph by", "Food styling by", "Designed by", "Cover design by", "Art direction by", "Illustrations by". Otherwise null.
-- Do NOT confuse the food_stylist with the photographer, or the cover_designer with the interior designer. Match the credit as printed.
-
-Return ONLY the JSON object matching this exact schema:
-${COPYRIGHT_SCHEMA}`
+    const prompt = copyrightPrompt(ocrText)
 
     const messages = ocrText
       ? [{ role: 'user', content: prompt }]
@@ -135,7 +88,7 @@ ${COPYRIGHT_SCHEMA}`
 
     const aiRes = await client.messages.create({
       model: 'claude-sonnet-4-6',
-      max_tokens: 1200,
+      max_tokens: 4000, // a full credits list runs to 30 lines and more
       messages,
     })
 
@@ -146,6 +99,13 @@ ${COPYRIGHT_SCHEMA}`
     }
 
     const extracted = JSON.parse(jsonMatch[0])
+
+    // The full credits list, as printed (lib/credits.mjs). When there is one, the
+    // role fields come from it by rule; otherwise from the model's own fields.
+    const creditsRead = cleanCredits(Array.isArray(extracted.credits) ? extracted.credits : [])
+    const credits = creditsRead.value ?? []
+    const roles = credits.length ? rolesFromCredits(credits) : null
+    const role = k => (roles ? roles[k] ?? null : extracted[k] || null)
 
     // Normalize types
     const rawIsbn13 = (extracted.isbn_13 || '').replace(/[^0-9Xx]/g, '')
@@ -163,16 +123,17 @@ ${COPYRIGHT_SCHEMA}`
       printing_number: normalizePrinting(extracted.printing_number),
       language: normalizeLanguage(extracted.language),
       original_language: normalizeLanguage(extracted.original_language),
-      editor: extracted.editor || null,
-      text_by: extracted.text_by || null,
-      translators: extracted.translators || null,
-      photographer: extracted.photographer || null,
-      cover_photographer: extracted.cover_photographer || null,
-      food_stylist: extracted.food_stylist || null,
-      designer: extracted.designer || null,
-      cover_designer: extracted.cover_designer || null,
-      art_director: extracted.art_director || null,
-      illustrator: extracted.illustrator || null,
+      editor: role('editor'),
+      text_by: role('text_by'),
+      translators: role('translators'),
+      photographer: role('photographer'),
+      cover_photographer: role('cover_photographer'),
+      food_stylist: role('food_stylist'),
+      designer: role('designer'),
+      cover_designer: role('cover_designer'),
+      art_director: role('art_director'),
+      illustrator: role('illustrator'),
+      credits,
     }
 
     return Response.json({
