@@ -1,5 +1,6 @@
 import { normalizeLanguage, parseYear } from '@/lib/books'
 import { errorResponse } from '@/lib/api-error.mjs'
+import { normalizeEdition, normalizePrinting } from '@/lib/edition.mjs'
 
 // OCR + Claude extraction from a scanned copyright page.
 // No external catalog lookups — extracts strictly what's on the scan.
@@ -157,8 +158,9 @@ ${COPYRIGHT_SCHEMA}`
       publisher: extracted.publisher || null,
       country_of_origin: extracted.country_of_origin || null,
       publication_year: parseYear(extracted.publication_year),
-      edition: extracted.edition || null,
-      printing_number: extracted.printing_number || null,
+      // Read onto the fixed lists (lib/edition.mjs); a statement naming nothing on them is left out.
+      edition: normalizeEdition(extracted.edition),
+      printing_number: normalizePrinting(extracted.printing_number),
       language: normalizeLanguage(extracted.language),
       original_language: normalizeLanguage(extracted.original_language),
       editor: extracted.editor || null,
