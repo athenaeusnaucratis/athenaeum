@@ -4,6 +4,7 @@ import { useState, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { readJson } from '@/lib/read-json.mjs'
 import { SCAN_FIELD_LABELS } from '@/lib/copyright-scan.mjs'
+import { splitAuthors, joinAuthors } from '@/lib/author-names.mjs'
 
 // Fields shown in the preview panel, in the same order as the meta grid on the book page
 const FIELD_ORDER = SCAN_FIELD_LABELS
@@ -28,9 +29,10 @@ function CreditLines({ credits }) {
 }
 
 // book: what is there now (a saved book, or the Add form's values).
+// authorNames: a saved book's authors (the Add form keeps them in book.author).
 // onApply: when given (the Add form), the ticked fields go to it instead of
 // being saved to a book.
-export default function CopyrightPageScanner({ book, publisher, onApply }) {
+export default function CopyrightPageScanner({ book, publisher, authorNames, onApply }) {
   const router = useRouter()
   const fileRef = useRef(null)
   const uploadRef = useRef(null)
@@ -44,6 +46,7 @@ export default function CopyrightPageScanner({ book, publisher, onApply }) {
   const current = {
     title: book.title,
     subtitle: book.subtitle,
+    author: authorNames ? joinAuthors(authorNames) : book.author,
     isbn_13: book.isbn_13,
     isbn_10: book.isbn_10,
     publisher,
@@ -51,6 +54,8 @@ export default function CopyrightPageScanner({ book, publisher, onApply }) {
     publication_year: book.publication_year,
     edition: book.edition,
     printing_number: book.printing_number,
+    page_count: book.page_count,
+    dimensions: book.dimensions,
     language: book.language,
     original_language: book.original_language,
     editor: book.editor,
@@ -141,6 +146,11 @@ export default function CopyrightPageScanner({ book, publisher, onApply }) {
       setNotice(appliedNote + ' Check them below, then save the book.')
       setExtracted(null); setSelected({})
       return
+    }
+    // A saved book takes its authors as a list; the ticked text replaces them all.
+    if (payload.author !== undefined) {
+      payload.authors = splitAuthors(payload.author)
+      delete payload.author
     }
     setApplying(true); setError(null)
     try {

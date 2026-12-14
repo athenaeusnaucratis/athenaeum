@@ -964,7 +964,7 @@ export default async function BookPage({ params }) {
               <>
                 <ReadStatusPicker bookId={id} />
                 <MetadataRefresh bookId={id} />
-                <CopyrightPageScanner book={book} publisher={publisher} />
+                <CopyrightPageScanner book={book} publisher={publisher} authorNames={authorList.map(a => a.full_name)} />
                 <CollectionPicker bookId={id} initialCollections={bookCollections} />
                 <ClassificationPicker bookId={id} initialClasses={bookClasses} />
                 <CuisinePicker bookId={id} initialCuisines={bookCuisines} />
