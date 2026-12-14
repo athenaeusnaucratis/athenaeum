@@ -7,6 +7,7 @@ import { cleanIsbn } from '@/lib/isbn.mjs'
 import { nextDescriptionSource } from '@/lib/description-source.mjs'
 import { errorResponse } from '@/lib/api-error.mjs'
 import { normalizeEdition, normalizePrinting } from '@/lib/edition.mjs'
+import { cleanCredits } from '@/lib/credits.mjs'
 
 async function _DELETE(request, { params }) {
   const { id } = await params
@@ -40,6 +41,14 @@ async function _PATCH(request, { params }) {
     const value = normalize(fields[key])
     if (!value) return Response.json({ error: `${label} "${fields[key]}" is not on the list.` }, { status: 400 })
     fields[key] = value
+  }
+
+  // The full credits list (lib/credits.mjs): checked and tidied, or refused.
+  let credits
+  if (fields.credits !== undefined) {
+    const r = cleanCredits(fields.credits ?? [])
+    if (r.error) return Response.json({ error: r.error }, { status: 400 })
+    credits = r.value
   }
 
   // ISBNs: clean any that were sent, refuse a malformed one, and refuse one
@@ -146,6 +155,7 @@ async function _PATCH(request, { params }) {
     signed_notes: asText(fields.signed_notes),
     original_language: asText(fields.original_language),
     translators: asText(fields.translators),
+    credits,
     dimensions: asText(fields.dimensions),
     cover_image_url: asText(fields.cover_image_url),
     description: asText(fields.description),

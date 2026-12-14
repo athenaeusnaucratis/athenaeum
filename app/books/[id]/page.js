@@ -5,6 +5,7 @@ import ClassificationPicker from '@/app/components/ClassificationPicker'
 import CuisinePicker from '@/app/components/CuisinePicker'
 import ReadStatusPicker from '@/app/components/ReadStatusPicker'
 import BookEditor from '@/app/components/BookEditor'
+import FullCredits from '@/app/components/FullCredits'
 import ValuePanel from '@/app/components/ValuePanel'
 import CollectionPicker from '@/app/components/CollectionPicker'
 import CoverEditor from '@/app/components/CoverEditor'
@@ -954,6 +955,8 @@ export default async function BookPage({ params }) {
             <div className="meta-cell" style={{ display: 'none' }}>
             </div>
           </div>
+
+          <FullCredits credits={book.credits} />
 
           <div className="sections-wrap">
             <ValuePanel bookId={id} currentValue={book.estimated_value_usd} lastChecked={book.value_last_checked} bookTitle={book.title} isbn={book.isbn_13 || book.isbn_10} language={book.language} initialSources={sourcePrices} />
