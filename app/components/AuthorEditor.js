@@ -57,7 +57,7 @@ export default function AuthorEditor({ author }) {
       full_name: form.full_name.trim(),
       sort_name: form.sort_name.trim() || fileAs(form.full_name),
       nationality: form.nationality.trim() || null,
-      birth_year: form.birth_year ? parseInt(form.birth_year) : null,
+      birth_year: String(form.birth_year ?? '').trim() || null, // read on the server (lib/fields.mjs)
       photo_url: form.photo_url.trim() || null,
       bio: form.bio.trim() || null,
       notes: form.notes.trim() || null,

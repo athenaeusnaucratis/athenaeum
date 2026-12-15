@@ -4,6 +4,7 @@ import { supabase, supabaseAdmin } from '@/lib/supabase'
 import { lookupBookPrice } from '@/lib/pricing'
 import { priceArgs, manualPriceArgs, savePrice } from '@/lib/save-price.mjs'
 import { bookPriceInfo, PRICE_BOOK_COLUMNS } from '@/lib/price-info.mjs'
+import { readJson } from '@/lib/body.mjs'
 
 export async function GET(request, { params }) {
   const { id } = await params
@@ -17,7 +18,9 @@ export async function GET(request, { params }) {
 
 async function _POST(request, { params }) {
   const { id } = await params
-  const body = await request.json()
+  const read = await readJson(request)
+  if (read.error) return read.error
+  const body = read.body
 
   if (body.action === 'lookup') {
     const { data: book, error: readError } = await supabase

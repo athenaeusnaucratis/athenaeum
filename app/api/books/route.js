@@ -4,9 +4,18 @@ import { supabase } from '@/lib/supabase'
 import { cleanIsbn } from '@/lib/isbn.mjs'
 import { errorResponse } from '@/lib/api-error.mjs'
 import { cleanCredits } from '@/lib/credits.mjs'
+import { readJson } from '@/lib/body.mjs'
+import { readNumberFields } from '@/lib/fields.mjs'
 
 async function _POST(request) {
-  const fields = await request.json()
+  const read = await readJson(request)
+  if (read.error) return read.error
+  const fields = read.body
+
+  // Year and page count: a whole number or blank; anything else is refused (lib/fields.mjs).
+  const nums = readNumberFields(fields, { publication_year: 'year', page_count: 'int' })
+  if (nums.error) return Response.json({ error: nums.error }, { status: 400 })
+  Object.assign(fields, nums.values)
 
   // Clean both ISBNs before they are saved or used in a filter. Only digits
   // (and a final X for ISBN-10) survive, so nothing typed here can change the
