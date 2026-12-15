@@ -83,8 +83,6 @@ export default async function BookPage({ params }) {
   const publisher = book.publishers?.name || '—'
   const publisherId = book.publishers?.id || null
 
-  // Merge description + notes into one field
-  const combinedDescription = [book.description, book.notes].filter(Boolean).join('\n\n')
 
   // Get related books by same author
   let relatedBooks = []
@@ -833,7 +831,15 @@ export default async function BookPage({ params }) {
             )}
           </div>
 
-          <EditableDescription bookId={id} initialText={combinedDescription} initialSource={book.description_source ?? null} />
+          {/* The editor gets the description alone: it saves what it shows into `description`. */}
+          <EditableDescription bookId={id} initialText={book.description ?? ''} initialSource={book.description_source ?? null} />
+
+          {book.notes && (
+            <div className="book-notes" style={{ margin: '0 0 1.5rem' }}>
+              <div className="meta-key">Notes</div>
+              <p style={{ whiteSpace: 'pre-line', lineHeight: 1.7, marginTop: '0.4rem' }}>{book.notes}</p>
+            </div>
+          )}
 
           <div className="meta-grid">
             <div className="meta-cell">
