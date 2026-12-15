@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabase'
+import { readList } from '@/lib/read-result.mjs'
 import PageShell from '@/app/components/PageShell'
 import PageBand from '@/app/components/PageBand'
 import CoverShelf, { SHELF_CSS } from '@/app/components/CoverShelf'
@@ -21,19 +22,18 @@ async function allBookClasses() {
       .from('book_classes')
       .select('class_id, is_primary, books(id, title, cover_image_url, estimated_value_usd, publication_year)')
       .range(from, from + 999)
-    if (error) return { data: rows, error }
-    rows.push(...(data ?? []))
-    if (!data || data.length < 1000) return { data: rows, error: null }
+    const page = readList({ data, error }, 'category links')
+    rows.push(...page)
+    if (page.length < 1000) return rows
   }
 }
 
 export default async function CategoryPage() {
-  const [{ data: classes, error: e1 }, { data: links, error: e2 }] = await Promise.all([
+  const [classResult, links] = await Promise.all([
     supabase.from('classes').select('id, name, level, parent_id, description, sort_order').order('sort_order'),
     allBookClasses(),
   ])
-  const error = e1 || e2
-  if (error) return <p style={{ padding: '2rem', color: 'red' }}>Error: {error.message}</p>
+  const classes = readList(classResult, 'categories')
 
   const byId = new Map(classes.map(c => [c.id, c]))
   const genreOf = id => {

@@ -8,6 +8,7 @@ import ChefEditor from '@/app/components/ChefEditor'
 import DeleteChefButton from '@/app/components/DeleteChefButton'
 import { cache } from 'react'
 import { metaDescription, canonical } from '@/lib/seo.mjs'
+import { readList, readOne } from '@/lib/read-result.mjs'
 
 export const revalidate = 3600
 
@@ -23,7 +24,7 @@ const loadChef = cache(async id => await supabase
 
 export async function generateMetadata({ params }) {
   const { id } = await params
-  const { data: chef } = await loadChef(id)
+  const chef = readOne(await loadChef(id), 'chef')
   if (!chef) return { title: 'Chef not found', robots: { index: false } }
   const title = chef.full_name
   const description = metaDescription(chef.bio) || `${chef.full_name} and their books in the Athenaeum Deipnon cookbook library.`
@@ -39,18 +40,18 @@ export async function generateMetadata({ params }) {
 export default async function ChefDetailPage({ params }) {
   const { id } = await params
 
-  const { data: chef } = await loadChef(id)
+  const chef = readOne(await loadChef(id), 'chef')
 
   if (!chef) return notFound()
 
   // Books linked to this chef
-  const { data: bookLinks } = await supabase
+  const bookLinks = readList(await supabase
     .from('book_chefs')
     .select('books(id, title, publication_year, cover_image_url, estimated_value_usd)')
     .eq('chef_id', id)
-    .order('chef_order')
+    .order('chef_order'), 'chef books')
 
-  const books = (bookLinks || []).map(l => l.books).filter(Boolean)
+  const books = bookLinks.map(l => l.books).filter(Boolean)
 
   return (
     <PageShell active="/chefs">

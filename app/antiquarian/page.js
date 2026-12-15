@@ -2,6 +2,7 @@ import PageShell from '@/app/components/PageShell'
 import ShelfTimeline from '@/app/components/ShelfTimeline'
 import { getAntiquarianBooks, ANTIQUARIAN_LAST_YEAR } from '@/lib/books'
 import { canonical } from '@/lib/seo.mjs'
+import { readList } from '@/lib/read-result.mjs'
 
 export const revalidate = 3600
 
@@ -12,7 +13,7 @@ export const metadata = {
 }
 
 export default async function AntiquarianPage() {
-  const { data: books } = await getAntiquarianBooks()
+  const books = readList(await getAntiquarianBooks(), 'antiquarian books')
   const n = books.length
   const range = n ? `${books[0].year}–${books[n - 1].year}` : ''
 

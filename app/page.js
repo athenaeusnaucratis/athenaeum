@@ -5,6 +5,7 @@ import OwnerOnly from '@/app/components/OwnerOnly'
 import OwnerValueStat from '@/app/components/OwnerValueStat'
 import PageWall from '@/app/components/PageWall'
 import { canonical } from '@/lib/seo.mjs'
+import { readList } from '@/lib/read-result.mjs'
 
 export const metadata = {
   alternates: { canonical: canonical("/") },
@@ -14,7 +15,7 @@ export const revalidate = 3600
 
 export default async function Home() {
   const stats = await getCollectionStats()
-  const { data: shelf } = await getAntiquarianBooks()
+  const shelf = readList(await getAntiquarianBooks(), 'antiquarian books')
 
   return (
     <PageShell active="/">

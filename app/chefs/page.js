@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabase'
+import { readList } from '@/lib/read-result.mjs'
 import PageShell from '@/app/components/PageShell'
 import PageBand from '@/app/components/PageBand'
 import ChefGallery from '@/app/components/ChefGallery'
@@ -17,11 +18,9 @@ export const metadata = {
 export const revalidate = 3600
 
 export default async function ChefsPage() {
-  const { data: chefs, error } = await supabase
+  const chefs = readList(await supabase
     .from('chefs')
-    .select('id, full_name, sort_name, nationality, photo_url, restaurants, birth_year, death_year, book_chefs(books(cover_image_url, estimated_value_usd))')
-
-  if (error) return <p style={{ padding: '2rem', color: 'red' }}>Error: {error.message}</p>
+    .select('id, full_name, sort_name, nationality, photo_url, restaurants, birth_year, death_year, book_chefs(books(cover_image_url, estimated_value_usd))'), 'chefs')
 
   const entries = (chefs ?? [])
     .map(c => {

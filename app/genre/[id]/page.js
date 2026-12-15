@@ -5,12 +5,13 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { cache } from 'react'
 import { metaDescription, canonical } from '@/lib/seo.mjs'
+import { readList, readOne } from '@/lib/read-result.mjs'
 
 const loadClass = cache(id => getClassById(id))
 
 export async function generateMetadata({ params }) {
   const { id } = await params
-  const { data: cls } = await loadClass(id)
+  const cls = readOne(await loadClass(id), 'category')
   if (!cls) return { title: 'Category not found', robots: { index: false } }
   const title = cls.name
   const description = metaDescription(cls.description) || `Cookbooks filed under ${cls.name} in the Athenaeum Deipnon library.`
@@ -25,12 +26,12 @@ export async function generateStaticParams() { return [] }
 
 export default async function ClassDetailPage({ params }) {
   const { id } = await params
-  const { data: cls } = await loadClass(id)
+  const cls = readOne(await loadClass(id), 'category')
   if (!cls) return notFound()
 
   // Walk up the tree for a breadcrumb
-  const { data: all } = await supabase.from('classes').select('id, name, level, parent_id')
-  const byId = Object.fromEntries((all || []).map(c => [c.id, c]))
+  const all = readList(await supabase.from('classes').select('id, name, level, parent_id'), 'categories')
+  const byId = Object.fromEntries(all.map(c => [c.id, c]))
   const trail = []
   let cur = cls
   while (cur) {
@@ -38,7 +39,7 @@ export default async function ClassDetailPage({ params }) {
     cur = cur.parent_id ? byId[cur.parent_id] : null
   }
 
-  const { data: books } = await getBooksByClass(id, { includeDescendants: true })
+  const books = readList(await getBooksByClass(id, { includeDescendants: true }), 'category books')
   const isLeaf = cls.level === 'subcategory'
 
   return (

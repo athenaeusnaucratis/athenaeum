@@ -10,6 +10,7 @@ import { notFound } from 'next/navigation'
 import OwnerOnly from '@/app/components/OwnerOnly'
 import { cache } from 'react'
 import { metaDescription, canonical } from '@/lib/seo.mjs'
+import { readList, readOne } from '@/lib/read-result.mjs'
 
 export const revalidate = 3600
 
@@ -20,7 +21,7 @@ const loadAuthor = cache(id => getAuthorById(id))
 
 export async function generateMetadata({ params }) {
   const { id } = await params
-  const { data: author } = await loadAuthor(id)
+  const author = readOne(await loadAuthor(id), 'author')
   if (!author) return { title: 'Author not found', robots: { index: false } }
   const title = author.full_name
   const description = metaDescription(author.bio) || `Books by ${author.full_name} in the Athenaeum Deipnon cookbook library.`
@@ -35,11 +36,11 @@ export async function generateMetadata({ params }) {
 
 export default async function AuthorDetailPage({ params }) {
   const { id } = await params
-  const { data: author } = await loadAuthor(id)
+  const author = readOne(await loadAuthor(id), 'author')
 
   if (!author) return notFound()
 
-  const { data: books } = await getBooksByAuthor(id)
+  const books = readList(await getBooksByAuthor(id), 'author books')
 
   return (
     <PageShell active="/authors">

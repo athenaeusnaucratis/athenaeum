@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabase'
+import { readList } from '@/lib/read-result.mjs'
 import PageShell from '@/app/components/PageShell'
 import PageBand from '@/app/components/PageBand'
 import AuthorIndex from '@/app/components/AuthorIndex'
@@ -17,15 +18,13 @@ const FEATURED_MIN_BOOKS = 3
 const FEATURED_MAX = 10
 
 export default async function AuthorsPage() {
-  const { data: authors, error } = await supabase
+  const authors = readList(await supabase
     .from('authors')
-    .select('id, full_name, sort_name')
+    .select('id, full_name, sort_name'), 'authors')
 
-  if (error) return <p style={{ padding: '2rem', color: 'red' }}>Error: {error.message}</p>
-
-  const { data: bookAuthors } = await supabase
+  const bookAuthors = readList(await supabase
     .from('book_authors')
-    .select('author_id, books(id, title, publication_year, cover_image_url, estimated_value_usd)')
+    .select('author_id, books(id, title, publication_year, cover_image_url, estimated_value_usd)'), 'author links')
 
   const booksBy = {}
   for (const ba of bookAuthors ?? []) {

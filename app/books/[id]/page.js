@@ -19,6 +19,7 @@ import OwnerOnly from '@/app/components/OwnerOnly'
 import PrivateLocation from '@/app/components/PrivateLocation'
 import { cache } from 'react'
 import { metaDescription, canonical, jsonLd } from '@/lib/seo.mjs'
+import { readList, readOne } from '@/lib/read-result.mjs'
 
 // One lookup per request, shared by generateMetadata and the page.
 const loadBook = cache(id => getBookById(id))
@@ -33,7 +34,7 @@ function sortedAuthors(book) {
 
 export async function generateMetadata({ params }) {
   const { id } = await params
-  const { data: book } = await loadBook(id)
+  const book = readOne(await loadBook(id), 'book')
   if (!book) return { title: 'Book not found', robots: { index: false } }
   const names = sortedAuthors(book).map(a => a.full_name)
   const byline = [names.join(', '), book.publishers?.name, book.publication_year].filter(Boolean).join(', ')
@@ -56,7 +57,7 @@ export async function generateStaticParams() { return [] }
 
 export default async function BookPage({ params }) {
   const { id } = await params
-  const [{ data: book, error }, { data: bookClasses }, { data: bookCuisines }, { data: bookCollections }, { data: sourcePrices }] = await Promise.all([
+  const [bookResult, classesResult, cuisinesResult, collectionsResult, pricesResult] = await Promise.all([
     loadBook(id),
     getBookClasses(id),
     getBookCuisines(id),
@@ -64,7 +65,13 @@ export default async function BookPage({ params }) {
     getBookSourcePrices(id),
   ])
 
-  if (error || !book) return notFound()
+  // A failed read throws (lib/read-result.mjs); only a missing book is a 404.
+  const book = readOne(bookResult, 'book')
+  if (!book) return notFound()
+  const bookClasses = readList(classesResult, 'book categories')
+  const bookCuisines = readList(cuisinesResult, 'book cuisines')
+  const bookCollections = readList(collectionsResult, 'book collections')
+  const sourcePrices = readList(pricesResult, 'book prices')
 
   const authorList = sortedAuthors(book)
   const authors = authorList.map(a => a.full_name).join(', ') || '—'
@@ -83,15 +90,15 @@ export default async function BookPage({ params }) {
   let relatedBooks = []
   if (book.authors?.[0]) {
     // Get author_id from book_authors
-    const { data: ba } = await supabase
+    const ba = readOne(await supabase
       .from('book_authors')
       .select('author_id')
       .eq('book_id', id)
       .limit(1)
-      .maybeSingle()
+      .maybeSingle(), 'book author')
     if (ba?.author_id) {
-      const { data } = await getBooksByAuthor(ba.author_id)
-      relatedBooks = (data || []).filter(b => b.id !== id).slice(0, 5)
+      const data = readList(await getBooksByAuthor(ba.author_id), 'related books')
+      relatedBooks = data.filter(b => b.id !== id).slice(0, 5)
     }
   }
 
