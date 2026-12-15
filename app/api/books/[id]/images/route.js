@@ -1,4 +1,5 @@
 import { withRevalidate } from '@/lib/revalidate'
+import { coverAfterReplace } from '@/lib/cover-after-replace.mjs'
 import { supabase, supabaseAdmin } from '@/lib/supabase'
 import { uploadToCloudinary, deleteFromCloudinary } from '@/lib/cloudinary'
 import { storagePathKind } from '@/lib/book-files.mjs'
@@ -44,35 +45,9 @@ async function _POST(request, { params }) {
   const sortOrder = existing?.length ?? 0
   const isCover = sortOrder === 0
 
-  let imageUrl, storagePath
-
-  try {
-    // Upload to Cloudinary
-    const result = await uploadToCloudinary(file, {
-      folder: `athenaeum/${id}`,
-      publicId: `${sortOrder}_${Date.now()}`,
-    })
-    imageUrl = result.url
-    storagePath = result.publicId // Store Cloudinary public_id for deletion
-  } catch (cloudErr) {
-    // Fallback to Supabase storage if Cloudinary not configured
-    console.warn('Cloudinary upload failed, falling back to Supabase:', cloudErr.message)
-    const ext = (file.name?.split('.').pop() ?? 'jpg').toLowerCase()
-    const path = `${id}/${sortOrder}_${Date.now()}.${ext}`
-
-    const { error: uploadErr } = await supabaseAdmin.storage
-      .from('covers')
-      .upload(path, file, { upsert: true, contentType: file.type })
-
-    if (uploadErr) return errorResponse('/api/books/[id]/images', uploadErr)
-
-    const { data: { publicUrl } } = supabaseAdmin.storage
-      .from('covers')
-      .getPublicUrl(path)
-
-    imageUrl = publicUrl
-    storagePath = `supabase:${path}` // Prefix to distinguish storage backend
-  }
+  const stored = await storeFile(file, id, sortOrder)
+  if (stored.error) return errorResponse(WHERE, stored.error)
+  const { imageUrl, storagePath } = stored
 
   // Insert image record
   const { data: img, error: insertErr } = await supabaseAdmin
@@ -150,20 +125,94 @@ async function _DELETE(request, { params }) {
     if (error) return errorResponse(WHERE, error)
   }
 
-  // Then the file. Supabase paths are stored as "supabase:<path>" or bare
-  // "<book id>/<file>"; anything outside this book's own folder is left alone.
-  const file = storagePathKind(img.storage_path, id)
-  let fileDeleted = true
-  if (file?.kind === 'supabase') {
-    const { error } = await supabaseAdmin.storage.from('covers').remove([file.path])
-    if (error) { fileDeleted = false; console.error(`${WHERE} DELETE: row deleted, storage file kept`, file.path, error.message) }
-  } else if (file?.kind === 'cloudinary') {
-    const r = await deleteFromCloudinary(file.id).catch(e => ({ ok: false, result: e.message }))
-    if (!r.ok) { fileDeleted = false; console.error(`${WHERE} DELETE: row deleted, Cloudinary file kept`, file.id, r.result) }
-  }
-
+  // Then the file.
+  const fileDeleted = await removeFile(img.storage_path, id, 'DELETE: row deleted')
   return Response.json({ ok: true, cover_image_url: next.coverUrl, fileDeleted })
 }
 
+// Replace a photo's file (a re-crop) in place: the row keeps its id, sort order and cover
+// flag, and the photo limit does not apply, since the count does not change. Before, a
+// re-crop was an upload plus a delete: refused at 4 of 4 photos, and a re-cropped cover
+// lost its place as cover.
+async function _PUT(request, { params }) {
+  const { id } = await params
+  const formData = await request.formData()
+  const file = formData.get('file')
+  const imageId = formData.get('image_id')
+  if (!file || typeof file === 'string') return Response.json({ error: 'No file provided' }, { status: 400 })
+  if (!imageId) return Response.json({ error: 'image_id required' }, { status: 400 })
+
+  const { data: img, error: imgError } = await supabaseAdmin
+    .from('book_images').select('*').eq('id', imageId).eq('book_id', id).maybeSingle()
+  if (imgError) return errorResponse(WHERE, imgError)
+  if (!img) return Response.json({ error: 'Image not found' }, { status: 404 })
+
+  const { data: book, error: bookError } = await supabaseAdmin
+    .from('books').select('cover_image_url').eq('id', id).maybeSingle()
+  if (bookError) return errorResponse(WHERE, bookError)
+
+  const stored = await storeFile(file, id, img.sort_order ?? 0)
+  if (stored.error) return errorResponse(WHERE, stored.error)
+
+  const { data: updated, error: updateError } = await supabaseAdmin
+    .from('book_images')
+    .update({ image_url: stored.imageUrl, storage_path: stored.storagePath })
+    .eq('id', imageId)
+    .select()
+    .single()
+  if (updateError) {
+    // The row still names the old file; the new one is not used by anything.
+    await removeFile(stored.storagePath, id, 'PUT: row not updated, new file')
+    return errorResponse(WHERE, updateError)
+  }
+
+  // The cover pointer follows only if it named the old file (lib/cover-after-replace.mjs).
+  const coverUrl = coverAfterReplace({ coverUrl: book?.cover_image_url ?? null, old: img, newUrl: stored.imageUrl })
+  if (book && coverUrl !== book.cover_image_url) {
+    const { error } = await supabaseAdmin.from('books').update({ cover_image_url: coverUrl }).eq('id', id)
+    if (error) return errorResponse(WHERE, error)
+  }
+
+  const fileDeleted = await removeFile(img.storage_path, id, 'PUT: photo replaced, old')
+  return Response.json({ ...updated, cover_image_url: coverUrl, fileDeleted })
+}
+
+// Store an uploaded file: Cloudinary, or Supabase storage if Cloudinary is not configured.
+async function storeFile(file, id, sortOrder) {
+  try {
+    const result = await uploadToCloudinary(file, {
+      folder: `athenaeum/${id}`,
+      publicId: `${sortOrder}_${Date.now()}`,
+    })
+    return { imageUrl: result.url, storagePath: result.publicId } // public_id, for deletion
+  } catch (cloudErr) {
+    console.warn('Cloudinary upload failed, falling back to Supabase:', cloudErr.message)
+    const ext = (file.name?.split('.').pop() ?? 'jpg').toLowerCase()
+    const path = `${id}/${sortOrder}_${Date.now()}.${ext}`
+    const { error } = await supabaseAdmin.storage
+      .from('covers')
+      .upload(path, file, { upsert: true, contentType: file.type })
+    if (error) return { error }
+    const { data: { publicUrl } } = supabaseAdmin.storage.from('covers').getPublicUrl(path)
+    return { imageUrl: publicUrl, storagePath: `supabase:${path}` } // prefix names the backend
+  }
+}
+
+// Delete a stored file. Supabase paths are stored as "supabase:<path>" or bare
+// "<book id>/<file>"; anything outside this book's own folder is left alone.
+// A failure is logged and reported as false, never thrown.
+async function removeFile(storagePath, id, context) {
+  const file = storagePathKind(storagePath, id)
+  if (file?.kind === 'supabase') {
+    const { error } = await supabaseAdmin.storage.from('covers').remove([file.path])
+    if (error) { console.error(`${WHERE} ${context} storage file kept`, file.path, error.message); return false }
+  } else if (file?.kind === 'cloudinary') {
+    const r = await deleteFromCloudinary(file.id).catch(e => ({ ok: false, result: e.message }))
+    if (!r.ok) { console.error(`${WHERE} ${context} Cloudinary file kept`, file.id, r.result); return false }
+  }
+  return true
+}
+
 export const POST = withRevalidate(_POST)
+export const PUT = withRevalidate(_PUT)
 export const DELETE = withRevalidate(_DELETE)
