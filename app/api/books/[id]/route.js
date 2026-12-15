@@ -108,19 +108,6 @@ async function _PATCH(request, { params }) {
     chefIds = r.ids
   }
 
-  // Each list is replaced in one database transaction (set_book_authors,
-  // set_book_chefs in db/migrations/20261212130000_book_link_functions.sql):
-  // a failure leaves the book's old authors or chefs in place.
-  if (authorIds) {
-    const { error } = await supabaseAdmin.rpc('set_book_authors', { p_book_id: id, p_author_ids: authorIds })
-    if (error) return errorResponse('/api/books/[id]', error)
-  }
-
-  if (chefIds) {
-    const { error } = await supabaseAdmin.rpc('set_book_chefs', { p_book_id: id, p_chef_ids: chefIds })
-    if (error) return errorResponse('/api/books/[id]', error)
-  }
-
   // Only update fields explicitly present in the payload. Fields set to '' are treated
   // as a clear-to-null; missing fields (undefined) are left untouched. This prevents
   // stale form state or partial callers from wiping unrelated values.
@@ -176,12 +163,30 @@ async function _PATCH(request, { params }) {
 
   Object.keys(update).forEach(k => update[k] === undefined && delete update[k])
 
+  // The book row is written first: the database refuses a bad value here (an unknown
+  // condition, say) before any link has changed. The two link lists come after.
+  // Not one transaction: if a link write fails, the row is saved and the old links stay;
+  // the error is returned and saving again repeats the same writes.
   const { error } = await supabaseAdmin
     .from('books')
     .update(update)
     .eq('id', id)
 
   if (error) return errorResponse('/api/books/[id]', error)
+
+  // Each list is replaced in one database transaction (set_book_authors,
+  // set_book_chefs in db/migrations/20261212130000_book_link_functions.sql):
+  // a failure leaves the book's old authors or chefs in place.
+  if (authorIds) {
+    const { error: linkError } = await supabaseAdmin.rpc('set_book_authors', { p_book_id: id, p_author_ids: authorIds })
+    if (linkError) return errorResponse('/api/books/[id]', linkError)
+  }
+
+  if (chefIds) {
+    const { error: linkError } = await supabaseAdmin.rpc('set_book_chefs', { p_book_id: id, p_chef_ids: chefIds })
+    if (linkError) return errorResponse('/api/books/[id]', linkError)
+  }
+
   return Response.json({ ok: true, description_source: update.description_source })
 }
 
