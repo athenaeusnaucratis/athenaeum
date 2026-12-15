@@ -5,6 +5,7 @@ import { getSession } from '@/lib/supabase-server'
 import { isOwner } from '@/lib/owner.mjs'
 import { getAiEstimatedIds } from '@/lib/books'
 import { redirect } from 'next/navigation'
+import { readList } from '@/lib/read-result.mjs'
 
 export const dynamic = 'force-dynamic'
 
@@ -22,11 +23,11 @@ export default async function AdminPage() {
   const user = await getSession()
   if (!isOwner(user)) redirect('/login')
 
-  const { data: books } = await supabaseAdmin
+  // A failed read shows the error page, not a catalogue of 0 books worth $0 (lib/read-result.mjs).
+  const rows = readList(await supabaseAdmin
     .from('books')
-    .select('id, title, location, estimated_value_usd, publication_year, authors:book_authors(authors(full_name))')
+    .select('id, title, location, estimated_value_usd, publication_year, authors:book_authors(authors(full_name))'), 'books')
 
-  const rows = books || []
   const total = rows.reduce((s, b) => s + (Number(b.estimated_value_usd) || 0), 0)
   const aiIds = await getAiEstimatedIds()
   const aiInTotal = rows.filter(b => Number(b.estimated_value_usd) > 0 && aiIds.has(b.id)).length
