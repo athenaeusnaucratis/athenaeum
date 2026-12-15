@@ -186,7 +186,7 @@ export default async function PublisherDetailPage({ params }) {
               </a>
             </span>
           )}
-          {totalValue > 0 && <OwnerOnly><span>${totalValue.toFixed(2)} total{aiInTotal > 0 && `, incl. ${aiInTotal} AI estimate${aiInTotal === 1 ? '' : 's'}`}</span></OwnerOnly>}
+          {totalValue > 0 && <span>${totalValue.toFixed(2)} total{aiInTotal > 0 && `, incl. ${aiInTotal} AI estimate${aiInTotal === 1 ? '' : 's'}`}</span>}
         </div>
       </div>
 

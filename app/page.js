@@ -2,6 +2,7 @@ import { getCollectionStats, getAntiquarianBooks } from '@/lib/books'
 import PageShell from '@/app/components/PageShell'
 import Link from 'next/link'
 import OwnerOnly from '@/app/components/OwnerOnly'
+import OwnerValueStat from '@/app/components/OwnerValueStat'
 import PageWall from '@/app/components/PageWall'
 import { canonical } from '@/lib/seo.mjs'
 
@@ -228,10 +229,7 @@ export default async function Home() {
               </div>
             }
           >
-            <div className="stat-cell" data-index="02">
-              <div className="stat-value"><span className="accent">$</span>{Math.round(stats.totalValue ?? 0).toLocaleString()}</div>
-              <div className="stat-label">Estimated value</div>
-            </div>
+            <OwnerValueStat index="02" />
           </OwnerOnly>
           <div className="stat-cell" data-index="03">
             <div className="stat-value">{stats.languages ?? 0}</div>

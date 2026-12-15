@@ -188,7 +188,7 @@ export default async function AdminPage() {
       <div className="admin-header">
         <div className="admin-eyebrow">Private view</div>
         <h1 className="admin-title">Admin</h1>
-        <div className="admin-sub">Location, valuation, and inventory data — hidden from public visitors.</div>
+        <div className="admin-sub">Shelf locations and inventory data, hidden from public visitors. Valuations are public on the book pages.</div>
       </div>
 
       <div className="stat-strip">
