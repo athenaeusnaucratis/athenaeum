@@ -356,21 +356,16 @@ export default function CoverEditor({ bookId, initialUrl, bookTitle, canEdit: ca
       if (blob) {
         const fd = new FormData()
         fd.append('file', new File([blob], 'cover.jpg', { type: 'image/jpeg' }))
-        const res = await fetch(`/api/books/${bookId}/images`, { method: 'POST', body: fd })
+        // A re-crop replaces the photo in place (PUT): same place, same cover flag, and it
+        // works when the book already has the most photos allowed.
+        // The 'legacy' stand-in (photo list could not be read) has no row to replace.
+        const replacing = editingExistingId && editingExistingId !== 'legacy' ? editingExistingId : null
+        if (replacing) fd.append('image_id', replacing)
+        const res = await fetch(`/api/books/${bookId}/images`, { method: replacing ? 'PUT' : 'POST', body: fd })
         if (res.ok) {
           const img = await res.json()
           if (editingExistingId) {
-            // Replace: delete the old row after the new one is up
-            try {
-              await fetch(`/api/books/${bookId}/images`, {
-                method: 'DELETE',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ image_id: editingExistingId }),
-              })
-            } catch (e) {
-              console.error('old photo was not removed after re-crop', editingExistingId, e?.message)
-            }
-            setImages(prev => [...prev.filter(i => i.id !== editingExistingId), img])
+            setImages(prev => prev.map(i => i.id === editingExistingId ? img : i))
             setEditingExistingId(null)
           } else {
             setImages(prev => [...prev, img])
