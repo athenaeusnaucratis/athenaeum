@@ -33,11 +33,16 @@ export default function ClassificationPicker({ bookId, initialClasses }) {
       setActive(prev => [...prev, { ...cls, is_primary: prev.length === 0 }])
       // Server sets primary=false by default; if this is the first class, make it primary.
       if (active.length === 0) {
-        await fetchJson(`/api/books/${bookId}/classes`, {
+        const primary = await fetchJson(`/api/books/${bookId}/classes`, {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ class_id: cls.id }),
         })
+        if (!primary.ok) {
+          // The class is linked but not primary: show it that way.
+          setActive(prev => prev.map(c => c.id === cls.id ? { ...c, is_primary: false } : c))
+          alert(primary.json.error || 'The class was added, but could not be made primary.')
+        }
       }
     }
   }

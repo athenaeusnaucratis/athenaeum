@@ -28,10 +28,12 @@ async function _PATCH(request, { params }) {
 async function _DELETE(request, { params }) {
   const { id } = await params
   // Refuse if any books still reference this publisher — safer than orphaning.
-  const { count } = await supabaseAdmin
+  // A failed count stops the delete: deleting would set those books' publisher to blank.
+  const { count, error: countError } = await supabaseAdmin
     .from('books')
     .select('id', { count: 'exact', head: true })
     .eq('publisher_id', id)
+  if (countError) return errorResponse('/api/publishers/[id]', countError)
   if ((count || 0) > 0) {
     return Response.json({ error: `Publisher still referenced by ${count} book(s).` }, { status: 409 })
   }

@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
 import { getSession } from '@/lib/supabase-server'
 import { isOwner } from '@/lib/owner.mjs'
+import { readList } from '@/lib/read-result.mjs'
 
 export const dynamic = 'force-dynamic'
 
@@ -19,13 +20,14 @@ export default async function LocationDetailPage({ params }) {
   const code = decodeURIComponent(loc)
   const label = LOCATION_LABEL[code] || code
 
-  const { data: books } = await supabaseAdmin
+  // A failed read shows the error page, not a 404 for a shelf that has books (lib/read-result.mjs).
+  const books = readList(await supabaseAdmin
     .from('books')
     .select('id, title, estimated_value_usd, cover_image_url, authors:book_authors(authors(id, full_name))')
     .eq('location', code)
-    .order('title')
+    .order('title'), `books on shelf ${code}`)
 
-  if (!books || books.length === 0) return notFound()
+  if (books.length === 0) return notFound()
 
   return (
     <PageShell active="/location">

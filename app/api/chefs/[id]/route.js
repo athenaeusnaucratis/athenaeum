@@ -5,7 +5,8 @@ import { errorResponse } from '@/lib/api-error.mjs'
 
 async function _DELETE(request, { params }) {
   const { id } = await params
-  await supabaseAdmin.from('book_chefs').delete().eq('chef_id', id)
+  const { error: unlinkError } = await supabaseAdmin.from('book_chefs').delete().eq('chef_id', id)
+  if (unlinkError) return errorResponse('/api/chefs/[id]', unlinkError)
   const { error } = await supabaseAdmin.from('chefs').delete().eq('id', id)
   if (error) return errorResponse('/api/chefs/[id]', error)
   return Response.json({ ok: true })

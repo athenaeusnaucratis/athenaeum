@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { getSession } from '@/lib/supabase-server'
 import { isOwner } from '@/lib/owner.mjs'
 import { redirect } from 'next/navigation'
+import { readList } from '@/lib/read-result.mjs'
 
 export const dynamic = 'force-dynamic'
 
@@ -15,9 +16,10 @@ const LOCATION_LABEL = {
 export default async function LocationPage() {
   const user = await getSession()
   if (!isOwner(user)) redirect('/login')
-  const { data: books } = await supabaseAdmin
+  // A failed read shows the error page, not "no books shelved" (lib/read-result.mjs).
+  const books = readList(await supabaseAdmin
     .from('books')
-    .select('id, title, location, cover_image_url, estimated_value_usd')
+    .select('id, title, location, cover_image_url, estimated_value_usd'), 'books')
 
   const locMap = {}
   for (const b of books ?? []) {
