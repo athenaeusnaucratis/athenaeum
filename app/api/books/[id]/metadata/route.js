@@ -4,35 +4,11 @@ import { normalizeLanguage, parseYear } from '@/lib/books'
 import { findOrCreate, cleanName } from '@/lib/find-or-create.mjs'
 import { fileAs } from '@/lib/author-sort.mjs'
 import { errorResponse } from '@/lib/api-error.mjs'
+import { sameTitle, fillBlanks } from '@/lib/title-match.mjs'
 
-// Normalize a string for fuzzy comparison
-function norm(s) {
-  return (s || '').toLowerCase().replace(/[^a-z0-9]/g, '')
-}
-
-// Check if two strings are similar enough (one contains the other, or high overlap)
-function isSimilar(a, b) {
-  const na = norm(a)
-  const nb = norm(b)
-  if (!na || !nb) return false
-  if (na.includes(nb) || nb.includes(na)) return true
-  // Check word overlap
-  const wordsA = new Set(na.match(/.{2,}/g) || [])
-  const wordsB = new Set(nb.match(/.{2,}/g) || [])
-  if (wordsA.size === 0 || wordsB.size === 0) return false
-  let overlap = 0
-  for (const w of wordsA) { if (wordsB.has(w)) overlap++ }
-  return overlap / Math.max(wordsA.size, wordsB.size) > 0.5
-}
-
-// Validate that API result likely matches our book
-function validateMatch(found, bookTitle, bookIsbn) {
-  // ISBN match is always trusted
-  if (bookIsbn && (found.isbn_13 === bookIsbn || found.isbn_10 === bookIsbn)) return true
-  // Title must be similar
-  if (found.title && bookTitle) return isSimilar(found.title, bookTitle)
-  return false
-}
+// Every source fills only fields still blank (fillBlanks). A source found by the
+// book's own ISBN may fill edition fields (ISBN, year, pages, publisher, cover); a
+// source found by title alone may not, since the same title can be another edition.
 
 function extractFromGoogleBooks(item) {
   return {
@@ -51,8 +27,9 @@ function extractFromGoogleBooks(item) {
 }
 
 async function lookupMetadata(isbn, title) {
-  const result = {}
+  let result = {}
   const sources = []
+  const keyedBy = isbn ? 'isbn' : 'title'
 
   // Helper: fetch Open Library work details (description, covers)
   async function fetchOLWork(workKey) {
@@ -69,18 +46,20 @@ async function lookupMetadata(isbn, title) {
       const res = await fetch(`https://openlibrary.org/isbn/${isbn}.json`, { cache: 'no-store' })
       if (res.ok) {
         const ol = await res.json()
-        result.page_count = ol.number_of_pages || null
-        result.publisher = ol.publishers?.[0] || null
-        if (ol.publish_date) result.publication_year = parseInt(ol.publish_date)
-        if (ol.covers?.[0]) result.cover_image_url = `https://covers.openlibrary.org/b/id/${ol.covers[0]}-M.jpg`
-        result.isbn_13 = ol.isbn_13?.[0] || null
-        result.isbn_10 = ol.isbn_10?.[0] || null
+        const rec = {
+          page_count: ol.number_of_pages || null,
+          publisher: ol.publishers?.[0] || null,
+          publication_year: ol.publish_date ? parseYear(ol.publish_date) : null,
+          cover_image_url: ol.covers?.[0] ? `https://covers.openlibrary.org/b/id/${ol.covers[0]}-M.jpg` : null,
+          isbn_13: ol.isbn_13?.[0] || null,
+          isbn_10: ol.isbn_10?.[0] || null,
+        }
 
         if (ol.authors?.[0]?.key) {
           try {
             const authorRes = await fetch(`https://openlibrary.org${ol.authors[0].key}.json`)
             const authorData = await authorRes.json()
-            result.author = authorData.name || null
+            rec.author = authorData.name || null
           } catch (e) {
             console.error('Open Library author lookup failed', ol.authors[0].key, e?.message)
           }
@@ -89,10 +68,10 @@ async function lookupMetadata(isbn, title) {
         if (ol.works?.[0]?.key) {
           const work = await fetchOLWork(ol.works[0].key)
           if (work) {
-            const desc = typeof work.description === 'string' ? work.description : work.description?.value || null
-            if (desc) result.description = desc
+            rec.description = typeof work.description === 'string' ? work.description : work.description?.value || null
           }
         }
+        result = fillBlanks(result, rec, 'isbn')
         sources.push('open_library')
       }
     } catch (e) { console.error('Open Library ISBN error:', e.message) }
@@ -107,34 +86,23 @@ async function lookupMetadata(isbn, title) {
       )
       if (res.ok) {
         const search = await res.json()
-        const match = (search.docs ?? []).find(d => isSimilar(d.title, title))
+        const match = (search.docs ?? []).find(d => sameTitle(d.title, title))
         if (match) {
-          if (!result.author && match.author_name?.[0]) result.author = match.author_name[0]
-          if (!result.publisher && match.publisher?.[0]) result.publisher = match.publisher[0]
-          if (!result.publication_year && match.first_publish_year) result.publication_year = match.first_publish_year
-          if (!result.page_count && match.number_of_pages_median) result.page_count = match.number_of_pages_median
-          if (!result.subtitle && match.subtitle) result.subtitle = match.subtitle
-          if (!result.cover_image_url && match.cover_i) result.cover_image_url = `https://covers.openlibrary.org/b/id/${match.cover_i}-M.jpg`
-          if (!result.isbn_13 && match.isbn?.[0]) {
-            const isbn13 = match.isbn.find(i => i.length === 13)
-            const isbn10 = match.isbn.find(i => i.length === 10)
-            if (!result.isbn_13 && isbn13) result.isbn_13 = isbn13
-            if (!result.isbn_10 && isbn10) result.isbn_10 = isbn10
-          }
-          if (!result.language && match.language?.[0]) {
-            const langMap = { eng: 'en', fre: 'fr', spa: 'es', ger: 'de', ita: 'it', jpn: 'ja', chi: 'zh', tur: 'tr', por: 'pt', dut: 'nl', rus: 'ru' }
-            result.language = langMap[match.language[0]] || match.language[0]
-          }
+          // Found by title: only the work's fields (author, subtitle, language,
+          // description) are taken; fillBlanks drops the edition fields.
+          const langMap = { eng: 'en', fre: 'fr', spa: 'es', ger: 'de', ita: 'it', jpn: 'ja', chi: 'zh', tur: 'tr', por: 'pt', dut: 'nl', rus: 'ru' }
+          result = fillBlanks(result, {
+            author: match.author_name?.[0] || null,
+            subtitle: match.subtitle || null,
+            language: match.language?.[0] ? (langMap[match.language[0]] || match.language[0]) : null,
+          }, 'title')
 
           // Get description from work
           if (!result.description && match.key) {
             const work = await fetchOLWork(match.key)
             if (work) {
               const desc = typeof work.description === 'string' ? work.description : work.description?.value || null
-              if (desc) result.description = desc
-              if (!result.cover_image_url && work.covers?.[0]) {
-                result.cover_image_url = `https://covers.openlibrary.org/b/id/${work.covers[0]}-M.jpg`
-              }
+              result = fillBlanks(result, { description: desc }, 'title')
             }
           }
           if (!sources.includes('open_library')) sources.push('open_library')
@@ -158,18 +126,8 @@ async function lookupMetadata(isbn, title) {
           if (!item) continue
           const gb = extractFromGoogleBooks(item)
           // For title search, validate match
-          if (!isbn && !isSimilar(gb.title, title)) continue
-          if (!result.title && gb.title) result.title = gb.title
-          if (!result.subtitle && gb.subtitle) result.subtitle = gb.subtitle
-          if (!result.author && gb.author) result.author = gb.author
-          if (!result.publisher && gb.publisher) result.publisher = gb.publisher
-          if (!result.publication_year && gb.publication_year) result.publication_year = gb.publication_year
-          if (!result.page_count && gb.page_count) result.page_count = gb.page_count
-          if (!result.language && gb.language) result.language = gb.language
-          if (!result.cover_image_url && gb.cover_image_url) result.cover_image_url = gb.cover_image_url
-          if (!result.description && gb.description) result.description = gb.description
-          if (!result.isbn_13 && gb.isbn_13) result.isbn_13 = gb.isbn_13
-          if (!result.isbn_10 && gb.isbn_10) result.isbn_10 = gb.isbn_10
+          if (!isbn && !sameTitle(gb.title, title)) continue
+          result = fillBlanks(result, gb, keyedBy)
           sources.push('google_books')
           break
         }
@@ -189,28 +147,28 @@ async function lookupMetadata(isbn, title) {
       if (res.ok) {
         const loc = await res.json()
         const item = !isbn
-          ? (loc.results ?? []).find(r => isSimilar(r.title, title))
+          ? (loc.results ?? []).find(r => sameTitle(r.title, title))
           : loc.results?.[0]
         if (item) {
-          if (!result.publisher && item.item?.created_published) {
+          const rec = {}
+          if (item.item?.created_published) {
             const parts = item.item.created_published.split(',')
             if (parts.length > 1) {
               const cleaned = parts[0].replace(/[\[\]]/g, '').trim()
-              if (cleaned.length > 2) result.publisher = cleaned
+              if (cleaned.length > 2) rec.publisher = cleaned
             }
           }
-          if (!result.publication_year && item.date) {
+          if (item.date) {
             const year = parseInt(item.date)
-            if (year > 1800 && year < 2100) result.publication_year = year
+            if (year > 1800 && year < 2100) rec.publication_year = year
           }
-          if (!result.language) {
-            const lang = item.language?.[0]
-            if (lang) {
-              const langMap = { english: 'en', french: 'fr', spanish: 'es', german: 'de', italian: 'it', japanese: 'ja', chinese: 'zh', turkish: 'tr', portuguese: 'pt', dutch: 'nl', russian: 'ru' }
-              result.language = langMap[lang.toLowerCase()] || lang.substring(0, 2).toLowerCase()
-            }
+          const lang = item.language?.[0]
+          if (lang) {
+            const langMap = { english: 'en', french: 'fr', spanish: 'es', german: 'de', italian: 'it', japanese: 'ja', chinese: 'zh', turkish: 'tr', portuguese: 'pt', dutch: 'nl', russian: 'ru' }
+            rec.language = langMap[lang.toLowerCase()] || lang.substring(0, 2).toLowerCase()
           }
-          if (!result.description && item.description?.[0]) result.description = item.description[0]
+          rec.description = item.description?.[0] || null
+          result = fillBlanks(result, rec, keyedBy)
           sources.push('loc')
         }
       }
@@ -223,10 +181,13 @@ async function lookupMetadata(isbn, title) {
   if (!result.description) missingFields.push('description')
   if (!result.subtitle) missingFields.push('subtitle')
   if (!result.author) missingFields.push('author')
-  if (!result.publisher) missingFields.push('publisher')
-  if (!result.publication_year) missingFields.push('publication_year')
-  if (!result.page_count) missingFields.push('page_count')
   if (!result.language) missingFields.push('language')
+  // Edition fields only when the book's ISBN pins the edition (see fillBlanks).
+  if (isbn) {
+    if (!result.publisher) missingFields.push('publisher')
+    if (!result.publication_year) missingFields.push('publication_year')
+    if (!result.page_count) missingFields.push('page_count')
+  }
 
   if (ANTHROPIC_KEY && missingFields.length > 0 && (title || isbn)) {
     try {
@@ -264,13 +225,18 @@ Return ONLY the JSON, no explanation.`
       if (jsonMatch) {
         const ai = JSON.parse(jsonMatch[0])
         const unknownPattern = /do not recognize|don't recognize|not familiar|cannot determine|cannot provide|not able to|unable to verify|don't know this book|not aware of/i
-        if (!result.description && ai.description && ai.description !== 'null' && !unknownPattern.test(ai.description)) { result.description = ai.description; result.descriptionByAi = true }
-        if (!result.subtitle && ai.subtitle && ai.subtitle !== 'null') { result.subtitle = ai.subtitle }
-        if (!result.author && ai.author && ai.author !== 'null') { result.author = ai.author }
-        if (!result.publisher && ai.publisher && ai.publisher !== 'null') { result.publisher = ai.publisher }
-        if (!result.publication_year && ai.publication_year) { result.publication_year = parseInt(ai.publication_year) }
-        if (!result.page_count && ai.page_count) { result.page_count = parseInt(ai.page_count) }
-        if (!result.language && ai.language && ai.language !== 'null') { result.language = ai.language }
+        const text = v => (v && v !== 'null' ? v : null)
+        const hadDescription = !!result.description
+        result = fillBlanks(result, {
+          description: text(ai.description) && !unknownPattern.test(ai.description) ? ai.description : null,
+          subtitle: text(ai.subtitle),
+          author: text(ai.author),
+          publisher: text(ai.publisher),
+          publication_year: ai.publication_year ? parseInt(ai.publication_year) : null,
+          page_count: ai.page_count ? parseInt(ai.page_count) : null,
+          language: text(ai.language),
+        }, keyedBy)
+        if (!hadDescription && result.description) result.descriptionByAi = true
         sources.push('claude')
       }
     } catch (e) { console.error('Claude enrichment error:', e.message) }
