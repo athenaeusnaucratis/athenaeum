@@ -163,10 +163,9 @@ async function lookupMetadata(isbn, title) {
             if (year > 1800 && year < 2100) rec.publication_year = year
           }
           const lang = item.language?.[0]
-          if (lang) {
-            const langMap = { english: 'en', french: 'fr', spanish: 'es', german: 'de', italian: 'it', japanese: 'ja', chinese: 'zh', turkish: 'tr', portuguese: 'pt', dutch: 'nl', russian: 'ru' }
-            rec.language = langMap[lang.toLowerCase()] || lang.substring(0, 2).toLowerCase()
-          }
+          // The Library of Congress gives the full name ("Swedish"); normalizeLanguage keeps it.
+          // Cutting it to two letters stored "sw", "gr", "po" for Swedish, Greek, Polish.
+          if (lang) rec.language = normalizeLanguage(lang)
           rec.description = item.description?.[0] || null
           result = fillBlanks(result, rec, keyedBy)
           sources.push('loc')
