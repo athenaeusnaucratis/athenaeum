@@ -1,10 +1,10 @@
 import { withRevalidate } from '@/lib/revalidate'
+import { coverAfterReplace } from '@/lib/cover-after-replace.mjs'
 import { supabase, supabaseAdmin } from '@/lib/supabase'
 import { uploadToCloudinary, deleteFromCloudinary } from '@/lib/cloudinary'
 import { storagePathKind } from '@/lib/book-files.mjs'
 import { errorResponse } from '@/lib/api-error.mjs'
 import { coverAfterDelete } from '@/lib/cover-after-delete.mjs'
-import { coverAfterReplace } from '@/lib/cover-after-replace.mjs'
 
 const MAX_IMAGES = 4
 const WHERE = '/api/books/[id]/images'
