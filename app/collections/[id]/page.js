@@ -4,12 +4,13 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { cache } from 'react'
 import { metaDescription, canonical } from '@/lib/seo.mjs'
+import { readList, readOne } from '@/lib/read-result.mjs'
 
 const loadCollection = cache(id => getCollectionById(id))
 
 export async function generateMetadata({ params }) {
   const { id } = await params
-  const { data: collection } = await loadCollection(id)
+  const collection = readOne(await loadCollection(id), 'collection')
   if (!collection) return { title: 'Collection not found', robots: { index: false } }
   const title = collection.name
   const description = metaDescription(collection.description) || `${collection.name}: a collection in the Athenaeum Deipnon cookbook library.`
@@ -24,11 +25,11 @@ export async function generateStaticParams() { return [] }
 
 export default async function CollectionDetailPage({ params }) {
   const { id } = await params
-  const { data: collection } = await loadCollection(id)
+  const collection = readOne(await loadCollection(id), 'collection')
 
   if (!collection) return notFound()
 
-  const { data: books } = await getBooksByCollection(id)
+  const books = readList(await getBooksByCollection(id), 'collection books')
 
   const totalValue = (books || []).reduce((s, b) => s + (Number(b.estimated_value_usd) || 0), 0)
   const aiIds = await getAiEstimatedIds()

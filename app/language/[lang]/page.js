@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { cache } from 'react'
 import { canonical } from '@/lib/seo.mjs'
+import { readList } from '@/lib/read-result.mjs'
 
 // async so the cache holds the result promise, not the query builder (which
 // would send the request again on every await).
@@ -16,8 +17,8 @@ const loadLanguageBooks = cache(async language => await supabase
 export async function generateMetadata({ params }) {
   const { lang } = await params
   const language = decodeURIComponent(lang)
-  const { data: books } = await loadLanguageBooks(language)
-  if (!books || books.length === 0) return { title: 'Language not found', robots: { index: false } }
+  const books = readList(await loadLanguageBooks(language), 'language books')
+  if (books.length === 0) return { title: 'Language not found', robots: { index: false } }
   const n = books.length
   const title = `Cookbooks in ${language}`
   const description = `${n} ${n === 1 ? 'book' : 'books'} printed in ${language}, in the Athenaeum Deipnon cookbook library.`
@@ -34,9 +35,9 @@ export default async function LanguageDetailPage({ params }) {
   const { lang } = await params
   const language = decodeURIComponent(lang)
 
-  const { data: books } = await loadLanguageBooks(language)
+  const books = readList(await loadLanguageBooks(language), 'language books')
 
-  if (!books || books.length === 0) return notFound()
+  if (books.length === 0) return notFound()
 
   return (
     <PageShell active="/language">

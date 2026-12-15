@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabase'
+import { readList } from '@/lib/read-result.mjs'
 import PageShell from '@/app/components/PageShell'
 import PageBand from '@/app/components/PageBand'
 import AuthorIndex from '@/app/components/AuthorIndex'
@@ -18,11 +19,9 @@ const FEATURED_MIN_BOOKS = 5
 const FEATURED_MAX = 10
 
 export default async function PublishersPage() {
-  const { data: publishers, error } = await supabase
+  const publishers = readList(await supabase
     .from('publishers')
-    .select('id, name, books(id, title, publication_year, cover_image_url, estimated_value_usd)')
-
-  if (error) return <p style={{ padding: '2rem', color: 'red' }}>Error: {error.message}</p>
+    .select('id, name, books(id, title, publication_year, cover_image_url, estimated_value_usd)'), 'publishers')
 
   const byValue = (x, y) => (Number(y.estimated_value_usd) || 0) - (Number(x.estimated_value_usd) || 0)
     || (y.publication_year || 0) - (x.publication_year || 0)

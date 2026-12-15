@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabase'
+import { readList } from '@/lib/read-result.mjs'
 import BookList from '@/app/components/BookList'
 import PageShell from '@/app/components/PageShell'
 import PageBand from '@/app/components/PageBand'
@@ -15,7 +16,7 @@ export const revalidate = 3600
 
 export default async function CollectionPage() {
   const aiIds = await getAiEstimatedIds()
-  const { data: rows, error } = await supabase
+  const rows = readList(await supabase
     .from('books')
     .select(`
       id,
@@ -34,9 +35,7 @@ export default async function CollectionPage() {
         authors(full_name)
       )
     `)
-    .order('created_at', { ascending: false })
-
-  if (error) return <p style={{ padding: '2rem', color: 'red' }}>Error: {error.message}</p>
+    .order('created_at', { ascending: false }), 'books')
   const books = rows.map(b => ({ ...b, ai_estimate: aiIds.has(b.id) }))
 
   const years = books.map(b => b.publication_year).filter(y => Number.isInteger(y) && y > 0)

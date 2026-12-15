@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { notFound, permanentRedirect } from 'next/navigation'
 import { cache } from 'react'
 import { metaDescription, canonical } from '@/lib/seo.mjs'
+import { readList, readOne } from '@/lib/read-result.mjs'
 import OwnerOnly from '@/app/components/OwnerOnly'
 import { getAiEstimatedIds } from '@/lib/books'
 import PublisherEditor from '@/app/components/PublisherEditor'
@@ -21,19 +22,19 @@ const loadPublisher = cache(async id => await supabase
   .maybeSingle())
 
 // An id that was merged into another publisher redirects there (308).
-// Any read error (including the table not existing yet) means no redirect.
+// A failed read throws, so a merged id is never cached as a 404.
 async function redirectForMerged(id) {
-  const { data } = await supabase
+  const data = readOne(await supabase
     .from('publisher_redirects')
     .select('new_id')
     .eq('old_id', id)
-    .maybeSingle()
+    .maybeSingle(), 'publisher redirect')
   if (data?.new_id) permanentRedirect(`/publishers/${data.new_id}`)
 }
 
 export async function generateMetadata({ params }) {
   const { id } = await params
-  const { data: publisher } = await loadPublisher(id)
+  const publisher = readOne(await loadPublisher(id), 'publisher')
   if (!publisher) {
     await redirectForMerged(id)
     return { title: 'Publisher not found', robots: { index: false } }
@@ -48,20 +49,18 @@ export async function generateMetadata({ params }) {
 export default async function PublisherDetailPage({ params }) {
   const { id } = await params
 
-  const { data: publisher } = await loadPublisher(id)
+  const publisher = readOne(await loadPublisher(id), 'publisher')
 
   if (!publisher) {
     await redirectForMerged(id)
     return notFound()
   }
 
-  const { data: books } = await supabase
+  const rows = readList(await supabase
     .from('books')
     .select('id, title, subtitle, publication_year, estimated_value_usd, cover_image_url, authors:book_authors(authors(full_name))')
     .eq('publisher_id', id)
-    .order('publication_year', { ascending: false, nullsFirst: false })
-
-  const rows = books || []
+    .order('publication_year', { ascending: false, nullsFirst: false }), 'publisher books')
   const totalValue = rows.reduce((s, b) => s + (Number(b.estimated_value_usd) || 0), 0)
   const aiIds = await getAiEstimatedIds()
   const aiInTotal = rows.filter(b => Number(b.estimated_value_usd) > 0 && aiIds.has(b.id)).length

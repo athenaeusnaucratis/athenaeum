@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabase'
+import { readList } from '@/lib/read-result.mjs'
 import PageShell from '@/app/components/PageShell'
 import PageBand from '@/app/components/PageBand'
 import CoverShelf, { SHELF_CSS } from '@/app/components/CoverShelf'
@@ -20,11 +21,9 @@ const SHELF_MIN = 3
 const DECADE = /^\d{4}s$/
 
 export default async function CollectionsPage() {
-  const { data: collections, error } = await supabase
+  const collections = readList(await supabase
     .from('collections')
-    .select('id, name, description, book_collections(books(id, title, cover_image_url, estimated_value_usd, publication_year))')
-
-  if (error) return <p style={{ padding: '2rem', color: 'red' }}>Error: {error.message}</p>
+    .select('id, name, description, book_collections(books(id, title, cover_image_url, estimated_value_usd, publication_year))'), 'collections')
 
   const byValue = (x, y) => (Number(y.estimated_value_usd) || 0) - (Number(x.estimated_value_usd) || 0)
     || (y.publication_year || 0) - (x.publication_year || 0)

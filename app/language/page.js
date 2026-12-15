@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabase'
+import { readList } from '@/lib/read-result.mjs'
 import PageShell from '@/app/components/PageShell'
 import PageBand from '@/app/components/PageBand'
 import CoverShelf, { SHELF_CSS } from '@/app/components/CoverShelf'
@@ -20,11 +21,10 @@ const ENDONYM = {
 }
 
 export default async function LanguagePage() {
-  const { data: books, error } = await supabase
+  const books = readList(await supabase
     .from('books')
     .select('id, title, language, cover_image_url, estimated_value_usd, publication_year')
-    .limit(5000)
-  if (error) return <p style={{ padding: '2rem', color: 'red' }}>Error: {error.message}</p>
+    .limit(5000), 'books')
 
   const byValue = (x, y) => (Number(y.estimated_value_usd) || 0) - (Number(x.estimated_value_usd) || 0)
     || (y.publication_year || 0) - (x.publication_year || 0)

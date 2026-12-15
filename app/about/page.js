@@ -5,6 +5,7 @@ import { supabase } from '@/lib/supabase'
 import { cldThumb } from '@/lib/cloudinary-url.mjs'
 import { canonical } from '@/lib/seo.mjs'
 import { isOwnPhoto } from '@/lib/own-photo.mjs'
+import { readList } from '@/lib/read-result.mjs'
 
 export const revalidate = 3600
 
@@ -35,23 +36,24 @@ const ANTIQUARIAN_LAST_YEAR = 1899
 async function bookClasses() {
   const rows = []
   for (let from = 0; ; from += 1000) {
-    const { data, error } = await supabase.from('book_classes').select('book_id, class_id, is_primary')
-      .range(from, from + 999)
-    if (error || !data) return rows
-    rows.push(...data)
-    if (data.length < 1000) return rows
+    const page = readList(await supabase.from('book_classes').select('book_id, class_id, is_primary')
+      .range(from, from + 999), 'category links')
+    rows.push(...page)
+    if (page.length < 1000) return rows
   }
 }
 
 export default async function AboutPage() {
-  const [{ data: books }, { data: classes }, filings, { data: collections }] = await Promise.all([
+  const [booksResult, classesResult, filings, collectionsResult] = await Promise.all([
     supabase.from('books').select('id, title, language, publication_year, cover_image_url, estimated_value_usd').limit(5000),
     supabase.from('classes').select('id, name, level, parent_id, sort_order').order('sort_order'),
     bookClasses(),
     supabase.from('collections').select('id, name'),
   ])
+  const all = readList(booksResult, 'books')
+  const classes = readList(classesResult, 'categories')
+  const collections = readList(collectionsResult, 'collections')
   const primaries = filings.filter(r => r.is_primary)
-  const all = books ?? []
   const byId = new Map(all.map(b => [b.id, b]))
   const languages = new Set(all.map(b => b.language).filter(Boolean)).size
   const years = all.map(b => b.publication_year).filter(Boolean)
