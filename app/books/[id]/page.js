@@ -84,20 +84,12 @@ export default async function BookPage({ params }) {
   const publisherId = book.publishers?.id || null
 
 
-  // Get related books by same author
+  // "More by" lists the books of the author the section is labelled with: the first in display order.
+  // (It used to take any book_authors row, so a co-author's books could appear under this name.)
   let relatedBooks = []
-  if (book.authors?.[0]) {
-    // Get author_id from book_authors
-    const ba = readOne(await supabase
-      .from('book_authors')
-      .select('author_id')
-      .eq('book_id', id)
-      .limit(1)
-      .maybeSingle(), 'book author')
-    if (ba?.author_id) {
-      const data = readList(await getBooksByAuthor(ba.author_id), 'related books')
-      relatedBooks = data.filter(b => b.id !== id).slice(0, 5)
-    }
+  if (authorList[0]?.id) {
+    const data = readList(await getBooksByAuthor(authorList[0].id), 'related books')
+    relatedBooks = data.filter(b => b.id !== id).slice(0, 5)
   }
 
   // Build classification eyebrow: primary class first, then any others
