@@ -1,28 +1,16 @@
 import { withRevalidate } from '@/lib/revalidate'
 import { supabase } from '@/lib/supabase'
 import { errorResponse } from '@/lib/api-error.mjs'
+import { wikiMatchesPerson } from '@/lib/person-match.mjs'
 
-function isSimilar(a, b) {
-  const na = (a || '').toLowerCase().replace(/[^a-z0-9]/g, '')
-  const nb = (b || '').toLowerCase().replace(/[^a-z0-9]/g, '')
-  if (!na || !nb) return false
-  return na.includes(nb) || nb.includes(na)
-}
-
-async function fetchWikipediaBio(name) {
+async function fetchWikipediaSummary(name) {
   try {
     const res = await fetch(
       `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(name.replace(/\s+/g, '_'))}`,
       { cache: 'no-store' }
     )
     if (!res.ok) return null
-    const wiki = await res.json()
-    if (wiki.type !== 'standard' || !wiki.extract) return null
-    const desc = (wiki.description || '').toLowerCase()
-    const extract = (wiki.extract || '').toLowerCase()
-    const isChefRelated = /chef|cook|restaurant|cuisine|culinary|gastronom|patiss|baker|food|michelin/i.test(desc + ' ' + extract)
-    if (!isChefRelated && !isSimilar(wiki.title, name)) return null
-    return wiki.extract
+    return await res.json()
   } catch { return null }
 }
 
@@ -52,10 +40,12 @@ async function _POST(request, { params }) {
 
   if (!chef) return Response.json({ error: 'Chef not found' }, { status: 404 })
 
-  const [wikiBio, books] = await Promise.all([
-    fetchWikipediaBio(chef.full_name),
+  const [wiki, books] = await Promise.all([
+    fetchWikipediaSummary(chef.full_name),
     fetchLinkedBooks(id),
   ])
+  // Same name, and about food or naming one of their books — not a namesake
+  const wikiBio = wikiMatchesPerson(wiki, chef.full_name, books.map(b => b.title)) ? wiki.extract : null
 
   const context = [
     `Name: ${chef.full_name}`,

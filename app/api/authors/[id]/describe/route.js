@@ -1,13 +1,7 @@
 import { withRevalidate } from '@/lib/revalidate'
 import { supabase } from '@/lib/supabase'
 import { errorResponse } from '@/lib/api-error.mjs'
-
-function isSimilar(a, b) {
-  const na = (a || '').toLowerCase().replace(/[^a-z0-9]/g, '')
-  const nb = (b || '').toLowerCase().replace(/[^a-z0-9]/g, '')
-  if (!na || !nb) return false
-  return na.includes(nb) || nb.includes(na)
-}
+import { samePerson, wikiMatchesPerson } from '@/lib/person-match.mjs'
 
 async function fetchOpenLibraryBio(name) {
   try {
@@ -17,7 +11,7 @@ async function fetchOpenLibraryBio(name) {
     )
     if (!res.ok) return null
     const data = await res.json()
-    const match = (data.docs ?? []).find(d => isSimilar(d.name, name))
+    const match = (data.docs ?? []).find(d => samePerson(d.name, name))
     if (!match) return null
     const detailRes = await fetch(`https://openlibrary.org/authors/${match.key}.json`, { cache: 'no-store' })
     if (!detailRes.ok) return null
@@ -27,20 +21,14 @@ async function fetchOpenLibraryBio(name) {
   } catch { return null }
 }
 
-async function fetchWikipediaBio(name) {
+async function fetchWikipediaSummary(name) {
   try {
     const res = await fetch(
       `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(name.replace(/\s+/g, '_'))}`,
       { cache: 'no-store' }
     )
     if (!res.ok) return null
-    const wiki = await res.json()
-    if (wiki.type !== 'standard' || !wiki.extract) return null
-    const desc = (wiki.description || '').toLowerCase()
-    const extract = (wiki.extract || '').toLowerCase()
-    const isFoodPerson = /writer|author|chef|cook|baker|restaurat|food|culinary|gastronom|recipe/i.test(desc + ' ' + extract)
-    if (!isFoodPerson && !isSimilar(wiki.title, name)) return null
-    return wiki.extract
+    return await res.json()
   } catch { return null }
 }
 
@@ -71,11 +59,13 @@ async function _POST(request, { params }) {
   if (!author) return Response.json({ error: 'Author not found' }, { status: 404 })
 
   // Pull fresh sources in parallel
-  const [olBio, wikiBio, books] = await Promise.all([
+  const [olBio, wiki, books] = await Promise.all([
     fetchOpenLibraryBio(author.full_name),
-    fetchWikipediaBio(author.full_name),
+    fetchWikipediaSummary(author.full_name),
     fetchAuthorBooks(id),
   ])
+  // Same name, and about food or naming one of their books — not a namesake
+  const wikiBio = wikiMatchesPerson(wiki, author.full_name, books.map(b => b.title)) ? wiki.extract : null
 
   const context = [
     `Name: ${author.full_name}`,

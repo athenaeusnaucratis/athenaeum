@@ -1,25 +1,9 @@
 import { withRevalidate } from '@/lib/revalidate'
 import { supabase, supabaseAdmin } from '@/lib/supabase'
 import { errorResponse } from '@/lib/api-error.mjs'
+import { samePerson, wikiMatchesPerson } from '@/lib/person-match.mjs'
 
-function norm(s) {
-  return (s || '').toLowerCase().replace(/[^a-z0-9]/g, '')
-}
-
-function isSimilar(a, b) {
-  const na = norm(a)
-  const nb = norm(b)
-  if (!na || !nb) return false
-  if (na.includes(nb) || nb.includes(na)) return true
-  const wordsA = (a || '').toLowerCase().split(/\s+/).filter(w => w.length > 2)
-  const wordsB = (b || '').toLowerCase().split(/\s+/).filter(w => w.length > 2)
-  if (!wordsA.length || !wordsB.length) return false
-  let overlap = 0
-  for (const w of wordsA) { if (wordsB.some(wb => wb.includes(w) || w.includes(wb))) overlap++ }
-  return overlap / Math.max(wordsA.length, wordsB.length) > 0.5
-}
-
-async function lookupAuthorMetadata(name) {
+async function lookupAuthorMetadata(name, bookTitles) {
   const result = {}
   const sources = []
 
@@ -31,7 +15,7 @@ async function lookupAuthorMetadata(name) {
     )
     if (res.ok) {
       const data = await res.json()
-      const match = (data.docs ?? []).find(d => isSimilar(d.name, name))
+      const match = (data.docs ?? []).find(d => samePerson(d.name, name))
       if (match) {
         // Get full author details
         const detailRes = await fetch(`https://openlibrary.org/authors/${match.key}.json`)
@@ -66,27 +50,23 @@ async function lookupAuthorMetadata(name) {
       )
       if (res.ok) {
         const wiki = await res.json()
-        if (wiki.type === 'standard' && wiki.extract) {
-          // Validate it's about the right person
-          const desc = (wiki.description || '').toLowerCase()
-          const extract = (wiki.extract || '').toLowerCase()
-          const isAuthor = /writer|author|chef|cook|baker|restaurat|food|culinary|gastronom/i.test(desc + ' ' + extract)
-          if (isAuthor || isSimilar(wiki.title, name)) {
-            result.bio = wiki.extract
-            if (!result.photo_url && wiki.thumbnail?.source) {
-              result.photo_url = wiki.thumbnail.source
-            }
-            // Try to extract birth year from description
-            if (!result.birth_year) {
-              const birthMatch = extract.match(/\bborn\s+(?:\w+\s+\d{1,2},?\s+)?(\d{4})\b/)
-                || extract.match(/\((\d{4})\s*[–-]/)
-              if (birthMatch) {
-                const y = parseInt(birthMatch[1])
-                if (y > 1000 && y < 2100) result.birth_year = y
-              }
-            }
-            sources.push('wikipedia')
+        // Same name, and about food or naming one of their books — not a namesake
+        if (wikiMatchesPerson(wiki, name, bookTitles)) {
+          const extract = wiki.extract.toLowerCase()
+          result.bio = wiki.extract
+          if (!result.photo_url && wiki.thumbnail?.source) {
+            result.photo_url = wiki.thumbnail.source
           }
+          // Try to extract birth year from description
+          if (!result.birth_year) {
+            const birthMatch = extract.match(/\bborn\s+(?:\w+\s+\d{1,2},?\s+)?(\d{4})\b/)
+              || extract.match(/\((\d{4})\s*[–-]/)
+            if (birthMatch) {
+              const y = parseInt(birthMatch[1])
+              if (y > 1000 && y < 2100) result.birth_year = y
+            }
+          }
+          sources.push('wikipedia')
         }
       }
     } catch (e) { console.error('Wikipedia error:', e.message) }
@@ -101,7 +81,7 @@ async function lookupAuthorMetadata(name) {
       )
       const json = await res.json()
       const item = json.items?.[0]?.volumeInfo
-      if (item?.authors?.some(a => isSimilar(a, name))) {
+      if (item?.authors?.some(a => samePerson(a, name))) {
         // Google Books doesn't have author bios, but can confirm the author exists
         // and provide a photo URL via the book cover as fallback
         if (!result.photo_url && item.imageLinks?.thumbnail) {
@@ -174,7 +154,14 @@ async function _POST(request, { params }) {
 
   if (!author) return Response.json({ error: 'Author not found' }, { status: 404 })
 
-  const found = await lookupAuthorMetadata(author.full_name)
+  const { data: links } = await supabase
+    .from('book_authors')
+    .select('books(title)')
+    .eq('author_id', id)
+    .limit(50)
+  const bookTitles = (links || []).map(l => l.books?.title).filter(Boolean)
+
+  const found = await lookupAuthorMetadata(author.full_name, bookTitles)
 
   if (!found) {
     return Response.json({ error: 'No metadata found', filled: [], count: 0 }, { status: 200 })
