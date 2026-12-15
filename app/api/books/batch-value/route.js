@@ -3,11 +3,14 @@ import { supabase, supabaseAdmin } from '@/lib/supabase'
 import { lookupBookPrice } from '@/lib/pricing'
 import { batchIds, priceArgs, savePrice } from '@/lib/save-price.mjs'
 import { bookPriceInfo, PRICE_BOOK_COLUMNS } from '@/lib/price-info.mjs'
+import { readJson } from '@/lib/body.mjs'
 
 // Looks up and saves prices for up to MAX_BATCH books (lib/save-price.mjs), each
 // saved exactly as the single lookup saves it: value, history row and per-source rows.
 async function _POST(request) {
-  const { book_ids } = await request.json()
+  const read = await readJson(request)
+  if (read.error) return read.error
+  const { book_ids } = read.body
   const checked = batchIds(book_ids)
   if (checked.error) return Response.json({ error: checked.error }, { status: 400 })
 

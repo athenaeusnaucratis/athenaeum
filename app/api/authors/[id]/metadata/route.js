@@ -2,6 +2,7 @@ import { withRevalidate } from '@/lib/revalidate'
 import { supabase, supabaseAdmin } from '@/lib/supabase'
 import { errorResponse } from '@/lib/api-error.mjs'
 import { samePerson, wikiMatchesPerson } from '@/lib/person-match.mjs'
+import { parseYear } from '@/lib/fields.mjs'
 
 async function lookupAuthorMetadata(name, bookTitles) {
   const result = {}
@@ -131,7 +132,7 @@ Return ONLY the JSON, no explanation.`
         if (!result.bio && ai.bio && ai.bio !== 'null' && !/do not recognize|don't recognize|not familiar|cannot determine|cannot provide|not able to|unable to verify|cannot verify|not recognize/i.test(ai.bio)) {
           result.bio = ai.bio
         }
-        if (!result.birth_year && ai.birth_year) result.birth_year = parseInt(ai.birth_year)
+        if (!result.birth_year && ai.birth_year) result.birth_year = parseYear(ai.birth_year) // null, not NaN, for "unknown"
         if (!result.nationality && ai.nationality && ai.nationality !== 'null') result.nationality = ai.nationality
         sources.push('claude')
       }

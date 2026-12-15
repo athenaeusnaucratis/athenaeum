@@ -2,20 +2,25 @@ import { withRevalidate } from '@/lib/revalidate'
 import { supabaseAdmin } from '@/lib/supabase'
 import { cleanName } from '@/lib/find-or-create.mjs'
 import { errorResponse } from '@/lib/api-error.mjs'
+import { readJson } from '@/lib/body.mjs'
+import { readNumberFields } from '@/lib/fields.mjs'
 
 async function _PATCH(request, { params }) {
   const { id } = await params
-  const fields = await request.json()
+  const read = await readJson(request)
+  if (read.error) return read.error
+  const fields = read.body
+  const nums = readNumberFields(fields, { founded_year: 'year', defunct_year: 'year' })
+  if (nums.error) return Response.json({ error: nums.error }, { status: 400 })
 
   const asText = v => v !== undefined ? (v || null) : undefined
-  const asInt = v => v !== undefined ? (v ? parseInt(v) : null) : undefined
   const update = {
     name: cleanName(fields.name) || undefined,
     country: asText(fields.country),
     city: asText(fields.city),
     website: asText(fields.website),
-    founded_year: asInt(fields.founded_year),
-    defunct_year: asInt(fields.defunct_year),
+    founded_year: nums.values.founded_year,
+    defunct_year: nums.values.defunct_year,
     notes: asText(fields.notes),
   }
   Object.keys(update).forEach(k => update[k] === undefined && delete update[k])

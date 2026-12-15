@@ -8,6 +8,8 @@ import { nextDescriptionSource } from '@/lib/description-source.mjs'
 import { errorResponse } from '@/lib/api-error.mjs'
 import { normalizeEdition, normalizePrinting } from '@/lib/edition.mjs'
 import { cleanCredits } from '@/lib/credits.mjs'
+import { readJson } from '@/lib/body.mjs'
+import { readNumberFields } from '@/lib/fields.mjs'
 
 async function _DELETE(request, { params }) {
   const { id } = await params
@@ -32,7 +34,13 @@ async function resolveAll(table, names) {
 
 async function _PATCH(request, { params }) {
   const { id } = await params
-  const fields = await request.json()
+  const read = await readJson(request)
+  if (read.error) return read.error
+  const fields = read.body
+
+  // Year and page count: a whole number or blank; anything else is refused (lib/fields.mjs).
+  const nums = readNumberFields(fields, { publication_year: 'year', page_count: 'int' })
+  if (nums.error) return Response.json({ error: nums.error }, { status: 400 })
 
   // Edition and printing are on fixed lists (lib/edition.mjs). A value is read onto
   // its list ("First Edition" → "1st"); one that names nothing on it is refused.
@@ -112,7 +120,6 @@ async function _PATCH(request, { params }) {
   // as a clear-to-null; missing fields (undefined) are left untouched. This prevents
   // stale form state or partial callers from wiping unrelated values.
   const asText = v => v !== undefined ? (v || null) : undefined
-  const asInt = v => v !== undefined ? (v ? parseInt(v) : null) : undefined
   const asBool = v => v !== undefined ? !!v : undefined
 
   const update = {
@@ -120,10 +127,10 @@ async function _PATCH(request, { params }) {
     subtitle: fields.subtitle !== undefined ? (cleanName(fields.subtitle) || null) : undefined,
     isbn_13: isbnUpdate.isbn_13,
     isbn_10: isbnUpdate.isbn_10,
-    publication_year: asInt(fields.publication_year),
+    publication_year: nums.values.publication_year,
     edition: asText(fields.edition),
     printing_number: asText(fields.printing_number),
-    page_count: asInt(fields.page_count),
+    page_count: nums.values.page_count,
     format: asText(fields.format),
     language: asText(fields.language),
     country_of_origin: asText(fields.country_of_origin),

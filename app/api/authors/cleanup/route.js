@@ -2,6 +2,7 @@ import { withRevalidate } from '@/lib/revalidate'
 import { supabaseAdmin } from '@/lib/supabase'
 import { cleanName } from '@/lib/find-or-create.mjs'
 import { fileAs } from '@/lib/author-sort.mjs'
+import { readJson } from '@/lib/body.mjs'
 
 async function _POST() {
   const ANTHROPIC_KEY = process.env.ANTHROPIC_API_KEY
@@ -86,7 +87,9 @@ Return ONLY the JSON array, no explanation.`
 
 // Apply fixes
 async function _PATCH(request) {
-  const { fixes } = await request.json()
+  const read = await readJson(request)
+  if (read.error) return read.error
+  const { fixes } = read.body
   if (!fixes?.length) return Response.json({ error: 'No fixes provided' }, { status: 400 })
 
   const results = { updated: 0, deleted: 0, errors: [] }

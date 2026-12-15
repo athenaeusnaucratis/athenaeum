@@ -4,6 +4,7 @@ import { uploadToCloudinary, deleteFromCloudinary } from '@/lib/cloudinary'
 import { storagePathKind } from '@/lib/book-files.mjs'
 import { errorResponse } from '@/lib/api-error.mjs'
 import { coverAfterDelete } from '@/lib/cover-after-delete.mjs'
+import { readJson } from '@/lib/body.mjs'
 
 const MAX_IMAGES = 4
 const WHERE = '/api/books/[id]/images'
@@ -104,7 +105,9 @@ async function _POST(request, { params }) {
 
 async function _DELETE(request, { params }) {
   const { id } = await params
-  const { image_id } = await request.json()
+  const read = await readJson(request)
+  if (read.error) return read.error
+  const { image_id } = read.body
 
   if (!image_id) return Response.json({ error: 'image_id required' }, { status: 400 })
 

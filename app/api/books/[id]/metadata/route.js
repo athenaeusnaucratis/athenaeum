@@ -16,7 +16,7 @@ function extractFromGoogleBooks(item) {
     subtitle: item.subtitle || null,
     author: item.authors?.[0] || null,
     publisher: item.publisher || null,
-    publication_year: item.publishedDate ? parseInt(item.publishedDate) : null,
+    publication_year: parseYear(item.publishedDate),
     page_count: item.pageCount || null,
     language: item.language || null,
     cover_image_url: item.imageLinks?.thumbnail?.replace('http:', 'https:') || null,
@@ -232,8 +232,9 @@ Return ONLY the JSON, no explanation.`
           subtitle: text(ai.subtitle),
           author: text(ai.author),
           publisher: text(ai.publisher),
-          publication_year: ai.publication_year ? parseInt(ai.publication_year) : null,
-          page_count: ai.page_count ? parseInt(ai.page_count) : null,
+          publication_year: parseYear(ai.publication_year),
+          // A leading number ("256 pages" → 256); no number → blank, not NaN.
+          page_count: (n => Number.isInteger(n) && n > 0 ? n : null)(parseInt(ai.page_count, 10)),
           language: text(ai.language),
         }, keyedBy)
         if (!hadDescription && result.description) result.descriptionByAi = true
