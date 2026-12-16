@@ -5,6 +5,7 @@ import { getSession } from '@/lib/supabase-server'
 import { isOwner } from '@/lib/owner.mjs'
 import { redirect } from 'next/navigation'
 import { readList } from '@/lib/read-result.mjs'
+import { readAll } from '@/lib/read-all.mjs'
 
 // Owner-only page: its own tab title, and kept out of search results.
 export const metadata = { title: 'Location', robots: { index: false } }
@@ -20,9 +21,10 @@ export default async function LocationPage() {
   const user = await getSession()
   if (!isOwner(user)) redirect('/login')
   // A failed read shows the error page, not "no books shelved" (lib/read-result.mjs).
-  const books = readList(await supabaseAdmin
+  const books = readList(await readAll(() => supabaseAdmin
     .from('books')
-    .select('id, title, location, cover_image_url, estimated_value_usd'), 'books')
+    .select('id, title, location, cover_image_url, estimated_value_usd')
+    .order('id')), 'books')
 
   const locMap = {}
   for (const b of books ?? []) {

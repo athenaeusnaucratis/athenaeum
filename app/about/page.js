@@ -6,6 +6,7 @@ import { cldThumb } from '@/lib/cloudinary-url.mjs'
 import { canonical } from '@/lib/seo.mjs'
 import { isOwnPhoto } from '@/lib/own-photo.mjs'
 import { readList } from '@/lib/read-result.mjs'
+import { readAll } from '@/lib/read-all.mjs'
 
 export const revalidate = 3600
 
@@ -32,20 +33,16 @@ const NAMESAKES = [
 const DECADE = /^\d{4}s$/
 const ANTIQUARIAN_LAST_YEAR = 1899
 
-// Classifications can pass PostgREST's 1000-row page, so read them in pages.
+// Classifications can pass PostgREST's 1000-row page, so read them in pages
+// (lib/read-all.mjs), ordered on the key so no row repeats or goes missing between pages.
 async function bookClasses() {
-  const rows = []
-  for (let from = 0; ; from += 1000) {
-    const page = readList(await supabase.from('book_classes').select('book_id, class_id, is_primary')
-      .range(from, from + 999), 'category links')
-    rows.push(...page)
-    if (page.length < 1000) return rows
-  }
+  return readList(await readAll(() => supabase.from('book_classes').select('book_id, class_id, is_primary')
+    .order('book_id').order('class_id')), 'category links')
 }
 
 export default async function AboutPage() {
   const [booksResult, classesResult, filings, collectionsResult] = await Promise.all([
-    supabase.from('books').select('id, title, language, publication_year, cover_image_url, estimated_value_usd').limit(5000),
+    readAll(() => supabase.from('books').select('id, title, language, publication_year, cover_image_url, estimated_value_usd').order('id')),
     supabase.from('classes').select('id, name, level, parent_id, sort_order').order('sort_order'),
     bookClasses(),
     supabase.from('collections').select('id, name'),
