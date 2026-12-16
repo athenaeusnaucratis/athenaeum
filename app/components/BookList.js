@@ -4,6 +4,7 @@ import { useState, useMemo, useEffect, useRef, Suspense, useId } from 'react'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { readListState, writeListState, pageWindow, LIST_DEFAULTS } from '@/lib/book-list-state.mjs'
+import { foldIncludes } from '@/lib/search-fold.mjs'
 
 const PAGE_SIZE = 50
 
@@ -46,19 +47,12 @@ function BookListView({ books, initial }) {
   const filtered = useMemo(() => {
     let result = books
     if (query.trim()) {
-      const q = query.toLowerCase()
+      // Case and accents ignored: "pepin" finds "Pépin" (lib/search-fold.mjs).
+      const q = query.trim()
       result = result.filter(book => {
-        const author = book.authors?.[0]?.authors?.full_name ?? ''
-        return (
-          book.title.toLowerCase().includes(q) ||
-          (book.subtitle ?? '').toLowerCase().includes(q) ||
-          author.toLowerCase().includes(q) ||
-          (book.isbn_13 ?? '').toLowerCase().includes(q) ||
-          (book.isbn_10 ?? '').toLowerCase().includes(q) ||
-          (book.language ?? '').toLowerCase().includes(q) ||
-          (book.condition ?? '').toLowerCase().includes(q) ||
-          (book.format ?? '').toLowerCase().includes(q)
-        )
+        const author = book.authors?.[0]?.authors?.full_name
+        return [book.title, book.subtitle, author, book.isbn_13, book.isbn_10, book.language, book.condition, book.format]
+          .some(field => foldIncludes(field, q))
       })
     }
     if (filterLang) result = result.filter(b => b.language === filterLang)

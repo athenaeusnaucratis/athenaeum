@@ -5,6 +5,7 @@ import { cleanCredits, rolesFromCredits } from '@/lib/credits.mjs'
 import { copyrightPrompt } from '@/lib/copyright-scan.mjs'
 import { scannedIsbns } from '@/lib/isbn.mjs'
 import { authorsFromScan, pagesFromScan, dimensionsFromScan } from '@/lib/scan-values.mjs'
+import { AI_MODEL } from '@/lib/ai-model.mjs'
 
 // OCR + Claude extraction from a scanned copyright page.
 // No external catalog lookups — extracts strictly what's on the scan.
@@ -92,7 +93,7 @@ export async function POST(request) {
         }]
 
     const aiRes = await client.messages.create({
-      model: 'claude-sonnet-4-6',
+      model: AI_MODEL,
       max_tokens: 4000, // a full credits list runs to 30 lines and more
       messages,
     })

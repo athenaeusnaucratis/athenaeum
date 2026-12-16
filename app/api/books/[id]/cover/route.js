@@ -30,8 +30,11 @@ async function _POST(request, { params }) {
 
     if (uploadError) return errorResponse('/api/books/[id]/cover', uploadError)
 
+    // The same path is overwritten each time, so the stored URL carries a version:
+    // without it a browser or CDN keeps showing the old cover. lib/book-files.mjs
+    // drops the query string when it finds the file to delete.
     const { data } = supabaseAdmin.storage.from('covers').getPublicUrl(path)
-    publicUrl = data.publicUrl
+    publicUrl = `${data.publicUrl}?v=${Date.now()}`
   }
 
   const { error: updateError } = await supabaseAdmin

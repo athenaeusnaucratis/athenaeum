@@ -5,6 +5,7 @@ import { findOrCreate, cleanName } from '@/lib/find-or-create.mjs'
 import { fileAs } from '@/lib/author-sort.mjs'
 import { errorResponse } from '@/lib/api-error.mjs'
 import { sameTitle, fillBlanks } from '@/lib/title-match.mjs'
+import { AI_MODEL } from '@/lib/ai-model.mjs'
 
 // Every source fills only fields still blank (fillBlanks). A source found by the
 // book's own ISBN may fill edition fields (ISBN, year, pages, publisher, cover); a
@@ -201,7 +202,7 @@ async function lookupMetadata(isbn, title) {
       if (result.publication_year) known.push(`Year: ${result.publication_year}`)
 
       const aiRes = await client.messages.create({
-        model: 'claude-sonnet-4-6',
+        model: AI_MODEL,
         max_tokens: 600,
         messages: [{
           role: 'user',

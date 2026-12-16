@@ -62,7 +62,11 @@ async function _POST(request, { params }) {
     .select()
     .single()
 
-  if (insertErr) return errorResponse('/api/books/[id]/images', insertErr)
+  if (insertErr) {
+    // No row points at the uploaded file, so remove it rather than leave it unused.
+    await removeFile(storagePath, id, 'POST: row not saved')
+    return errorResponse(WHERE, insertErr)
+  }
 
   // If this is the first image (cover), also update the book's cover_image_url
   // The photo is saved either way; a failed pointer update is logged, not sent

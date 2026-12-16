@@ -1,5 +1,6 @@
 import Anthropic from '@anthropic-ai/sdk'
 import { checkScanImage } from '@/lib/scan-image.mjs'
+import { AI_MODEL } from '@/lib/ai-model.mjs'
 
 export async function POST(request) {
   // Created per request, not at import: the key is Production-only, and an
@@ -16,7 +17,7 @@ export async function POST(request) {
   let msg
   try {
     msg = await client.messages.create({
-      model: 'claude-sonnet-4-6',
+      model: AI_MODEL,
       max_tokens: 300,
       messages: [{
         role: 'user',
