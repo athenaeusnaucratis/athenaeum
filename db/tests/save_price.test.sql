@@ -1,4 +1,5 @@
--- Cases for save_price (db/migrations/20261213120000_save_price.sql).
+-- Cases for save_price (db/migrations/20261213120000_save_price.sql and
+-- 20261216120000_save_price_skip_repeat.sql: cases 17-26).
 -- Run against the DEVELOPMENT project only. Writes rows with fixed ids (…f1xx),
 -- removes them at the end, returns one row per case: n, grp, name, ok, detail.
 -- Fixture: book a1 worth 15 with one history row and source rows ebay 10,
@@ -136,6 +137,94 @@ begin
     perform public.save_price(pg_temp.id('a1'), 27, 'ebay', '[{"name":"ebay","value":24,"listings":2.5}]'::jsonb);
     perform pg_temp.rec(16, 'unsure', 'listings 2.5 reaching the database', null, 'no error; ' || pg_temp.st('a1'));
   exception when others then perform pg_temp.rec(16, 'unsure', 'listings 2.5 reaching the database', null, sqlstate || ' ' || sqlerrm || '; ' || pg_temp.st('a1')); end;
+
+  -- Repeats (20261216120000_save_price_skip_repeat.sql): a save that repeats the book's
+  -- latest history row (same value in cents, same source, same UTC day) adds no row;
+  -- the value, checked date and source rows are still written.
+  -- The fixture's history row is written in this transaction, so it is "today".
+  perform pg_temp.reset();
+  begin
+    perform public.save_price(pg_temp.id('a1'), 15, 'ebay+abebooks', null);
+    got := pg_temp.st('a1');
+    perform pg_temp.rec(17, 'must pass', 'repeat of the latest row today: no new history row, date updated',
+      got = '15.00 | true | 1 (ebay+abebooks) | abebooks:20.00:-:-,ebay:10.00:-:-', got);
+  exception when others then perform pg_temp.rec(17, 'must pass', 'repeat of the latest row today: no new history row, date updated', false, sqlstate || ' ' || sqlerrm); end;
+
+  perform pg_temp.reset();
+  begin
+    perform public.save_price(pg_temp.id('a1'), 15.004, 'ebay+abebooks', null);
+    got := pg_temp.st('a1');
+    perform pg_temp.rec(18, 'must pass', 'repeat after rounding to cents (15.004 = 15.00): no new row',
+      got = '15.00 | true | 1 (ebay+abebooks) | abebooks:20.00:-:-,ebay:10.00:-:-', got);
+  exception when others then perform pg_temp.rec(18, 'must pass', 'repeat after rounding to cents (15.004 = 15.00): no new row', false, sqlstate || ' ' || sqlerrm); end;
+
+  perform pg_temp.reset();
+  begin
+    perform public.save_price(pg_temp.id('a1'), 15, 'ebay+abebooks', '[{"name":"ebay","value":14},{"name":"abebooks","value":16}]'::jsonb);
+    got := pg_temp.st('a1');
+    perform pg_temp.rec(19, 'must pass', 'repeat: source rows still replaced',
+      got = '15.00 | true | 1 (ebay+abebooks) | abebooks:16.00:-:-,ebay:14.00:-:-', got);
+  exception when others then perform pg_temp.rec(19, 'must pass', 'repeat: source rows still replaced', false, sqlstate || ' ' || sqlerrm); end;
+
+  perform pg_temp.reset();
+  begin
+    perform public.save_price(pg_temp.id('a1'), 15, 'ai_estimate', null);
+    got := pg_temp.st('a1');
+    perform pg_temp.rec(20, 'must fail', 'near miss: same value, other source: row added',
+      got = '15.00 | true | 2 (ai_estimate,ebay+abebooks) | abebooks:20.00:-:-,ebay:10.00:-:-', got);
+  exception when others then perform pg_temp.rec(20, 'must fail', 'near miss: same value, other source: row added', false, sqlstate || ' ' || sqlerrm); end;
+
+  perform pg_temp.reset();
+  begin
+    perform public.save_price(pg_temp.id('a1'), 15.01, 'ebay+abebooks', null);
+    got := pg_temp.st('a1');
+    perform pg_temp.rec(21, 'must fail', 'near miss: one cent more: row added',
+      got = '15.01 | true | 2 (ebay+abebooks,ebay+abebooks) | abebooks:20.00:-:-,ebay:10.00:-:-', got);
+  exception when others then perform pg_temp.rec(21, 'must fail', 'near miss: one cent more: row added', false, sqlstate || ' ' || sqlerrm); end;
+
+  perform pg_temp.reset();
+  begin
+    update public.value_history set recorded_at = now() - interval '1 day' where book_id = pg_temp.id('a1');
+    perform public.save_price(pg_temp.id('a1'), 15, 'ebay+abebooks', null);
+    got := pg_temp.st('a1');
+    perform pg_temp.rec(22, 'must fail', 'near miss: same value and source, yesterday: row added',
+      got = '15.00 | true | 2 (ebay+abebooks,ebay+abebooks) | abebooks:20.00:-:-,ebay:10.00:-:-', got);
+  exception when others then perform pg_temp.rec(22, 'must fail', 'near miss: same value and source, yesterday: row added', false, sqlstate || ' ' || sqlerrm); end;
+
+  perform pg_temp.reset();
+  begin
+    -- A then B earlier today, then A again: the price really moved, so A is kept.
+    update public.value_history set recorded_at = now() - interval '2 minutes' where book_id = pg_temp.id('a1');
+    insert into public.value_history (book_id, value_usd, source, recorded_at) values (pg_temp.id('a1'), 30, 'ebay+abebooks', now() - interval '1 minute');
+    perform public.save_price(pg_temp.id('a1'), 15, 'ebay+abebooks', null);
+    got := pg_temp.st('a1');
+    perform pg_temp.rec(23, 'must fail', 'near miss: matches an earlier row, not the latest: row added',
+      got = '15.00 | true | 3 (ebay+abebooks,ebay+abebooks,ebay+abebooks) | abebooks:20.00:-:-,ebay:10.00:-:-', got);
+  exception when others then perform pg_temp.rec(23, 'must fail', 'near miss: matches an earlier row, not the latest: row added', false, sqlstate || ' ' || sqlerrm); end;
+
+  perform pg_temp.reset();
+  begin
+    perform public.save_price(pg_temp.id('a2'), 7, 'ebay', null);
+    got := pg_temp.st('a2');
+    perform pg_temp.rec(24, 'must fail', 'no history yet: row added', got = '7.00 | true | 1 (ebay) | ebay:7.00:-:-', got);
+  exception when others then perform pg_temp.rec(24, 'must fail', 'no history yet: row added', false, sqlstate || ' ' || sqlerrm); end;
+
+  perform pg_temp.reset();
+  begin
+    perform public.save_price(pg_temp.id('a1'), 15, 'EBAY+abebooks', null);
+    got := pg_temp.st('a1');
+    perform pg_temp.rec(25, 'must fail', 'near miss: source differs in case only: row added',
+      got = '15.00 | true | 2 (ebay+abebooks,EBAY+abebooks) | abebooks:20.00:-:-,ebay:10.00:-:-', got);  -- the database's collation sorts lower case first
+  exception when others then perform pg_temp.rec(25, 'must fail', 'near miss: source differs in case only: row added', false, sqlstate || ' ' || sqlerrm); end;
+
+  perform pg_temp.reset();
+  begin
+    -- "Today" is the UTC day: a row from 23:59 UTC yesterday counts as yesterday,
+    -- whatever the owner's local date was.
+    update public.value_history set recorded_at = date_trunc('day', now() at time zone 'utc') at time zone 'utc' - interval '1 second' where book_id = pg_temp.id('a1');
+    perform public.save_price(pg_temp.id('a1'), 15, 'ebay+abebooks', null);
+    perform pg_temp.rec(26, 'unsure', 'repeat across UTC midnight', null, pg_temp.st('a1'));
+  exception when others then perform pg_temp.rec(26, 'unsure', 'repeat across UTC midnight', null, sqlstate || ' ' || sqlerrm); end;
 
   delete from public.books where id in (pg_temp.id('a1'), pg_temp.id('a2'));
 end $$;
