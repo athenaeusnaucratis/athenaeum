@@ -6,6 +6,9 @@ import { getSession } from '@/lib/supabase-server'
 import { isOwner } from '@/lib/owner.mjs'
 import { readList } from '@/lib/read-result.mjs'
 
+// Owner-only page: its own tab title, and kept out of search results.
+export const metadata = { title: 'Shelf', robots: { index: false } }
+
 export const dynamic = 'force-dynamic'
 
 const LOCATION_LABEL = {
