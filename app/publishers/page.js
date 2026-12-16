@@ -6,6 +6,7 @@ import AuthorIndex from '@/app/components/AuthorIndex'
 import { publisherFiling } from '@/lib/publisher-sort.mjs'
 import { filingLetter } from '@/lib/author-sort.mjs'
 import { canonical } from '@/lib/seo.mjs'
+import { readAll } from '@/lib/read-all.mjs'
 
 export const metadata = {
   title: "The Publishers",
@@ -19,9 +20,10 @@ const FEATURED_MIN_BOOKS = 5
 const FEATURED_MAX = 10
 
 export default async function PublishersPage() {
-  const publishers = readList(await supabase
+  const publishers = readList(await readAll(() => supabase
     .from('publishers')
-    .select('id, name, books(id, title, publication_year, cover_image_url, estimated_value_usd)'), 'publishers')
+    .select('id, name, books(id, title, publication_year, cover_image_url, estimated_value_usd)')
+    .order('id')), 'publishers')
 
   const byValue = (x, y) => (Number(y.estimated_value_usd) || 0) - (Number(x.estimated_value_usd) || 0)
     || (y.publication_year || 0) - (x.publication_year || 0)

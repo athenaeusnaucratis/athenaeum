@@ -8,6 +8,7 @@ import Link from 'next/link'
 import { filingName } from '@/lib/author-sort.mjs'
 import { nationality } from '@/lib/nationality.mjs'
 import { canonical } from '@/lib/seo.mjs'
+import { readAll } from '@/lib/read-all.mjs'
 
 export const metadata = {
   title: "The Chefs",
@@ -18,9 +19,10 @@ export const metadata = {
 export const revalidate = 3600
 
 export default async function ChefsPage() {
-  const chefs = readList(await supabase
+  const chefs = readList(await readAll(() => supabase
     .from('chefs')
-    .select('id, full_name, sort_name, nationality, photo_url, restaurants, birth_year, death_year, book_chefs(books(cover_image_url, estimated_value_usd))'), 'chefs')
+    .select('id, full_name, sort_name, nationality, photo_url, restaurants, birth_year, death_year, book_chefs(books(cover_image_url, estimated_value_usd))')
+    .order('id')), 'chefs')
 
   const entries = (chefs ?? [])
     .map(c => {
