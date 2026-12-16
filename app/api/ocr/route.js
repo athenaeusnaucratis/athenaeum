@@ -1,6 +1,7 @@
 import { normalizeLanguage, parseYear } from '@/lib/books'
 import { errorResponse } from '@/lib/api-error.mjs'
 import { normalizeEdition } from '@/lib/edition.mjs'
+import { AI_MODEL } from '@/lib/ai-model.mjs'
 
 // Enrich OCR result by looking up the book on Google Books, then Open Library
 async function enrichFromCatalogs(title, author) {
@@ -214,7 +215,7 @@ Return ONLY the JSON object matching this schema:
 ${RICH_SCHEMA}`
 
         const aiRes = await client.messages.create({
-          model: 'claude-sonnet-4-6',
+          model: AI_MODEL,
           max_tokens: 600,
           messages: [{ role: 'user', content: prompt }],
         })
@@ -246,7 +247,7 @@ Return ONLY the JSON object matching this schema:
 ${RICH_SCHEMA}`
 
         const aiRes = await client.messages.create({
-          model: 'claude-sonnet-4-6',
+          model: AI_MODEL,
           max_tokens: 700,
           messages: [{
             role: 'user',

@@ -3,6 +3,7 @@ import { supabaseAdmin } from '@/lib/supabase'
 import { cleanName } from '@/lib/find-or-create.mjs'
 import { fileAs } from '@/lib/author-sort.mjs'
 import { readJson } from '@/lib/body.mjs'
+import { AI_MODEL } from '@/lib/ai-model.mjs'
 
 async function _POST() {
   const ANTHROPIC_KEY = process.env.ANTHROPIC_API_KEY
@@ -29,7 +30,7 @@ async function _POST() {
     const nameList = batch.map((n, idx) => `${idx}. "${n.name}"`).join('\n')
 
     const aiRes = await client.messages.create({
-      model: 'claude-sonnet-4-6',
+      model: AI_MODEL,
       max_tokens: 4096,
       messages: [{
         role: 'user',

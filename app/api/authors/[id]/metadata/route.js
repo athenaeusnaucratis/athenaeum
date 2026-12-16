@@ -3,6 +3,7 @@ import { supabase, supabaseAdmin } from '@/lib/supabase'
 import { errorResponse } from '@/lib/api-error.mjs'
 import { samePerson, wikiMatchesPerson } from '@/lib/person-match.mjs'
 import { parseYear } from '@/lib/fields.mjs'
+import { AI_MODEL } from '@/lib/ai-model.mjs'
 
 async function lookupAuthorMetadata(name, bookTitles) {
   const result = {}
@@ -106,7 +107,7 @@ async function lookupAuthorMetadata(name, bookTitles) {
       const client = new Anthropic({ apiKey: ANTHROPIC_KEY })
 
       const aiRes = await client.messages.create({
-        model: 'claude-sonnet-4-6',
+        model: AI_MODEL,
         max_tokens: 500,
         messages: [{
           role: 'user',
