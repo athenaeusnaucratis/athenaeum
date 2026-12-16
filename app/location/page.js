@@ -6,6 +6,9 @@ import { isOwner } from '@/lib/owner.mjs'
 import { redirect } from 'next/navigation'
 import { readList } from '@/lib/read-result.mjs'
 
+// Owner-only page: its own tab title, and kept out of search results.
+export const metadata = { title: 'Location', robots: { index: false } }
+
 export const dynamic = 'force-dynamic'
 
 const LOCATION_LABEL = {
