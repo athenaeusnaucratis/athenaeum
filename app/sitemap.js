@@ -1,5 +1,6 @@
 import { supabase } from '@/lib/supabase'
 import { SITE as BASE } from '@/lib/seo.mjs'
+import { readAll } from '@/lib/read-all.mjs'
 
 // lastModified is a real date, never the time of the request:
 // - a book: its updated_at
@@ -13,13 +14,14 @@ const latest = (a, b) => (!a ? b : !b ? a : a > b ? a : b)
 export default async function sitemap() {
   let books = [], authors = [], chefs = [], publishers = [], bookAuthors = [], bookChefs = []
   try {
+    // Paged: one request returns at most 1000 rows (lib/read-all.mjs).
     const res = await Promise.all([
-      supabase.from('books').select('id, publisher_id, updated_at, created_at').limit(5000),
-      supabase.from('authors').select('id, created_at').limit(5000),
-      supabase.from('chefs').select('id, created_at').limit(2000),
-      supabase.from('publishers').select('id, created_at').limit(5000),
-      supabase.from('book_authors').select('book_id, author_id').limit(10000),
-      supabase.from('book_chefs').select('book_id, chef_id').limit(10000),
+      readAll(() => supabase.from('books').select('id, publisher_id, updated_at, created_at').order('id')),
+      readAll(() => supabase.from('authors').select('id, created_at').order('id')),
+      readAll(() => supabase.from('chefs').select('id, created_at').order('id')),
+      readAll(() => supabase.from('publishers').select('id, created_at').order('id')),
+      readAll(() => supabase.from('book_authors').select('book_id, author_id').order('book_id').order('author_id')),
+      readAll(() => supabase.from('book_chefs').select('book_id, chef_id').order('id')),
     ])
     res.forEach((r, i) => { if (r.error) console.error('sitemap: query failed', i, r.error.message) })
     ;[books, authors, chefs, publishers, bookAuthors, bookChefs] = res.map(r => r.data || [])

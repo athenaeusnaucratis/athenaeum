@@ -3,15 +3,17 @@ import { supabaseAdmin } from '@/lib/supabase'
 import { cleanName } from '@/lib/find-or-create.mjs'
 import { fileAs } from '@/lib/author-sort.mjs'
 import { readJson } from '@/lib/body.mjs'
+import { readAll } from '@/lib/read-all.mjs'
 
 async function _POST() {
   const ANTHROPIC_KEY = process.env.ANTHROPIC_API_KEY
   if (!ANTHROPIC_KEY) return Response.json({ error: 'No API key' }, { status: 500 })
 
-  const { data: authors } = await supabaseAdmin
+  const { data: authors } = await readAll(() => supabaseAdmin
     .from('authors')
     .select('id, full_name, sort_name')
     .order('full_name')
+    .order('id'))
 
   if (!authors?.length) return Response.json({ error: 'No authors' }, { status: 404 })
 

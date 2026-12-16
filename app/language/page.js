@@ -4,6 +4,7 @@ import PageShell from '@/app/components/PageShell'
 import PageBand from '@/app/components/PageBand'
 import CoverShelf, { SHELF_CSS } from '@/app/components/CoverShelf'
 import { canonical } from '@/lib/seo.mjs'
+import { readAll } from '@/lib/read-all.mjs'
 
 export const metadata = {
   title: "The Languages",
@@ -21,10 +22,10 @@ const ENDONYM = {
 }
 
 export default async function LanguagePage() {
-  const books = readList(await supabase
+  const books = readList(await readAll(() => supabase
     .from('books')
     .select('id, title, language, cover_image_url, estimated_value_usd, publication_year')
-    .limit(5000), 'books')
+    .order('id')), 'books')
 
   const byValue = (x, y) => (Number(y.estimated_value_usd) || 0) - (Number(x.estimated_value_usd) || 0)
     || (y.publication_year || 0) - (x.publication_year || 0)

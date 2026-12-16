@@ -5,6 +5,7 @@ import PageBand from '@/app/components/PageBand'
 import AuthorIndex from '@/app/components/AuthorIndex'
 import { filingName, filingLetter } from '@/lib/author-sort.mjs'
 import { canonical } from '@/lib/seo.mjs'
+import { readAll } from '@/lib/read-all.mjs'
 
 export const metadata = {
   title: "The Authors",
@@ -18,13 +19,16 @@ const FEATURED_MIN_BOOKS = 3
 const FEATURED_MAX = 10
 
 export default async function AuthorsPage() {
-  const authors = readList(await supabase
+  // Both reads are paged past the 1000-row cap (lib/read-all.mjs).
+  const authors = readList(await readAll(() => supabase
     .from('authors')
-    .select('id, full_name, sort_name'), 'authors')
+    .select('id, full_name, sort_name')
+    .order('id')), 'authors')
 
-  const bookAuthors = readList(await supabase
+  const bookAuthors = readList(await readAll(() => supabase
     .from('book_authors')
-    .select('author_id, books(id, title, publication_year, cover_image_url, estimated_value_usd)'), 'author links')
+    .select('author_id, books(id, title, publication_year, cover_image_url, estimated_value_usd)')
+    .order('book_id').order('author_id')), 'author links')
 
   const booksBy = {}
   for (const ba of bookAuthors ?? []) {

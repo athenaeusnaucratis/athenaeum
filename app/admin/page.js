@@ -6,6 +6,7 @@ import { isOwner } from '@/lib/owner.mjs'
 import { getAiEstimatedIds } from '@/lib/books'
 import { redirect } from 'next/navigation'
 import { readList } from '@/lib/read-result.mjs'
+import { readAll } from '@/lib/read-all.mjs'
 
 // Owner-only page: its own tab title, and kept out of search results.
 export const metadata = { title: 'Admin', robots: { index: false } }
@@ -27,9 +28,10 @@ export default async function AdminPage() {
   if (!isOwner(user)) redirect('/login')
 
   // A failed read shows the error page, not a catalogue of 0 books worth $0 (lib/read-result.mjs).
-  const rows = readList(await supabaseAdmin
+  const rows = readList(await readAll(() => supabaseAdmin
     .from('books')
-    .select('id, title, location, estimated_value_usd, publication_year, authors:book_authors(authors(full_name))'), 'books')
+    .select('id, title, location, estimated_value_usd, publication_year, authors:book_authors(authors(full_name))')
+    .order('id')), 'books')
 
   const total = rows.reduce((s, b) => s + (Number(b.estimated_value_usd) || 0), 0)
   const aiIds = await getAiEstimatedIds()
