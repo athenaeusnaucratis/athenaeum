@@ -6,6 +6,8 @@ import { copyrightPrompt } from '@/lib/copyright-scan.mjs'
 import { scannedIsbns } from '@/lib/isbn.mjs'
 import { authorsFromScan, pagesFromScan, dimensionsFromScan } from '@/lib/scan-values.mjs'
 import { AI_MODEL } from '@/lib/ai-model.mjs'
+import { namesFromPrinted } from '@/lib/name-list.mjs'
+import { joinAuthors } from '@/lib/author-names.mjs'
 
 // OCR + Claude extraction from a scanned copyright page.
 // No external catalog lookups — extracts strictly what's on the scan.
@@ -135,7 +137,9 @@ export async function POST(request) {
       original_language: normalizeLanguage(extracted.original_language),
       editor: role('editor'),
       text_by: role('text_by'),
-      translators: role('translators'),
+      // One text with ";" between names, as author is; a comma splits only
+      // between full names (lib/name-list.mjs).
+      translators: joinAuthors(namesFromPrinted(role('translators'))) || null,
       photographer: role('photographer'),
       cover_photographer: role('cover_photographer'),
       food_stylist: role('food_stylist'),

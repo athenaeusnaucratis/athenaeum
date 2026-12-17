@@ -275,7 +275,6 @@ export default async function AboutPage() {
           <section id="about" className="about-section">
             <div className="kicker">§ 1</div>
             <h2>The library</h2>
-            {/* TODO: personal intro paragraph — first-person, a few sentences on who you are and why you started the collection */}
             <p>
               The library grew slowly, one shelf at a time, over years of travel, bookshop
               browsing, and correspondence with other collectors. Its subject is

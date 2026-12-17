@@ -20,6 +20,7 @@ import PrivateLocation from '@/app/components/PrivateLocation'
 import { cache } from 'react'
 import { metaDescription, canonical, jsonLd } from '@/lib/seo.mjs'
 import { readList, readOne } from '@/lib/read-result.mjs'
+import { toNameList } from '@/lib/name-list.mjs'
 
 // One lookup per request, shared by generateMetadata and the page.
 const loadBook = cache(id => getBookById(id))
@@ -80,6 +81,8 @@ export default async function BookPage({ params }) {
     .sort((a, b) => (a.chef_order ?? 999) - (b.chef_order ?? 999))
     .map(c => c.chefs)
     .filter(Boolean)
+  // books.translators is a list of names (text[]); never split on commas.
+  const translatorList = toNameList(book.translators)
   const publisher = book.publishers?.name || '—'
   const publisherId = book.publishers?.id || null
 
@@ -811,13 +814,13 @@ export default async function BookPage({ params }) {
                 ))}
               </div>
             )}
-            {book.translators && (
+            {translatorList.length > 0 && (
               <div className="author-line" style={{ marginTop: '0.6rem' }}>
                 <span className="author-label">
-                  translator{book.translators.includes(',') ? 's' : ''}
+                  translator{translatorList.length > 1 ? 's' : ''}
                 </span>
                 <span style={{ fontFamily: 'var(--serif)', fontSize: '1.1rem', color: 'var(--ink)' }}>
-                  {book.translators}
+                  {translatorList.join(', ')}
                 </span>
               </div>
             )}
