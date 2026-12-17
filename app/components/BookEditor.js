@@ -6,6 +6,7 @@ import { usePrivateBook, privateBookChanged } from '@/lib/use-private-book'
 import { fetchJson } from '@/lib/read-json.mjs'
 import { changedFields } from '@/lib/changed-fields.mjs'
 import { EDITIONS, PRINTINGS } from '@/lib/edition.mjs'
+import { toNameList } from '@/lib/name-list.mjs'
 
 const FIELDS = [
   { key: 'title', label: 'Title', full: true, required: true },
@@ -58,9 +59,9 @@ export default function BookEditor({ book, authors, publisher, chefs, restaurant
     ? chefs.map(c => (typeof c === 'string' ? c : c?.full_name)).filter(Boolean)
     : []
 
-  // Seed the multi-entry Translator input from book.translators (comma-separated text)
-  const initialTranslators = (book.translators || '')
-    .split(',').map(s => s.trim()).filter(Boolean)
+  // Seed the multi-entry Translator input from book.translators, a list of names
+  // (text[]). One box per name; a comma inside a name stays in its box.
+  const initialTranslators = toNameList(book.translators)
 
   const [form, setForm] = useState({
     title: book.title ?? '',
@@ -154,7 +155,7 @@ export default function BookEditor({ book, authors, publisher, chefs, restaurant
       { authors: authorList, chefs: chefList, translators: translatorList })
     if ('authors' in lists) payload.authors = authorList.map(a => a.trim()).filter(Boolean)
     if ('chefs' in lists) payload.chefs = chefList.map(a => a.trim()).filter(Boolean)
-    if ('translators' in lists) payload.translators = translatorList.map(a => a.trim()).filter(Boolean).join(', ')
+    if ('translators' in lists) payload.translators = translatorList.map(a => a.trim()).filter(Boolean)
     if (!locationKnown) delete payload.location
     if (!Object.keys(payload).length) { setSaving(false); setEditing(false); return }
 

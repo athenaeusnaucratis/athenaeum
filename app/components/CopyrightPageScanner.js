@@ -60,7 +60,8 @@ export default function CopyrightPageScanner({ book, publisher, authorNames, onA
     original_language: book.original_language,
     editor: book.editor,
     text_by: book.text_by,
-    translators: book.translators,
+    // A saved book holds a list; the Add form holds text with ";" between names.
+    translators: Array.isArray(book.translators) ? joinAuthors(book.translators) : book.translators,
     photographer: book.photographer,
     cover_photographer: book.cover_photographer,
     food_stylist: book.food_stylist,

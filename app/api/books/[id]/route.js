@@ -10,6 +10,7 @@ import { normalizeEdition, normalizePrinting } from '@/lib/edition.mjs'
 import { cleanCredits } from '@/lib/credits.mjs'
 import { readJson } from '@/lib/body.mjs'
 import { readNumberFields } from '@/lib/fields.mjs'
+import { toNameList } from '@/lib/name-list.mjs'
 
 async function _DELETE(request, { params }) {
   const { id } = await params
@@ -148,7 +149,8 @@ async function _PATCH(request, { params }) {
     is_signed: asBool(fields.is_signed),
     signed_notes: asText(fields.signed_notes),
     original_language: asText(fields.original_language),
-    translators: asText(fields.translators),
+    // A list of names (text[]); typed text splits on ";" only (lib/name-list.mjs).
+    translators: fields.translators !== undefined ? (toNameList(fields.translators).length ? toNameList(fields.translators) : null) : undefined,
     credits,
     dimensions: asText(fields.dimensions),
     cover_image_url: asText(fields.cover_image_url),

@@ -401,7 +401,7 @@ export default function AddBookFlow() {
       <details className="more-fields">
         <summary>Credits and origin{moreFilled ? ` · ${moreFilled} filled` : ''}</summary>
         <div className="form-grid">
-          {MORE_FIELDS.map(([k, label]) => <Fragment key={k}>{field(k, label)}</Fragment>)}
+          {MORE_FIELDS.map(([k, label]) => <Fragment key={k}>{field(k, label, k === 'translators' ? { placeholder: 'Several: separate with ;' } : {})}</Fragment>)}
         </div>
         {form.credits.length > 0 && (
           <div className="credit-lines">
