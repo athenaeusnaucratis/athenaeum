@@ -2,8 +2,7 @@ import { supabaseAdmin } from '@/lib/supabase' // owner-only page: reads private
 import PageShell from '@/app/components/PageShell'
 import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
-import { getSession } from '@/lib/supabase-server'
-import { isOwner } from '@/lib/owner.mjs'
+import { ownerAccess } from '@/lib/supabase-server'
 import { readList } from '@/lib/read-result.mjs'
 
 // Owner-only page: its own tab title, and kept out of search results.
@@ -18,8 +17,8 @@ const LOCATION_LABEL = {
 
 export default async function LocationDetailPage({ params }) {
   const { loc } = await params
-  const user = await getSession()
-  if (!isOwner(user)) redirect('/login')
+  // The owner only; the login page asks for the authenticator code when it is due.
+  if (await ownerAccess() !== null) redirect('/login')
   const code = decodeURIComponent(loc)
   const label = LOCATION_LABEL[code] || code
 

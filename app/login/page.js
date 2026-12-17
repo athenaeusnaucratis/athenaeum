@@ -1,9 +1,10 @@
 'use client'
 
-import { useState, useSyncExternalStore, useId } from 'react'
+import { useState, useSyncExternalStore, useId, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { createSupabaseBrowserClient } from '@/lib/supabase-browser'
 import AuthCard from '@/app/components/AuthCard'
+import MfaCode, { codeIsDue } from '@/app/components/MfaCode'
 
 // Messages for /login?link=… set by app/auth/confirm/route.js.
 const LINK_MESSAGES = {
@@ -23,7 +24,7 @@ export default function LoginPage() {
     () => new URLSearchParams(window.location.search).get('link'),
     () => null,
   )] ?? null
-  const [chosenMode, setMode] = useState(null) // null until the user picks: 'signin' | 'forgot'
+  const [chosenMode, setMode] = useState(null) // null until the user picks: 'signin' | 'forgot' | 'code'
   const mode = chosenMode ?? (linkMessage ? 'forgot' : 'signin')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -38,6 +39,24 @@ export default function LoginPage() {
     setNote(null)
   }
 
+  // Already signed in with the password but not yet with the code (sent here
+  // after a refused write, or a reset link): go straight to the code step.
+  useEffect(() => {
+    let active = true
+    codeIsDue(supabase).then(due => { if (active && due) setMode('code') })
+    return () => { active = false }
+  }, [supabase])
+
+  function signedIn() {
+    router.push('/')
+    router.refresh()
+  }
+
+  async function cancelCode() {
+    await supabase.auth.signOut()
+    switchMode('signin')
+  }
+
   // Sign-in only. There is one account, the owner's; new sign-ups are turned
   // off in Supabase and the site no longer offers them.
   async function handleSignIn(e) {
@@ -48,9 +67,12 @@ export default function LoginPage() {
     const { error } = await supabase.auth.signInWithPassword({ email, password })
     if (error) {
       setError(error.message)
+    } else if (await codeIsDue(supabase)) {
+      // An authenticator is set up: the password alone does not open owner writes.
+      setPassword('')
+      setMode('code')
     } else {
-      router.push('/')
-      router.refresh()
+      signedIn()
     }
     setLoading(false)
   }
@@ -89,6 +111,14 @@ export default function LoginPage() {
       />
     </div>
   )
+
+  if (mode === 'code') {
+    return (
+      <AuthCard tagline="Sign in">
+        <MfaCode supabase={supabase} onVerified={signedIn} onCancel={cancelCode} />
+      </AuthCard>
+    )
+  }
 
   if (mode === 'forgot') {
     return (

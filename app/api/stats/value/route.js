@@ -1,5 +1,4 @@
-import { getSession } from '@/lib/supabase-server'
-import { isOwner } from '@/lib/owner.mjs'
+import { ownerAccess, ownerRefusal } from '@/lib/supabase-server'
 import { getTotalValue } from '@/lib/books'
 import { errorResponse } from '@/lib/api-error.mjs'
 
@@ -10,9 +9,8 @@ import { errorResponse } from '@/lib/api-error.mjs'
 export const dynamic = 'force-dynamic'
 
 export async function GET() {
-  const user = await getSession()
-  if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 })
-  if (!isOwner(user)) return Response.json({ error: 'Forbidden' }, { status: 403 })
+  const refused = await ownerAccess()
+  if (refused !== null) return ownerRefusal(refused)
 
   const { totalValue, error } = await getTotalValue()
   if (error) return errorResponse('/api/stats/value', error)

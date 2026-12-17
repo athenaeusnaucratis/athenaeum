@@ -1,8 +1,7 @@
 import { supabaseAdmin } from '@/lib/supabase' // owner-only page: reads private columns
 import PageShell from '@/app/components/PageShell'
 import Link from 'next/link'
-import { getSession } from '@/lib/supabase-server'
-import { isOwner } from '@/lib/owner.mjs'
+import { ownerAccess } from '@/lib/supabase-server'
 import { getAiEstimatedIds } from '@/lib/books'
 import { redirect } from 'next/navigation'
 import { readList } from '@/lib/read-result.mjs'
@@ -24,8 +23,8 @@ function fmtUsd(n) {
 }
 
 export default async function AdminPage() {
-  const user = await getSession()
-  if (!isOwner(user)) redirect('/login')
+  // The owner only; the login page asks for the authenticator code when it is due.
+  if (await ownerAccess() !== null) redirect('/login')
 
   // A failed read shows the error page, not a catalogue of 0 books worth $0 (lib/read-result.mjs).
   const rows = readList(await readAll(() => supabaseAdmin
@@ -195,6 +194,9 @@ export default async function AdminPage() {
         <div className="admin-eyebrow">Private view</div>
         <h1 className="admin-title">Admin</h1>
         <div className="admin-sub">Shelf locations and inventory data, hidden from public visitors. Valuations are public on the book pages.</div>
+        <div className="admin-sub">
+          Account: <Link href="/account/security">two-step sign-in</Link> · <Link href="/account/password">change password</Link>
+        </div>
       </div>
 
       <div className="stat-strip">
