@@ -1,8 +1,7 @@
 import { supabaseAdmin } from '@/lib/supabase' // owner-only page: reads private columns
 import PageShell from '@/app/components/PageShell'
 import Link from 'next/link'
-import { getSession } from '@/lib/supabase-server'
-import { isOwner } from '@/lib/owner.mjs'
+import { ownerAccess } from '@/lib/supabase-server'
 import { redirect } from 'next/navigation'
 import { readList } from '@/lib/read-result.mjs'
 import { readAll } from '@/lib/read-all.mjs'
@@ -18,8 +17,8 @@ const LOCATION_LABEL = {
 }
 
 export default async function LocationPage() {
-  const user = await getSession()
-  if (!isOwner(user)) redirect('/login')
+  // The owner only; the login page asks for the authenticator code when it is due.
+  if (await ownerAccess() !== null) redirect('/login')
   // A failed read shows the error page, not "no books shelved" (lib/read-result.mjs).
   const books = readList(await readAll(() => supabaseAdmin
     .from('books')

@@ -1,6 +1,6 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse } from 'next/server'
-import { writeGate, needsSession } from '@/lib/write-gate.mjs'
+import { writeGate, needsSession, hasVerifiedFactor } from '@/lib/write-gate.mjs'
 
 // No cron exemption: the only scheduled job (vercel.json) calls GET /api/ping,
 // a public read that returns below before any session check.
@@ -37,10 +37,24 @@ export async function proxy(request) {
   // Refresh session cookies on every request
   const { data: { user } } = await supabase.auth.getUser()
 
+  // The session's assurance level: aal2 once the authenticator code was given.
+  // Read only when it matters (the owner has a verified factor); getUser above
+  // has already checked the token it comes from.
+  let aal = null
+  if (hasVerifiedFactor(user)) {
+    const { data } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel()
+    aal = data?.currentLevel ?? null
+  }
+
   // API writes and owner-only reads: the owner's account only (lib/write-gate.mjs)
-  const refused = writeGate({ method: request.method, pathname: request.nextUrl.pathname, user })
+  const refused = writeGate({ method: request.method, pathname: request.nextUrl.pathname, user, aal })
   if (refused === 401) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   if (refused === 403) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
+  if (refused === 'aal2') {
+    return NextResponse.json(
+      { error: 'This needs your authenticator code. Sign in again to enter it.', code: 'mfa_required' },
+      { status: 403 })
+  }
 
   return response
 }

@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { createSupabaseBrowserClient } from '@/lib/supabase-browser'
 import AuthCard from '@/app/components/AuthCard'
+import MfaCode, { codeIsDue } from '@/app/components/MfaCode'
 
 const MIN_LENGTH = 8
 
@@ -15,14 +16,19 @@ export default function NewPasswordPage() {
   const uid = useId()
   const router = useRouter()
   const supabase = createSupabaseBrowserClient()
-  const [status, setStatus] = useState('checking') // checking | signedout | ready | done
+  const [status, setStatus] = useState('checking') // checking | signedout | code | ready | done
   const [password, setPassword] = useState('')
   const [confirm, setConfirm] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
 
+  // With an authenticator set up, the code comes first: Supabase may refuse a
+  // password change from a session that has only the reset link (insufficient_aal).
   useEffect(() => {
-    supabase.auth.getUser().then(({ data }) => setStatus(data?.user ? 'ready' : 'signedout'))
+    supabase.auth.getUser().then(async ({ data }) => {
+      if (!data?.user) return setStatus('signedout')
+      setStatus(await codeIsDue(supabase) ? 'code' : 'ready')
+    })
   }, [supabase])
 
   async function handleSubmit(e) {
@@ -43,6 +49,14 @@ export default function NewPasswordPage() {
 
   if (status === 'checking') {
     return <AuthCard tagline="New password"><div className="login-note">…</div></AuthCard>
+  }
+
+  if (status === 'code') {
+    return (
+      <AuthCard tagline="New password">
+        <MfaCode supabase={supabase} onVerified={() => setStatus('ready')} />
+      </AuthCard>
+    )
   }
 
   if (status === 'signedout') {

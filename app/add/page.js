@@ -1,15 +1,14 @@
 import AddBookFlow from './AddBookFlow'
 import PageShell from '@/app/components/PageShell'
-import { getSession } from '@/lib/supabase-server'
-import { isOwner } from '@/lib/owner.mjs'
+import { ownerAccess } from '@/lib/supabase-server'
 import { redirect } from 'next/navigation'
 
 // Owner-only page: its own tab title, and kept out of search results.
 export const metadata = { title: 'Add a book', robots: { index: false } }
 
 export default async function AddBookPage() {
-  const user = await getSession()
-  if (!isOwner(user)) redirect('/login')
+  // The owner only; the login page asks for the authenticator code when it is due.
+  if (await ownerAccess() !== null) redirect('/login')
   return (
     <PageShell active="/add">
       <style>{`
