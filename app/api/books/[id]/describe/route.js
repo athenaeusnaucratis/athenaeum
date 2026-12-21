@@ -2,6 +2,7 @@ import { withRevalidate } from '@/lib/revalidate'
 import { supabase } from '@/lib/supabase'
 import { errorResponse } from '@/lib/api-error.mjs'
 import { AI_MODEL, AI_THINKING, replyText } from '@/lib/ai-model.mjs'
+import { bookDescriptionPrompt } from '@/lib/describe-prompt.mjs'
 
 // Time limit in seconds on Vercel: one short Claude answer.
 export const maxDuration = 60
@@ -108,23 +109,7 @@ async function _POST(request, { params }) {
     ? `\n\nReference text from external sources (use as factual grounding, but rewrite — do not just copy):\n\n${sources.join('\n\n---\n\n')}`
     : ''
 
-  const prompt = `You are a cookbook librarian writing a polished description for a personal cookbook collection.
-
-Book metadata:
-${context}
-${sourceText}
-
-Write a 2-4 sentence description of this cookbook covering:
-- What cuisine, region, or culinary tradition it focuses on
-- The type of cook it's aimed at (home cook, professional, beginner, etc.) and the format (recipes, narrative, reference, technique-driven)
-- What makes it notable, distinctive, or historically significant if applicable
-
-Rules:
-- Write in factual, neutral library-catalog prose. No marketing fluff ("must-have", "essential", "captivating") and no first-person.
-- Do not invent specifics (number of recipes, awards, anecdotes) unless they appear in the metadata or source text.
-- If source text contains marketing language or HTML, rewrite into clean prose.
-- If you have no real knowledge of this specific book AND no source text was provided, infer cautiously from the title and metadata only. Stay general — describe what a book of this title likely covers — rather than fabricating details.
-- Output the description text only. No preamble, no quotes, no JSON.`
+  const prompt = bookDescriptionPrompt(context, sourceText)
 
   try {
     const Anthropic = (await import('@anthropic-ai/sdk')).default
