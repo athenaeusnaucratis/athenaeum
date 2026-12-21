@@ -5,6 +5,9 @@ import { batchIds, priceArgs, savePrice } from '@/lib/save-price.mjs'
 import { bookPriceInfo, PRICE_BOOK_COLUMNS } from '@/lib/price-info.mjs'
 import { readJson } from '@/lib/body.mjs'
 
+// Time limit in seconds on Vercel: up to 25 books in a row, each with eBay, AbeBooks and possibly Claude.
+export const maxDuration = 300
+
 // Looks up and saves prices for up to MAX_BATCH books (lib/save-price.mjs), each
 // saved exactly as the single lookup saves it: value, history row and per-source rows.
 async function _POST(request) {

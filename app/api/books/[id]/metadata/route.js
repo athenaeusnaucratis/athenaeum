@@ -5,7 +5,10 @@ import { findOrCreate, cleanName } from '@/lib/find-or-create.mjs'
 import { fileAs } from '@/lib/author-sort.mjs'
 import { errorResponse } from '@/lib/api-error.mjs'
 import { sameTitle, fillBlanks } from '@/lib/title-match.mjs'
-import { AI_MODEL } from '@/lib/ai-model.mjs'
+import { AI_MODEL, AI_THINKING, replyText } from '@/lib/ai-model.mjs'
+
+// Time limit in seconds on Vercel: catalogue lookups and one short Claude answer.
+export const maxDuration = 60
 
 // Every source fills only fields still blank (fillBlanks). A source found by the
 // book's own ISBN may fill edition fields (ISBN, year, pages, publisher, cover); a
@@ -203,6 +206,7 @@ async function lookupMetadata(isbn, title) {
 
       const aiRes = await client.messages.create({
         model: AI_MODEL,
+        thinking: AI_THINKING,
         max_tokens: 600,
         messages: [{
           role: 'user',
@@ -220,7 +224,7 @@ Return ONLY the JSON, no explanation.`
         }],
       })
 
-      const aiText = aiRes.content[0]?.text || ''
+      const aiText = replyText(aiRes)
       const jsonMatch = aiText.match(/\{[\s\S]*?\}/)
       if (jsonMatch) {
         const ai = JSON.parse(jsonMatch[0])

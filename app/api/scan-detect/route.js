@@ -1,6 +1,9 @@
 import Anthropic from '@anthropic-ai/sdk'
 import { checkScanImage } from '@/lib/scan-image.mjs'
-import { AI_MODEL } from '@/lib/ai-model.mjs'
+import { AI_MODEL, AI_THINKING, replyText } from '@/lib/ai-model.mjs'
+
+// Time limit in seconds on Vercel: one short Claude answer about an image.
+export const maxDuration = 60
 
 export async function POST(request) {
   // Created per request, not at import: the key is Production-only, and an
@@ -18,6 +21,7 @@ export async function POST(request) {
   try {
     msg = await client.messages.create({
       model: AI_MODEL,
+      thinking: AI_THINKING,
       max_tokens: 300,
       messages: [{
         role: 'user',
@@ -38,7 +42,7 @@ export async function POST(request) {
     return Response.json({ error: 'Corner detection is unavailable just now' }, { status: 502 })
   }
 
-  const text = msg.content[0]?.text || ''
+  const text = replyText(msg)
   const match = text.match(/\[[\s\S]*\]/)
   if (!match) {
     const m = 0.05

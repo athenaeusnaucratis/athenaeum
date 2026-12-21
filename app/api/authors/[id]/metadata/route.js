@@ -3,7 +3,10 @@ import { supabase, supabaseAdmin } from '@/lib/supabase'
 import { errorResponse } from '@/lib/api-error.mjs'
 import { samePerson, wikiMatchesPerson } from '@/lib/person-match.mjs'
 import { parseYear } from '@/lib/fields.mjs'
-import { AI_MODEL } from '@/lib/ai-model.mjs'
+import { AI_MODEL, AI_THINKING, replyText } from '@/lib/ai-model.mjs'
+
+// Time limit in seconds on Vercel: outside lookups and one short Claude answer.
+export const maxDuration = 60
 
 async function lookupAuthorMetadata(name, bookTitles) {
   const result = {}
@@ -108,6 +111,7 @@ async function lookupAuthorMetadata(name, bookTitles) {
 
       const aiRes = await client.messages.create({
         model: AI_MODEL,
+        thinking: AI_THINKING,
         max_tokens: 500,
         messages: [{
           role: 'user',
@@ -126,7 +130,7 @@ Return ONLY the JSON, no explanation.`
         }],
       })
 
-      const aiText = aiRes.content[0]?.text || ''
+      const aiText = replyText(aiRes)
       const jsonMatch = aiText.match(/\{[\s\S]*?\}/)
       if (jsonMatch) {
         const ai = JSON.parse(jsonMatch[0])
