@@ -6,6 +6,9 @@ import { priceArgs, manualPriceArgs, savePrice } from '@/lib/save-price.mjs'
 import { bookPriceInfo, PRICE_BOOK_COLUMNS } from '@/lib/price-info.mjs'
 import { readJson } from '@/lib/body.mjs'
 
+// Time limit in seconds on Vercel: eBay, AbeBooks and up to two Claude estimates for one book.
+export const maxDuration = 120
+
 export async function GET(request, { params }) {
   const { id } = await params
   const { data, error } = await getValueHistory(id)

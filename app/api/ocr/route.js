@@ -1,7 +1,10 @@
 import { normalizeLanguage, parseYear } from '@/lib/books'
 import { errorResponse } from '@/lib/api-error.mjs'
 import { normalizeEdition } from '@/lib/edition.mjs'
-import { AI_MODEL } from '@/lib/ai-model.mjs'
+import { AI_MODEL, AI_THINKING, replyText } from '@/lib/ai-model.mjs'
+
+// Time limit in seconds on Vercel: catalogue lookups and up to two short Claude answers.
+export const maxDuration = 60
 
 // Enrich OCR result by looking up the book on Google Books, then Open Library
 async function enrichFromCatalogs(title, author) {
@@ -216,11 +219,12 @@ ${RICH_SCHEMA}`
 
         const aiRes = await client.messages.create({
           model: AI_MODEL,
+          thinking: AI_THINKING,
           max_tokens: 600,
           messages: [{ role: 'user', content: prompt }],
         })
 
-        const aiText = aiRes.content[0]?.text || ''
+        const aiText = replyText(aiRes)
         const jsonMatch = aiText.match(/\{[\s\S]*\}/)
         if (jsonMatch) extracted = JSON.parse(jsonMatch[0])
       } else {
@@ -248,6 +252,7 @@ ${RICH_SCHEMA}`
 
         const aiRes = await client.messages.create({
           model: AI_MODEL,
+          thinking: AI_THINKING,
           max_tokens: 700,
           messages: [{
             role: 'user',
@@ -258,7 +263,7 @@ ${RICH_SCHEMA}`
           }],
         })
 
-        const aiText = aiRes.content[0]?.text || ''
+        const aiText = replyText(aiRes)
         const jsonMatch = aiText.match(/\{[\s\S]*\}/)
         if (jsonMatch) extracted = JSON.parse(jsonMatch[0])
       }

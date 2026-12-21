@@ -1,7 +1,10 @@
 import { withRevalidate } from '@/lib/revalidate'
 import { supabase } from '@/lib/supabase'
 import { errorResponse } from '@/lib/api-error.mjs'
-import { AI_MODEL } from '@/lib/ai-model.mjs'
+import { AI_MODEL, AI_THINKING, replyText } from '@/lib/ai-model.mjs'
+
+// Time limit in seconds on Vercel: one short Claude answer.
+export const maxDuration = 60
 
 async function fetchOpenLibraryDescription(isbn, title) {
   if (!isbn && !title) return null
@@ -129,11 +132,12 @@ Rules:
 
     const aiRes = await client.messages.create({
       model: AI_MODEL,
+      thinking: AI_THINKING,
       max_tokens: 500,
       messages: [{ role: 'user', content: prompt }],
     })
 
-    const text = (aiRes.content[0]?.text || '').trim()
+    const text = replyText(aiRes).trim()
     if (!text) return Response.json({ error: 'Empty response from AI' }, { status: 500 })
 
     return Response.json({

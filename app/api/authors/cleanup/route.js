@@ -3,8 +3,11 @@ import { supabaseAdmin } from '@/lib/supabase'
 import { cleanName } from '@/lib/find-or-create.mjs'
 import { fileAs } from '@/lib/author-sort.mjs'
 import { readJson } from '@/lib/body.mjs'
-import { AI_MODEL } from '@/lib/ai-model.mjs'
+import { AI_MODEL, AI_THINKING, replyText } from '@/lib/ai-model.mjs'
 import { readAll } from '@/lib/read-all.mjs'
+
+// Time limit in seconds on Vercel: one Claude answer of up to 4096 tokens.
+export const maxDuration = 120
 
 async function _POST() {
   const ANTHROPIC_KEY = process.env.ANTHROPIC_API_KEY
@@ -33,6 +36,7 @@ async function _POST() {
 
     const aiRes = await client.messages.create({
       model: AI_MODEL,
+      thinking: AI_THINKING,
       max_tokens: 4096,
       messages: [{
         role: 'user',
@@ -68,7 +72,7 @@ Return ONLY the JSON array, no explanation.`
       }],
     })
 
-    const aiText = aiRes.content[0]?.text || ''
+    const aiText = replyText(aiRes)
     const jsonMatch = aiText.match(/\[[\s\S]*\]/)
     if (jsonMatch) {
       try {

@@ -5,9 +5,12 @@ import { cleanCredits, rolesFromCredits } from '@/lib/credits.mjs'
 import { copyrightPrompt } from '@/lib/copyright-scan.mjs'
 import { scannedIsbns } from '@/lib/isbn.mjs'
 import { authorsFromScan, pagesFromScan, dimensionsFromScan } from '@/lib/scan-values.mjs'
-import { AI_MODEL } from '@/lib/ai-model.mjs'
+import { AI_MODEL, AI_THINKING, replyText } from '@/lib/ai-model.mjs'
 import { namesFromPrinted } from '@/lib/name-list.mjs'
 import { joinAuthors } from '@/lib/author-names.mjs'
+
+// Time limit in seconds on Vercel: one Claude answer of up to 4000 tokens.
+export const maxDuration = 120
 
 // OCR + Claude extraction from a scanned copyright page.
 // No external catalog lookups — extracts strictly what's on the scan.
@@ -96,11 +99,12 @@ export async function POST(request) {
 
     const aiRes = await client.messages.create({
       model: AI_MODEL,
+      thinking: AI_THINKING,
       max_tokens: 4000, // a full credits list runs to 30 lines and more
       messages,
     })
 
-    const aiText = aiRes.content[0]?.text || ''
+    const aiText = replyText(aiRes)
     const jsonMatch = aiText.match(/\{[\s\S]*\}/)
     if (!jsonMatch) {
       return errorResponse('/api/scan-copyright-page: unreadable model output', { message: aiText }, { message: 'Could not read the details from the scan' })
