@@ -3,6 +3,7 @@ import { supabase } from '@/lib/supabase'
 import { errorResponse } from '@/lib/api-error.mjs'
 import { samePerson, wikiMatchesPerson } from '@/lib/person-match.mjs'
 import { AI_MODEL, AI_THINKING, replyText } from '@/lib/ai-model.mjs'
+import { authorBioPrompt } from '@/lib/describe-prompt.mjs'
 
 // Time limit in seconds on Vercel: one short Claude answer.
 export const maxDuration = 60
@@ -90,23 +91,7 @@ async function _POST(request, { params }) {
     ? `\n\nReference text from external sources (use as factual grounding, rewrite — do not just copy):\n\n${sources.join('\n\n---\n\n')}`
     : ''
 
-  const prompt = `You are a cookbook librarian writing a polished biographical note for a personal cookbook collection.
-
-Author metadata:
-${context}${bookList}
-${sourceText}
-
-Write a 3-4 sentence biography covering:
-- Their culinary focus, cuisine, or area of expertise (regional cooking, baking, technique, food writing, etc.)
-- Career highlights or what they are known for (notable cookbooks, restaurants, TV shows, journalism, awards)
-- Any distinctive style, approach, or contribution to food writing
-
-Rules:
-- Write in factual, neutral library-catalog prose. No marketing fluff ("renowned", "celebrated", "must-read") and no first-person.
-- Do not invent specifics (dates, awards, restaurants, anecdotes) unless they appear in the metadata or source text.
-- If source text contains marketing language, rewrite into clean prose.
-- If you have no real knowledge of this specific author AND no source text was provided, infer cautiously from the name and the books in the collection. Stay general — describe what kind of cooking these books suggest the author works in — rather than fabricating biographical details.
-- Output the bio text only. No preamble, no quotes, no JSON.`
+  const prompt = authorBioPrompt(context, bookList, sourceText)
 
   try {
     const Anthropic = (await import('@anthropic-ai/sdk')).default
